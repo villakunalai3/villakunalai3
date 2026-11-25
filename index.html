@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://static.line-scdn.net; style-src 'unsafe-inline'; manifest-src 'self'; img-src 'self' data: blob: https:; connect-src https:; frame-src https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://static.line-scdn.net; style-src 'unsafe-inline'; manifest-src 'self'; img-src 'self' data: blob: https:; connect-src https://script.google.com https://script.googleusercontent.com https://*.googleusercontent.com https://*.line.me https://*.line-scdn.net https://*.line-apps.com; frame-src https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="theme-color" content="#e03f8b">
 <title>VillaKunalai 3 • หมู่บ้านวิลล่า คุณาลัย 3</title>
 <link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96">
@@ -12608,8 +12608,20 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const baht = n => Number(n || 0).toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
 const dt = s => String(s || '').replace('T', ' ').slice(0, 16);
 const val = id => (document.getElementById(id)?.value || '').trim();
-const fileLink = (id, t='ดูไฟล์') => id ? `<a href="https://drive.google.com/file/d/${id}/view" target="_blank">${t}</a>` : '';
-const thumb = id => id ? `<img src="https://drive.google.com/thumbnail?id=${id}&sz=w800">` : '';
+// ไฟล์ทั้งหมดเป็นส่วนตัว (ยกเว้นโลโก้): เปิดผ่านเซิร์ฟเวอร์ที่ตรวจสิทธิ์ ไม่ใช้ลิงก์ Drive สาธารณะ
+const fileLink = (id, t='ดูไฟล์') => privLink(id, t);
+const thumb = id => id ? `<img class="fimg" data-fid="${esc(id)}" alt="" onclick="viewFile('${esc(id)}')" style="cursor:pointer;min-height:56px;background:var(--bg);border-radius:10px">` : '';
+const FIMG = {};   // รหัสไฟล์ → blob URL (จำไว้ในหน้า ไม่ขอซ้ำ)
+function hydrateImgs(root) {
+  const els = [...(root || document).querySelectorAll('img[data-fid]')], need = [];
+  const paint = () => document.querySelectorAll('img[data-fid]').forEach(im => { const u = FIMG[im.dataset.fid]; if (u && im.getAttribute('src') !== u) im.src = u; });
+  els.forEach(im => { const id = im.dataset.fid; if (!FIMG[id] && !need.includes(id)) need.push(id); });
+  paint();
+  for (let i = 0; i < need.length; i += 12) {
+    const ids = need.slice(i, i + 12);
+    api('getThumbs', { ids }).then(m => { ids.forEach(id => { const f = m && m[id]; if (f) FIMG[id] = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], { type: f.mime })); }); paint(); }).catch(() => {});
+  }
+}
 const badge = s => `<span class="badge ${s}">${ST[s] || s}</span>`;
 
 async function previewReceipt() {
@@ -12657,7 +12669,7 @@ function meKey() { let sub = ''; try { sub = (liff.getDecodedIDToken() || {}).su
 const BATCHABLE = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'arrearsList', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
   'reports', 'roster', 'listInside', 'listReleases', 'listExceptions', 'approvalMatrix', 'listGuests', 'houseLookup', 'bankStatus', 'userPicker', 'listUsers',
-  'sysStatus', 'featuresView', 'adminLog', 'notifCount', 'myNotifs', 'shiftStatus', 'annualReport', 'annualPublished', 'payOptions', 'listContacts', 'settingsView', 'openingView', 'listAssets', 'viewArchiveInfo']);
+  'sysStatus', 'featuresView', 'adminLog', 'notifCount', 'myNotifs', 'shiftStatus', 'annualReport', 'annualPublished', 'getThumbs', 'payOptions', 'listContacts', 'settingsView', 'openingView', 'listAssets', 'viewArchiveInfo']);
 let AQ = [], AQT = null;
 function api(action, data = {}) {
   if (!BATCHABLE.has(action)) return post(action, data);
@@ -14097,6 +14109,8 @@ async function vSys() {
   <div class="card"><b>ตรวจความพร้อมการติดตั้ง</b>${d.checks.map(c => `<div class="item"><span>${c.ok ? '✅' : '⚠️'} ${esc(c.label)}${c.fix ? `<br><small class="mut">${esc(c.fix)}</small>` : ''}</span></div>`).join('')}</div>
   <div class="note warn">สิทธิ์ผู้ดูแลระบบข้ามขั้นตอนอนุมัติได้ ทุกการกระทำถูกบันทึกและกรรมการตรวจได้ · ทดสอบหน้าของแต่ละบทบาทได้จากปุ่มโหมดด้านบน · เมื่อติดตั้งเสร็จควรตั้งวันหมดสิทธิ์ (ADMIN_UNTIL) หรือลบออกจาก ADMIN_LINE_IDS</div>
   ${perfCard()}
+  <div class="card"><b>🔒 ล็อกไฟล์ให้เป็นส่วนตัว</b><div class="mut">ไฟล์ในโฟลเดอร์ของระบบ (บิล สลิป รูปพัสดุ รูปแจ้งซ่อม) ต้องเปิดผ่านแอปเท่านั้น ไม่ใช่ลิงก์สาธารณะ · ไฟล์เก่าที่เคยตั้งเป็น "ทุกคนที่มีลิงก์" ให้กดปุ่มนี้หนึ่งครั้งหลังอัปเดตระบบ (โลโก้ยังเปิดสาธารณะตามเดิม)</div>
+    <button class="btn sec" onclick="act('lockFiles', {}, r => r.done ? 'ปรับไฟล์เป็นส่วนตัวแล้ว ' + r.locked + ' ไฟล์' : 'ปรับแล้ว ' + r.locked + ' ไฟล์ ยังเหลืออีก กรุณากดซ้ำ')">ล็อกไฟล์ทั้งหมด</button></div>
   <button class="btn" onclick="show('users')">อนุมัติผู้ใช้ / ตั้งสิทธิ์</button><button class="btn sec" onclick="show('features')">🎛️ เปิด/ปิดฟีเจอร์</button>${toolTiles()}`;
 }
 // ข้อ 10: วัดจริง ไม่เดา · เวลาเครื่องผู้ใช้รวมเครือข่าย เทียบกับเวลาประมวลผลบนเซิร์ฟเวอร์
@@ -14347,11 +14361,13 @@ async function show(id) {
   const old = vcGet(id);
   // มีของเดิม: แสดงทันที (กดไม่ได้จนกว่าข้อมูลใหม่มา) · ไม่มี: โครงร่างกำลังโหลด
   app.innerHTML = old ? '<div class="stale">' + old + '</div>' : '<div class="sk hero-sk"></div><div class="sk"></div><div class="sk"></div>';
+  if (old) hydrateImgs(app);
   window.scrollTo(0, 0);
   try {
     const h = await VIEWS[id]();
     if (seq !== SHOWSEQ) return;          // ผู้ใช้เปลี่ยนหน้าไปแล้ว
     app.innerHTML = h;
+    hydrateImgs(app);
     if (!old) { app.classList.remove('fade'); void app.offsetWidth; app.classList.add('fade'); }   // เลื่อนเข้านุ่ม ๆ เฉพาะครั้งแรก
     vcPut(id, app.innerHTML);
     if (!PERF.boot) PERF.boot = Math.round(performance.now());   // เวลาตั้งแต่เปิดแอปจนหน้าแรกพร้อม
