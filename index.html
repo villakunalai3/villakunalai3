@@ -12782,10 +12782,10 @@ function setMode(m) {
 async function lockStaff() { try { await api('lockPin'); } catch (e) {} vcClear(); ME.pinOK = false; setMode('resident'); }
 function showPin(target) {
   const first = !ME.hasPin;
-  modal(`<h3>🔐 ${first ? 'ตั้ง PIN 6 หลัก เพื่อเข้าโหมด' : 'ยืนยัน PIN เพื่อเข้าโหมด'}${MODE_TH[target] || ''}</h3>
-    <p class="mut">${first ? 'PIN ใช้ยืนยันตัวตนซ้ำก่อนอนุมัติ/ปฏิบัติการ ห้ามใช้เลขเดาง่าย เช่น 123456 และห้ามบอกผู้อื่น' : 'ยืนยันอายุ 30 นาที ใส่ผิด 5 ครั้งจะล็อก 15 นาที'}</p>
-    <input id="pin1" type="password" inputmode="numeric" maxlength="6" placeholder="PIN 6 หลัก" autocomplete="off">
-    ${first ? '<input id="pin2" type="password" inputmode="numeric" maxlength="6" placeholder="ยืนยัน PIN อีกครั้ง" autocomplete="off">' : ''}
+  modal(`<h3>🔐 ${first ? 'ตั้ง PIN 4 หลัก เพื่อเข้าโหมด' : 'ยืนยัน PIN เพื่อเข้าโหมด'}${MODE_TH[target] || ''}</h3>
+    <p class="mut">${first ? 'PIN ใช้ยืนยันตัวตนซ้ำก่อนอนุมัติ/ปฏิบัติการ ห้ามใช้เลขเดาง่าย เช่น 1234 หรือปีเกิด และห้ามบอกผู้อื่น' : 'ยืนยันอายุ 30 นาที ใส่ผิด 5 ครั้งจะล็อก 15 นาที'}</p>
+    <input id="pin1" type="password" inputmode="numeric" maxlength="${first ? 4 : 6}" placeholder="PIN 4 หลัก" autocomplete="off">
+    ${first ? '<input id="pin2" type="password" inputmode="numeric" maxlength="4" placeholder="ยืนยัน PIN อีกครั้ง" autocomplete="off">' : ''}
     <button class="btn" onclick="doPin('${target}')">ยืนยัน</button><button class="btn sec" onclick="closeModal()">ยกเลิก</button>`);
 }
 async function doPin(target) {
@@ -12921,7 +12921,7 @@ function meetCard(m, staff) {
     <small>แนบไฟล์รายงานที่ลงนามแล้ว (ถ้ามี)</small><input type="file" id="mn_file" accept="application/pdf,image/*">
     <button class="btn" onclick="saveMin('${m.meeting_id}')">บันทึกและส่งให้กรรมการรับรอง</button></details>`;
   if (m.status === 'minutes_draft') h += `<div><small>รับรองแล้ว ${m.minutes_votes.length}/${m.minutes_required}: ${m.minutes_votes.map(v => esc(v.name)).join(', ') || '-'}</small></div>` +
-    (me === 'committee' ? '<div class="note">รับรองรายงานได้ที่แท็บ "รออนุมัติ" (ใช้กติกา: ผู้ขอ/เจ้าของบ้านที่เกี่ยวข้องลงมติไม่ได้)</div>' : '');
+    (me === 'committee' ? '<div class="note">รับรองรายงานได้ที่แท็บ "รออนุมัติ" (ใช้ข้อบังคับ: ผู้ขอ/เจ้าของบ้านที่เกี่ยวข้องลงมติไม่ได้)</div>' : '');
   return h + '</div>';
 }
 async function vMeetings() {
@@ -13271,12 +13271,13 @@ function payHtml() {
   const chip = (k, t, n) => `<button class="${BF === k ? 'on' : ''}" onclick="setBF('${k}')">${t} ${n}</button>`;
   const ints = po.intents.filter(i => ['awaiting', 'slip_sent'].includes(i.status));
   return `<div class="card hero"><small>บ้าน ${esc(po.house_no)} • ${po.area} ตร.ว. × ${po.rate} บาท = ${baht(po.unit)} บาท/เดือน</small>
-    <h1>${po.arrears.months ? 'ค้างจ่าย ' + po.arrears.months + ' เดือน' : 'ไม่มีเดือนค้างจ่าย'}</h1><div>ยอดค้างจ่ายรวม <b>${baht(po.arrears.amount)}</b> บาท • เครดิต ${baht(po.credit)}</div></div>
+    <h1>${po.arrears.months ? 'ค้างจ่าย ' + po.arrears.months + ' เดือน' : 'ไม่มียอดค้าง'}</h1><div>${po.arrears.months ? 'ยอดค้างจ่ายรวม <b>' + baht(po.arrears.amount) + '</b> บาท • ' : ''}เครดิต ${baht(po.credit)}${po.prepaid ? ` • ชำระล่วงหน้า (${po.prepaid.plan === 'yearly' ? 'รายปี' : 'ราย 6 เดือน'}) <b>เหลือ ${po.prepaid.months_left} เดือน</b> ถึง ${esc(po.prepaid.until)}` : ''}</div></div>
   <div class="seg full"><button class="${st.mode === 'sel' ? 'on' : ''}" onclick="PAY.mode='sel';payRender()">เลือกรายการที่จะจ่าย</button><button class="${st.mode === 'custom' ? 'on' : ''}" onclick="PAY.mode='custom';payRender()">ระบุยอดเอง</button></div>
   ${st.mode === 'sel' ? `<div class="card"><div class="chips2"><button onclick="payQuick('cur')">เดือนนี้</button><button onclick="payQuick('arr')">ค้างทั้งหมด</button><button onclick="payQuick('all')">ทั้งหมด</button><button onclick="payQuick('none')">ล้าง</button></div>
       ${rows || '<div class="mut">ไม่มีรายการค้างชำระ</div>'}<small class="mut">ติ๊กเลือกเดือนที่ต้องการจ่ายได้เอง ระบบจะตัดยอดตามที่เลือกเท่านั้น</small></div>
-    ${po.packages.length ? `<h4>แพ็กเกจพิเศษ (ช่วงนี้เท่านั้น)</h4>${po.packages.map(x => `<div class="card pkg ${st.pkg === x.id ? 'on' : ''}" onclick="payPkg('${x.id}')"><div class="row"><b>${esc(x.label)}</b><b>${baht(x.amount)}</b></div><small class="mut">${x.months.length} เดือน ราคาเต็ม ${baht(x.full)} • <b class="paid">ลด ${x.pct}% จากราคาเต็ม · ถูกกว่าจ่ายรายเดือน ${baht(x.save)} บาท</b></small><div class="mut">โอนเต็มจำนวนภายใน ${esc(x.due)} (ตามวันที่โอนจริง) ไม่ทันจะคิดตามอัตรารายเดือนตามปกติ</div></div>`).join('')}` : `<div class="note">ช่วงนี้มีเฉพาะการจ่ายรายเดือน • แพ็กเกจราย 6 เดือน/รายปีเปิดตามเดือนที่นิติบุคคลกำหนด (ค่าเริ่มต้น ม.ค. และ ก.ค.)</div>`}`
-    : `<div class="card"><label class="lb">จำนวนเงินที่ต้องการโอน (บาท)</label><input type="number" step="0.01" value="${esc(st.custom)}" oninput="payCustom(this.value)"><div class="note">ถ้าระบุยอดเอง ระบบจะตัดตามลำดับ: เดือนปัจจุบันก่อน แล้วค้างจ่ายย้อนหลัง ส่วนเกินเป็นเครดิต (ไม่โอนคืนอัตโนมัติ)</div></div>`}
+    ${(po.pkg_windows || []).filter(w => !w.open).map(w => `<div class="card pkg dim" style="opacity:.5;filter:grayscale(1);pointer-events:none"><div class="row"><b>${esc(w.label)}</b><b>ปิดอยู่</b></div><small class="mut">${esc(w.hint)} • ช่วงนี้เลือกจ่ายรายเดือน</small></div>`).join('')}
+    ${po.packages.length ? `<h4>แพ็กเกจพิเศษ (ช่วงนี้เท่านั้น)</h4>${po.packages.map(x => `<div class="card pkg ${st.pkg === x.id ? 'on' : ''}" onclick="payPkg('${x.id}')"><div class="row"><b>${esc(x.label)}</b><b>${baht(x.amount)}</b></div><small class="mut">${x.months.length} เดือน ราคาเต็ม ${baht(x.full)} • <b class="paid">ลด ${x.pct}% จากราคาเต็ม · ถูกกว่าจ่ายรายเดือน ${baht(x.save)} บาท</b></small><div class="mut">โอนเต็มจำนวนภายใน ${esc(x.due)} (ตามวันที่โอนจริง) ไม่ทันจะคิดตามอัตรารายเดือนตามปกติ</div></div>`).join('')}` : `<div class="note">ช่วงนี้มีเฉพาะการจ่ายรายเดือน</div>`}`
+    : `<div class="card"><label class="lb">จำนวนเงินที่ต้องการโอน (บาท)</label><input type="number" step="0.01" value="${esc(st.custom)}" oninput="payCustom(this.value)"><div class="note">แนะนำให้เลือกรายการแล้วสแกน QR ตามยอดที่คำนวณ เพื่อกันโอนเกิน/โอนซ้ำ • ถ้าระบุยอดเอง ระบบจะตัดตามลำดับ: เดือนปัจจุบันก่อน แล้วค้างจ่ายย้อนหลัง ส่วนเกินเป็นเครดิต (ไม่โอนคืนอัตโนมัติ)</div></div>`}
   <div class="card sum"><div class="row"><span>ยอดที่ต้องโอน</span><b id="tot" style="font-size:22px">${baht(T.total)}</b></div>
     ${T.lines.map(i => `<small class="mut">• ${esc(i.label)} ${baht(i.amt)}</small>`).join('<br>')}
     <button class="btn" onclick="makeIntent()">${po.qr_ready ? 'สร้าง QR สำหรับโอน' : 'สร้างใบแจ้งชำระ'}</button></div>
@@ -13491,8 +13492,8 @@ function renderShift() {
   SHOWSEQ++; $('#nav').innerHTML = ''; $('#modes').innerHTML = '';
   const first = !ME.hasPin;
   $('#app').innerHTML = `<div class="card"><h3>🛡️ เริ่มกะ</h3><p class="mut">${esc(ME.display_name || '')} · ใส่ PIN ครั้งเดียว ใช้งานได้ต่อเนื่อง ${esc(SET.guard_hours || 12)} ชั่วโมง ไม่ต้องเข้าระบบใหม่ระหว่างกะ<br>เปลี่ยนคน/จบงาน ให้กด "จบกะ" ทุกครั้ง โดยเฉพาะเครื่องกลางที่ป้อม</p>
-    ${first ? `<label class="lb">ตั้ง PIN 6 หลัก (ครั้งแรก ห้ามเดาง่าย)</label><input id="sh_new" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><label class="lb">ใส่ PIN อีกครั้ง</label><input id="sh_new2" type="password" inputmode="numeric" maxlength="6" autocomplete="off">`
-      : `<label class="lb">PIN 6 หลัก</label><input id="sh_pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">`}
+    ${first ? `<label class="lb">ตั้ง PIN 4 หลัก (ครั้งแรก ห้ามเดาง่าย)</label><input id="sh_new" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><label class="lb">ใส่ PIN อีกครั้ง</label><input id="sh_new2" type="password" inputmode="numeric" maxlength="4" autocomplete="off">`
+      : `<label class="lb">PIN 4 หลัก</label><input id="sh_pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">`}
     <button class="btn" onclick="startShift()">เริ่มกะ</button><p class="mut">ลืม PIN: ติดต่อนิติฯ ให้ล้าง PIN ที่หน้า ผู้ใช้/สิทธิ์</p></div>`;
 }
 async function startShift() {
@@ -13934,7 +13935,7 @@ function policyHtml() {
   return `<div class="card"><b>การตั้งค่าปัจจุบัน (อ่านอย่างเดียว)</b><div class="mut">ทุกการเปลี่ยนต้องกรรมการอนุมัติ แล้วนิติฯ เป็นผู้ดำเนินการ</div>
     ${SV.rules.map(r => `<div class="row"><span>${esc(r.label)}${r.critical ? ' ⚠' : ''}</span><b>${showVal(r)}</b></div>`).join('')}</div>
   <div class="card"><b>ขอเปลี่ยนการตั้งค่า</b><select id="pk" onchange="PKEY=this.value;policyRender()">${SV.rules.map(r => `<option value="${r.key}" ${r.key === sel.key ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}</select>
-    ${input}<input id="pr" placeholder="เหตุผล (จำเป็น)"><button class="btn" onclick="reqSetting()">ส่งขออนุมัติ</button><div class="note">คุณเป็นผู้ขอ จึงอนุมัติรายการนี้เองไม่ได้ ต้องให้กรรมการท่านอื่นอนุมัติ</div></div>
+    ${input}<input id="pr" placeholder="เหตุผล (จำเป็น)"><div class="note">นโยบายเปลี่ยนได้เมื่อที่ประชุมเห็นชอบ <b>แนบวาระการประชุม</b> (ผู้ลงมติเห็นรายละเอียดนี้ในกล่องรออนุมัติ)</div><input id="pag_t" placeholder="เรื่องที่ประชุมเห็นชอบ (จำเป็น)" maxlength="200"><input id="pag_n" placeholder="เลขที่วาระ/ครั้งที่ประชุม เช่น 2/2569 วาระ 4.1 (จำเป็น)" maxlength="40"><label class="lb">วันที่ประชุม</label><input id="pag_d" type="date" max="${new Date().toISOString().slice(0, 10)}"><button class="btn" onclick="reqSetting()">ส่งขออนุมัติ</button><div class="note">คุณเป็นผู้ขอ จึงอนุมัติรายการนี้เองไม่ได้ ต้องให้กรรมการท่านอื่นอนุมัติ</div></div>
   <div class="card crit"><b>🏦 บัญชีรับเงิน / QR PromptPay ของนิติบุคคล</b><div class="mut">ปัจจุบัน: ${SV.qr.configured ? esc(SV.qr.label || 'ตั้งค่าแล้ว') : 'ยังไม่ได้ตั้งค่า'}</div>
     <div class="note warn">การเปลี่ยนบัญชีรับเงินเสี่ยงสูงสุด ต้องกรรมการอนุมัติครบ และระบบจะแจ้งลูกบ้านทุกคนเมื่อมีผล หลังเปลี่ยนให้ทดลองโอน 1 บาทเพื่อตรวจชื่อผู้รับ</div>
     <label class="lb">อัปโหลดรูป QR รับเงินที่ได้จากธนาคาร (QR ของนิติบุคคล)</label><input type="file" id="qr_file" accept="image/*" onchange="onQrPicked()">
@@ -13948,7 +13949,7 @@ function policyHtml() {
       <input id="qr_reason" placeholder="เหตุผล เช่น ย้ายบัญชีนิติบุคคล"><button class="btn" onclick="reqQr()">ส่งขออนุมัติใช้ QR นี้</button>` : `<div class="note warn">${esc(QRP.info.why)}</div>`) : ''}</div>
   <div class="card"><b>🔤 เมื่อกรรมการ 1 ท่านไม่อยู่</b><p class="mut">ถ้าผู้ขอ/กรรมการเจ้าของบ้านในรายการลงมติไม่ได้จนเหลือน้อยกว่าเกณฑ์ ใช้เกณฑ์สำรอง (ทุกท่านที่มีสิทธิ์อนุมัติ + อ้างอิงมติที่ประชุม) ดูที่หน้ารออนุมัติ</p></div>`;
 }
-function reqSetting() { act('requestChange', { kind: 'setting', key: val('pk') || SV.rules[0].key, value: val('pv'), reason: val('pr') }, 'ส่งขออนุมัติแล้ว ไปที่แท็บ "รออนุมัติ"'); }
+function reqSetting() { act('requestChange', { kind: 'setting', key: val('pk') || SV.rules[0].key, value: val('pv'), reason: val('pr'), agenda_topic: val('pag_t'), agenda_no: val('pag_n'), agenda_date: val('pag_d') }, 'ส่งขออนุมัติแล้ว ไปที่แท็บ "รออนุมัติ"'); }
 async function onQrPicked() {
   const f = $('#qr_file').files[0]; if (!f) return;
   try {
@@ -14101,7 +14102,7 @@ const cardCutHtml = (c, house) => `<div class="card crit" style="background:#d93
 async function arrearsCard(title) {
   let l = []; try { l = await api('arrearsList'); } catch (e) { return ''; }
   if (!l.length) return '';
-  return `<div class="card crit"><b>⛔ ${title} (${l.length} หลัง)</b>${l.map(x => `<div class="item"><span><b>บ้าน ${esc(x.house_no)}</b>${x.months !== undefined ? ` • ค้าง ${x.months} เดือน ${baht(x.amount)} บาท` : ''}<br><small class="mut">แจ้งตัดบัตรตั้งแต่ ${esc(x.since)}</small></span></div>`).join('')}
+  return `<div class="card crit"><b>⛔ ${title} (${l.length} หลัง)</b>${l.map(x => `<div class="item"><span><b>บ้าน ${esc(x.house_no)}</b>${x.months !== undefined ? ` • ค้าง ${x.months} เดือน ${baht(x.amount)} บาท` : ''}${x.legal ? ' <span class="badge late">⚖️ ควรออกหนังสือทวงถาม/ดำเนินคดี</span>' : ''}<br><small class="mut">แจ้งตัดบัตรตั้งแต่ ${esc(x.since)}</small></span></div>`).join('')}
     <div class="mut">${MODE === 'guard' ? 'บ้านเหล่านี้ต้องลงมากดปุ่มเอง หรือแลกบัตร รปภ.ไม่กดให้' : 'นิติฯ: ระงับบัตรในระบบไม้กั้น · ระบบปลดการแจ้งเตือนเองเมื่อชำระ'}</div></div>`;
 }
 
