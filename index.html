@@ -56,6 +56,7 @@ main#app{padding-bottom:64px}
 .qa button:active{transform:scale(.96)}
 .qa button .ic{font-size:26px;line-height:1}
 .qa button.pri{background:var(--pri);border-color:var(--pri);color:var(--on-pri,#fff)}
+#bell .bd{top:-5px;right:-8px;font-size:8px;min-width:12px;line-height:12px;padding:0 3px}
 .qa button .bd{position:absolute;top:6px;right:8px}
 @media(prefers-reduced-motion:reduce){.qa button:active{transform:none}}
 .swatches{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.swatches button{width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);padding:0}.swatches button.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--card) inset}
@@ -121,6 +122,7 @@ nav button.on::after{content:"";display:block;width:22px;height:3px;border-radiu
 #modes{display:flex;gap:6px;align-items:center;padding:10px 14px 0;max-width:760px;margin:auto;flex-wrap:wrap}
 #modes button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px}
 #modes button.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+#modes .ex{margin-left:auto;background:none;border:1px solid var(--bd);color:var(--mut);font-size:12px;padding:4px 10px}#modes .lk+.ex,#modes .pin+.ex{margin-left:8px}
 #modes .pin{font-size:12px;color:var(--pri2)}#modes .lk{margin-left:auto;background:none;border:0;color:var(--mut);text-decoration:underline;font-size:12px;padding:4px}
 .bd{position:absolute;top:-4px;right:-10px;background:var(--red);color:#fff;font-style:normal;font-size:10px;border-radius:99px;padding:0 5px;min-width:16px;text-align:center;line-height:16px;font-weight:700}
 nav button span{position:relative}
@@ -168,7 +170,7 @@ nav button span{position:relative}
 </style>
 </head>
 <body>
-<header><div class="brand"><img id="logo" alt="" hidden onerror="this.hidden=true"><div><b id="title">หมู่บ้านวิลล่า คุณาลัย 3</b><i id="title_en">VillaKunalai 3</i></div></div><div style="display:flex;align-items:center;gap:6px"><button id="bell" hidden onclick="show('notifs')" aria-label="การแจ้งเตือน" style="background:none;border:0;color:inherit;font-size:20px;cursor:pointer;padding:0 4px"><span style="position:relative">🔔<i class="bd" id="bd_notifs" style="display:none"></i></span></button><small id="who"></small></div></header><div id="modes"></div><button id="helpfab" class="helpfab" onclick="showHelp(CUR)" aria-label="ช่วยเหลือหน้านี้">ⓘ</button><div id="toast"></div><div id="modal" onclick="if(event.target===this)closeModal()"><div class="in" id="mbody"></div></div>
+<header><div class="brand"><img id="logo" alt="" hidden onerror="this.hidden=true"><div><b id="title">หมู่บ้านวิลล่า คุณาลัย 3</b><i id="title_en">VillaKunalai 3</i></div></div><div style="display:flex;align-items:center;gap:6px"><button id="bell" hidden onclick="show('notifs')" aria-label="การแจ้งเตือน" style="background:none;border:0;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 2px"><span style="position:relative">🔔<i class="bd" id="bd_notifs" style="display:none"></i></span></button><small id="who"></small></div></header><div id="modes"></div><button id="helpfab" class="helpfab" onclick="showHelp(CUR)" aria-label="ช่วยเหลือหน้านี้">ⓘ</button><div id="toast"></div><div id="modal" onclick="if(event.target===this)closeModal()"><div class="in" id="mbody"></div></div>
 <nav id="nav"></nav>
 <main id="app">กำลังโหลด...</main>
 <script type="text/plain" id="lib_qr">
@@ -12767,9 +12769,22 @@ function modesOf() {
 }
 function renderModes() {
   const ms = modesOf();
-  if (ME.role === 'guard' && !ME.admin && shiftOn()) { $('#modes').innerHTML = `<span class="pin">🛡️ ${esc(ME.display_name || '')} · กะถึง ${new Date(GS.exp).toTimeString().slice(0, 5)}</span><button class="lk" onclick="endShift()">จบกะ</button>`; return; }
-  $('#modes').innerHTML = ms.length > 1 ? ms.map(m => `<button class="${m === MODE ? 'on' : ''}" onclick="setMode('${m}')">${MODE_TH[m]}${m !== 'resident' && !ME.pinOK ? ' 🔒' : ''}</button>`).join('') +
-    (ME.pinOK ? `<span class="pin">🔓 ยืนยัน PIN แล้ว</span><button class="lk" onclick="lockStaff()">ออกจากโหมดอนุมัติ</button>` : '') : '';
+  if (ME.role === 'guard' && !ME.admin && shiftOn()) { $('#modes').innerHTML = `<span class="pin">🛡️ ${esc(ME.display_name || '')} · กะถึง ${new Date(GS.exp).toTimeString().slice(0, 5)}</span><button class="lk" onclick="endShift()">จบกะ</button><button class="ex" onclick="exitApp()">ออกจากระบบ</button>`; return; }
+  const EX = '<button class="ex" onclick="exitApp()">ออกจากระบบ</button>';
+  $('#modes').innerHTML = (ms.length > 1 ? ms.map(m => `<button class="${m === MODE ? 'on' : ''}" onclick="setMode('${m}')">${MODE_TH[m]}${m !== 'resident' && !ME.pinOK ? ' 🔒' : ''}</button>`).join('') +
+    (ME.pinOK ? `<span class="pin">🔓 ยืนยัน PIN แล้ว</span><button class="lk" onclick="showChangePin()">เปลี่ยน PIN</button><button class="lk" onclick="lockStaff()">ออกจากโหมดอนุมัติ</button>` : '') : '') + EX;
+}
+async function exitApp() {   // ออกจากระบบ: ล็อกโหมดอนุมัติ ล้างกะ/แคชในเครื่อง · ใน LINE กลับไปหน้าแชต · ในเบราว์เซอร์ปิดแท็บ (ถ้าปิดเองไม่ได้ แสดงหน้าลาก่อน)
+  if (!confirm('ออกจากระบบ?')) return;
+  try { if (ME && ME.pinOK) await api('lockPin'); } catch (e) {}
+  try { if (typeof shiftOn === 'function' && shiftOn()) { try { await post('endShift', {}); } catch (e) {} clearShift(); } } catch (e) {}
+  try { vcClear(); } catch (e) {}
+  const inLine = !!(window.liff && liff.isInClient && liff.isInClient());
+  if (inLine) { try { liff.closeWindow(); return; } catch (e) {} }
+  try { if (window.liff && liff.isLoggedIn && liff.isLoggedIn()) liff.logout(); } catch (e) {}
+  try { window.close(); } catch (e) {}
+  SHOWSEQ++; $('#nav').innerHTML = ''; $('#modes').innerHTML = ''; const f = document.getElementById('helpfab'); if (f) f.hidden = true;
+  $('#app').innerHTML = '<div class="card"><h3>ออกจากระบบแล้ว</h3><p class="mut">ปิดแท็บนี้ได้เลย หรือกดปุ่มด้านล่างเพื่อเข้าสู่ระบบอีกครั้ง</p><button class="btn" onclick="location.reload()">เข้าสู่ระบบอีกครั้ง</button></div>';
 }
 function renderNav() {
   const nk = navKey(CUR);
@@ -12784,18 +12799,27 @@ function showPin(target) {
   const first = !ME.hasPin;
   modal(`<h3>🔐 ${first ? 'ตั้ง PIN 4 หลัก เพื่อเข้าโหมด' : 'ยืนยัน PIN เพื่อเข้าโหมด'}${MODE_TH[target] || ''}</h3>
     <p class="mut">${first ? 'PIN ใช้ยืนยันตัวตนซ้ำก่อนอนุมัติ/ปฏิบัติการ ห้ามใช้เลขเดาง่าย เช่น 1234 หรือปีเกิด และห้ามบอกผู้อื่น' : 'ยืนยันอายุ 30 นาที ใส่ผิด 5 ครั้งจะล็อก 15 นาที'}</p>
-    <input id="pin1" type="password" inputmode="numeric" maxlength="${first ? 4 : 6}" placeholder="PIN 4 หลัก" autocomplete="off">
+    <input id="pin1" type="password" inputmode="numeric" maxlength="${first ? 4 : 6}" placeholder="PIN 4 หลัก" autocomplete="off" ${first ? '' : `oninput="pinAuto(this,'${target}')"`}>
     ${first ? '<input id="pin2" type="password" inputmode="numeric" maxlength="4" placeholder="ยืนยัน PIN อีกครั้ง" autocomplete="off">' : ''}
-    <button class="btn" onclick="doPin('${target}')">ยืนยัน</button><button class="btn sec" onclick="closeModal()">ยกเลิก</button>`);
+    <button class="btn" onclick="doPin('${target}')">ยืนยัน</button><button class="btn sec" onclick="closeModal()">ยกเลิก</button>
+    ${first ? '' : '<p class="mut"><a href="#" onclick="event.preventDefault();forgotPin()">ลืม PIN? ขอให้รีเซ็ต</a></p>'}`);
+}
+let PINBUSY = false;
+function pinAuto(el, target) {   // ใส่ครบ 4 หลักแล้วตรวจทันที (เฉพาะบัญชีที่ตั้ง PIN 4 หลักแล้ว · PIN 6 หลักเดิมยังต้องกดยืนยัน กันนับว่าใส่ผิด)
+  if (ME && ME.pin4 && el.value.length === 4 && !PINBUSY) { el.blur(); target === 'shift' ? startShift() : doPin(target); }
 }
 async function doPin(target) {
+  if (PINBUSY) return; PINBUSY = true;
+  const inp = document.getElementById('pin1'), btn = document.querySelector('#mbody .btn');
+  if (inp) inp.disabled = true; if (btn) { btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ…'; }
   try {
     const p = val('pin1');
-    if (!ME.hasPin) { if (p !== val('pin2')) throw new Error('PIN สองครั้งไม่ตรงกัน'); await api('setPin', { pin: p }); }
+    if (!ME.hasPin) { if (p !== val('pin2')) throw new Error('PIN สองครั้งไม่ตรงกัน'); await api('setPin', { pin: p }); ME.hasPin = true; ME.pin4 = true; }
     else await api('verifyPin', { pin: p });
-    const r = await api('me'); ME = r.user; closeModal();
+    ME.pinOK = true; closeModal();   // ไม่ต้องโหลด me ซ้ำ (ประหยัดอีกรอบเครือข่าย)
     MODE = target; renderModes(); CUR = firstTab(target); renderNav(); show(CUR);
-  } catch (e) { alert('ไม่สำเร็จ: ' + e.message); }
+  } catch (e) { alert('ไม่สำเร็จ: ' + e.message); if (inp) { inp.disabled = false; inp.value = ''; inp.focus(); } if (btn) { btn.disabled = false; btn.textContent = 'ยืนยัน'; } }
+  finally { PINBUSY = false; }
 }
 let BADGE_AT = 0, BADGE_N = {};
 async function loadBadges(force) {
@@ -13485,26 +13509,54 @@ async function vMatrix() {
   <div class="card"><b>ผู้รับเหมา</b><div class="mut">เวลาทำงาน ${esc(m.contractor.hours)} · ไม่อนุญาตวัน${m.contractor.block_days.map(esc).join(', ') || 'ใด'}<br>เรื่องทั่วไป (กรรมการ 1 ท่าน): เมื่อกรรมการท่านใดท่านหนึ่งกดอนุมัติ ถือว่าจบ ผู้ขอและกรรมการบ้านเดียวกัน อนุมัติไม่ได้ · ผลประกาศเฉพาะในแอป และแจ้ง LINE ผู้ขอกับกรรมการ/นิติฯ</div></div>
   <div class="note">เลขมติ/ข้อบังคับที่มอบอำนาจ: <b>${esc(m.delegation || 'ยังไม่ได้บันทึก (นิติฯ ตั้งที่ ตั้งค่า → ค่าทั่วไป)')}</b></div>`;
 }
+/* ===== PIN: เปลี่ยนเอง · ลืม PIN · รีเซ็ต ===== */
+async function forgotPin() {
+  if (!confirm('ส่งคำขอรีเซ็ต PIN ไปยังกรรมการ/นิติฯ/ผู้ดูแลระบบ?\nเมื่อมีผู้รีเซ็ตให้แล้ว เปิดแอปใหม่เพื่อตั้ง PIN ใหม่')) return;
+  try { await api('requestPinReset'); closeModal(); alert('ส่งคำขอแล้ว กรุณาแจ้งผู้มีสิทธิ์ให้กดรีเซ็ต แล้วเปิดแอปใหม่เพื่อตั้ง PIN ใหม่'); }
+  catch (e) { alert('ไม่สำเร็จ: ' + e.message); }
+}
+function showChangePin() {
+  modal(`<h3>🔐 เปลี่ยน PIN</h3><p class="mut">PIN 4 หลัก ห้ามใช้เลขเดาง่าย เช่น 1234 หรือปีเกิด</p>
+    <input id="cp0" type="password" inputmode="numeric" maxlength="6" placeholder="PIN เดิม" autocomplete="off">
+    <input id="cp1" type="password" inputmode="numeric" maxlength="4" placeholder="PIN ใหม่ 4 หลัก" autocomplete="off">
+    <input id="cp2" type="password" inputmode="numeric" maxlength="4" placeholder="ยืนยัน PIN ใหม่อีกครั้ง" autocomplete="off">
+    <button class="btn" onclick="doChangePin()">บันทึก PIN ใหม่</button><button class="btn sec" onclick="closeModal()">ยกเลิก</button>
+    <p class="mut"><a href="#" onclick="event.preventDefault();forgotPin()">ลืม PIN เดิม?</a></p>`);
+}
+async function doChangePin() {
+  try {
+    if (val('cp1') !== val('cp2')) throw new Error('PIN ใหม่สองครั้งไม่ตรงกัน');
+    await api('setPin', { pin: val('cp1'), old_pin: val('cp0') }); closeModal(); alert('เปลี่ยน PIN แล้ว');
+  } catch (e) { alert('ไม่สำเร็จ: ' + e.message); }
+}
+async function pinResetCard() {
+  let l = []; try { l = await api('pinResetRequests'); } catch (e) { return ''; }
+  if (!l.length) return '';
+  return `<div class="card crit"><b>🔑 คำขอรีเซ็ต PIN (${l.length})</b><div class="mut">ยืนยันตัวตนผู้ขอก่อน (โทร/เจอตัว) แล้วจึงกดรีเซ็ต · ผู้ขอจะตั้ง PIN ใหม่เองตอนเปิดแอป · ทุกครั้งแจ้งกรรมการ/นิติฯ/ผู้ดูแลระบบ และบันทึกประวัติ</div>
+    ${l.map(x => `<div class="item"><span><b>${esc(x.name)}</b> • ${esc(ROLE_TH[x.role] || x.role)}${x.house_no ? ' • บ้าน ' + esc(x.house_no) : ''}<br><small class="mut">ขอเมื่อ ${esc(String(x.at).replace('T', ' ').slice(0, 16))}</small></span>
+      <button class="btn" style="width:auto" onclick="if(confirm('รีเซ็ต PIN ของ ${esc(x.name)}? ผู้นั้นต้องตั้ง PIN ใหม่'))act('resetPin',{uid:'${esc(x.uid)}'},'รีเซ็ต PIN แล้ว')">รีเซ็ต PIN</button></div>`).join('')}</div>`;
+}
 /* ================= กะ รปภ. ================= */
 const needShift = () => ME && ME.role === 'guard' && !ME.admin && SET.guard_shift && !shiftOn();
 function renderShift() {
   if (!needShift()) return;
-  SHOWSEQ++; $('#nav').innerHTML = ''; $('#modes').innerHTML = '';
+  SHOWSEQ++; $('#nav').innerHTML = ''; $('#modes').innerHTML = '<button class="ex" onclick="exitApp()">ออกจากระบบ</button>';
   const first = !ME.hasPin;
   $('#app').innerHTML = `<div class="card"><h3>🛡️ เริ่มกะ</h3><p class="mut">${esc(ME.display_name || '')} · ใส่ PIN ครั้งเดียว ใช้งานได้ต่อเนื่อง ${esc(SET.guard_hours || 12)} ชั่วโมง ไม่ต้องเข้าระบบใหม่ระหว่างกะ<br>เปลี่ยนคน/จบงาน ให้กด "จบกะ" ทุกครั้ง โดยเฉพาะเครื่องกลางที่ป้อม</p>
     ${first ? `<label class="lb">ตั้ง PIN 4 หลัก (ครั้งแรก ห้ามเดาง่าย)</label><input id="sh_new" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><label class="lb">ใส่ PIN อีกครั้ง</label><input id="sh_new2" type="password" inputmode="numeric" maxlength="4" autocomplete="off">`
-      : `<label class="lb">PIN 4 หลัก</label><input id="sh_pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">`}
-    <button class="btn" onclick="startShift()">เริ่มกะ</button><p class="mut">ลืม PIN: ติดต่อนิติฯ ให้ล้าง PIN ที่หน้า ผู้ใช้/สิทธิ์</p></div>`;
+      : `<label class="lb">PIN 4 หลัก</label><input id="sh_pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" oninput="pinAuto(this,'shift')">`}
+    <button class="btn" onclick="startShift()">เริ่มกะ</button>${first ? '' : '<p class="mut"><a href="#" onclick="event.preventDefault();forgotPin()">ลืม PIN? ขอให้นิติฯ/กรรมการรีเซ็ต</a> · <a href="#" onclick="event.preventDefault();showChangePin()">เปลี่ยน PIN</a></p>'}</div>`;
 }
 async function startShift() {
-  const first = !ME.hasPin, d = first ? { new_pin: val('sh_new') } : { pin: val('sh_pin') };
+  if (PINBUSY) return; const first = !ME.hasPin, d = first ? { new_pin: val('sh_new') } : { pin: val('sh_pin') };
   if (first && val('sh_new') !== val('sh_new2')) return toast('PIN สองช่องไม่ตรงกัน', true);
+  PINBUSY = true;
   try {
     const r = await post('startShift', d);
     GS = { t: r.token, exp: r.exp, sub: lineSub() }; try { localStorage.setItem('gsess', JSON.stringify(GS)); } catch (e) {}
     ME.hasPin = true; ME.shift_until = r.exp; MODE = 'guard'; CUR = firstTab('guard'); renderModes(); renderNav(); show(CUR);
     toast('เริ่มกะแล้ว ใช้งานได้ถึง ' + new Date(r.exp).toTimeString().slice(0, 5));
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(e.message, true); const i = document.getElementById('sh_pin'); if (i) { i.value = ''; i.focus(); } } finally { PINBUSY = false; }
 }
 async function endShift() {
   if (!confirm('จบกะตอนนี้? เครื่องนี้จะต้องใส่ PIN ใหม่ก่อนใช้งาน')) return;
@@ -13869,7 +13921,7 @@ async function releasesCard() {
       ${x.ack_by ? `<small class="mut">✔ รับทราบโดย ${esc(x.ack_by)}</small>` : `<button class="btn sec" onclick="act('ackRelease',{id:'${x.id}'},'รับทราบแล้ว')">รับทราบ</button>`}</div>`).join('')}
     <small class="mut">รูปบัตรประชาชนเก็บ ${(SET.retention || {}).id || 30} วัน แล้วลบถาวร · ใช้เพื่อตรวจสอบเหตุการณ์เท่านั้น</small></div>`;
 }
-async function vInbox() { INBOX = await api('inbox'); RELCARD = (await exceptionsCard(false)) + (await releasesCard()); return RELCARD + inboxHtml(); }
+async function vInbox() { INBOX = await api('inbox'); RELCARD = (await pinResetCard()) + (await exceptionsCard(false)) + (await releasesCard()); return RELCARD + inboxHtml(); }
 const inboxRender = () => { $('#app').innerHTML = RELCARD + inboxHtml(); };
 function inboxHtml() {
   const f = IBF, all = INBOX.items, list = all.filter(i => f === 'all' || (f === 'money' ? ['expense', 'adjust', 'credit'].includes(i.kind) : f === 'policy' ? i.kind === 'change' : i.kind === 'minutes'));
@@ -13996,7 +14048,7 @@ async function vTasks() {
       t.kind === 'expense' ? `<button class="btn" onclick="show('expenses')">ไปหน้ารายจ่ายเพื่อจ่ายเงิน</button>` :
       `<input type="file" id="rf_${t.id}" accept="image/*"><button class="btn" onclick="doRefund('${t.id}')">บันทึกโอนคืนแล้ว</button>`}
       <button class="btn sec" onclick="showEv('${t.kind === 'refund' ? 'credit' : t.kind}','${t.id}')">📄 หลักฐาน</button></div></div>`;
-  return rel + cut + `<div class="card hero"><small>งานที่ได้รับมอบจากมติกรรมการ</small><h1>${d.tasks.length} งาน</h1><div class="mut">ดำเนินการได้เมื่ออนุมัติครบแล้วเท่านั้น</div></div>
+  return (await pinResetCard()) + rel + cut + `<div class="card hero"><small>งานที่ได้รับมอบจากมติกรรมการ</small><h1>${d.tasks.length} งาน</h1><div class="mut">ดำเนินการได้เมื่ออนุมัติครบแล้วเท่านั้น</div></div>
   ${d.tasks.map(card).join('') || '<div class="card mut">ไม่มีงานค้าง</div>'}
   <h4>ดำเนินการแล้ว (ล่าสุด)</h4>${d.done.map(t => `<div class="card"><b>${esc(t.title)}</b><div class="mut">✔ ${esc(t.done_by)} • ${esc(dt(t.done_at))}${t.note ? '<br>' + esc(t.note) : ''}</div></div>`).join('') || '<div class="mut">—</div>'}`;
 }
@@ -14078,7 +14130,8 @@ async function vAdmin() {
   <h4>ผู้ใช้งาน (${us.length}) • รอยืนยัน ${pend.length}</h4>
   ${us.map(x => `<div class="card"><div class="row"><b>${esc(x.display_name)}</b><span class="badge ${x.active === 'TRUE' ? 'done' : 'pending'}">${x.active === 'TRUE' ? 'ใช้งาน' : 'รอยืนยัน/ระงับ'}</span></div>
     <small class="mut">บ้าน ${esc(x.house_no) || '-'} • ${x.acct_type === 'main' ? 'บัญชีหลัก' : x.acct_type === 'backup' ? 'บัญชีสำรอง' : ROLE_TH[x.role] || x.role} • ${esc(x.phone)}</small>
-    ${x.role === 'guard' && x.active === 'TRUE' ? `<button class="btn sec" style="width:auto" onclick="if(confirm('ล้าง PIN และยกเลิกกะของ ${esc(x.display_name)}? รปภ. จะตั้ง PIN ใหม่ตอนเริ่มกะครั้งถัดไป'))act('resetGuardPin',{uid:'${esc(x.line_user_id)}'},'ล้าง PIN แล้ว')">ล้าง PIN รปภ.</button>` : ''}
+    ${ME.admin && ['committee', 'manager', 'guard'].includes(x.role) && x.active === 'TRUE' && x.line_user_id !== ME.line_user_id ? `<button class="btn sec" style="width:auto" onclick="if(confirm('รีเซ็ต PIN ของ ${esc(x.display_name)}? ผู้นั้นต้องตั้ง PIN ใหม่'))act('resetPin',{uid:'${esc(x.line_user_id)}'},'รีเซ็ต PIN แล้ว')">🔑 รีเซ็ต PIN</button>` : ''}
+    ${x.role === 'guard' && x.active === 'TRUE' && !ME.admin ? `<button class="btn sec" style="width:auto" onclick="if(confirm('ล้าง PIN และยกเลิกกะของ ${esc(x.display_name)}? รปภ. จะตั้ง PIN ใหม่ตอนเริ่มกะครั้งถัดไป'))act('resetGuardPin',{uid:'${esc(x.line_user_id)}'},'ล้าง PIN แล้ว')">ล้าง PIN รปภ.</button>` : ''}
     ${['committee', 'manager'].includes(x.role) ? `<div class="note">${ROLE_TH[x.role]} (เปลี่ยนผ่านทะเบียนกรรมการเท่านั้น)</div>` : `
     ${x.acct_type ? `<div class="row" style="gap:8px">${x.active !== 'TRUE' ? `<button class="btn" onclick="act('decideAccount',{uid:'${esc(x.line_user_id)}',ok:true},'ยืนยันแล้ว')">ยืนยันบัญชี</button><button class="btn sec" onclick="act('decideAccount',{uid:'${esc(x.line_user_id)}',ok:false},'ปฏิเสธแล้ว')">ปฏิเสธ</button>` : `<button class="btn sec" onclick="setUser('${esc(x.line_user_id)}',false)">ระงับ</button>`}</div>`
       : `<select id="ur_${esc(x.line_user_id)}">${ROLES.map(r => `<option value="${r}" ${r === x.role ? 'selected' : ''}>${ROLE_TH[r]}</option>`).join('')}</select><button class="btn" onclick="setUser('${esc(x.line_user_id)}',true)">ยืนยัน/บันทึก</button><button class="btn sec" onclick="setUser('${esc(x.line_user_id)}',false)">ระงับ</button>`}`}</div>`).join('')}`;
@@ -14177,9 +14230,23 @@ function perfCard() {
     ${rowsP.length ? `<table><tr><th>คำขอ</th><th>ครั้ง</th><th>รวม (เฉลี่ย/สูงสุด)</th><th>เซิร์ฟเวอร์</th><th>อ่านชีต / แคช / รอล็อก</th></tr>${rowsP.map(r => `<tr><td><small>${esc(r.a)}</small></td><td>${r.n}</td><td>${(r.c / r.n / 1000).toFixed(2)} / ${(r.max / 1000).toFixed(2)} วิ</td><td>${r.sn ? (r.s / r.sn / 1000).toFixed(2) + ' วิ' : '-'}</td><td><small>${r.ion ? `${(r.rd / r.ion).toFixed(1)} แผ่น (${(r.rms / r.ion / 1000).toFixed(2)} วิ) / แคช ${(r.hit / r.ion).toFixed(1)} / ล็อก ${(r.lock / r.ion / 1000).toFixed(2)} วิ` : '-'}</small></td></tr>`).join('')}</table>` : '<div class="mut">ยังไม่มีข้อมูล ลองเปิดหน้าอื่นๆ ก่อน แล้วกลับมาดู</div>'}
     <div class="mut">ถ้า "รวม" สูงแต่ "เซิร์ฟเวอร์" ต่ำ = ช้าที่เครือข่ายหรือการเริ่มทำงาน (cold start) · ถ้า "เซิร์ฟเวอร์" สูง ดูคอลัมน์ขวา: อ่านชีตเยอะ/ช้า = ใช้แคชแล้วหรือยัง (ครั้งแรกหลังมีการแก้ข้อมูลจะอ่านชีตจริงก่อน) · รอล็อกสูง = มีคนบันทึกพร้อมกัน · ให้ส่งตารางนี้ให้ผู้พัฒนา</div></div>`;
 }
+function lockBanner() {
+  const m = SET && SET.lockdown; if (!m) return '';
+  return `<div class="note warn" style="font-weight:600">🚨 ${m === 'off' ? 'ระบบปิดชั่วคราวเพื่อความปลอดภัย' : 'ระบบอยู่ในโหมดอ่านอย่างเดียวชั่วคราวเพื่อความปลอดภัย (ดูข้อมูลได้ บันทึกหรือแก้ไขไม่ได้)'}${ME && ME.admin ? ' · คุณเป็นผู้ดูแลระบบจึงยังใช้งานได้' : ' · กรุณาติดต่อนิติบุคคล'}</div>`;
+}
+async function setLock(m) {
+  const t = { '': 'เปิดระบบกลับสู่ปกติ', readonly: 'เปลี่ยนเป็นโหมดอ่านอย่างเดียว (ลูกบ้านบันทึกอะไรไม่ได้)', off: 'ปิดระบบทั้งหมด (ลูกบ้าน/กรรมการเข้าไม่ได้ ยกเว้นผู้ดูแลระบบ)' }[m];
+  if (!confirm('ยืนยัน: ' + t + '\nระบบจะแจ้งกรรมการ/นิติฯ ทาง LINE')) return;
+  if (BUSY) return; BUSY = true;
+  try { await callX('setLockdown', { mode: m }); const r = await api('me'); ME = r.user; SET = r.settings; alert('ทำแล้ว'); show(CUR); }
+  catch (e) { if (e.message !== '__cancel') alert('ไม่สำเร็จ: ' + e.message); } finally { BUSY = false; }
+}
 async function vFeatures() {
   const d = await api('featuresView');
-  return `<div class="card"><b>🎛️ เปิด/ปิดฟีเจอร์</b><div class="mut">เฉพาะผู้ดูแลระบบ ไม่ต้องรออนุมัติ แต่ระบบบันทึกและแจ้งกรรมการทุกครั้ง · ปิดแล้วข้อมูลเดิมไม่หาย เปิดใหม่ได้ทุกเมื่อ</div>
+  return `<div class="card"><b>🚨 ปุ่มฉุกเฉิน</b><div class="mut">ใช้เมื่อสงสัยว่าบัญชีถูกแย่งหรือมีผู้บุกรุก · สถานะตอนนี้: <b>${{ '': 'ปกติ', readonly: 'อ่านอย่างเดียว', off: 'ปิดระบบ' }[(SET && SET.lockdown) || '']}</b></div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="btn sec" onclick="setLock('readonly')">อ่านอย่างเดียว</button><button class="btn sec" onclick="setLock('off')">ปิดระบบ</button><button class="btn" onclick="setLock('')">เปิดปกติ</button></div>
+    <div class="note">ถ้าแอปเข้าไม่ได้เลย ให้ตั้ง Script Property <code>LOCKDOWN</code> = <code>off</code> ใน Apps Script (ลบค่าเพื่อเปิดปกติ)</div></div>
+  <div class="card"><b>🎛️ เปิด/ปิดฟีเจอร์</b><div class="mut">เฉพาะผู้ดูแลระบบ ไม่ต้องรออนุมัติ แต่ระบบบันทึกและแจ้งกรรมการทุกครั้ง · ปิดแล้วข้อมูลเดิมไม่หาย เปิดใหม่ได้ทุกเมื่อ</div>
     ${d.features.map(f => `<label class="item" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span><b>${esc(f.label)}</b>${f.needs ? `<br><small class="mut">ต้องเปิด ${esc(f.needs_label)} ก่อน${f.on && !f.effective ? ' (ตอนนี้ถูกปิดตาม)' : ''}</small>` : ''}</span><input type="checkbox" id="ft_${f.key}" style="width:auto" ${f.on ? 'checked' : ''}></label>`).join('')}
     <button class="btn" onclick="saveFeat()">บันทึก</button></div>
   <div class="card"><b>เปิดอยู่เสมอ (ปิดไม่ได้)</b>${d.core.map(c => `<div class="mut">• ${esc(c)}</div>`).join('')}</div>
@@ -14364,7 +14431,7 @@ const HELP_FAQ = [
   ['ผู้รับเหมาทำงานวันอาทิตย์ได้ไหม', 'ปกติไม่ได้ ลงทะเบียนล่วงหน้าพร้อมเหตุผล กรรมการ 1 ท่านอนุมัติ ผลแจ้งใน LINE และในแอป'],
   ['ไม่อนุญาตรถแล้ว รปภ.ยังปล่อยได้หรือ', 'ได้ เพราะไม่มีนโยบายกักรถ แต่ รปภ.ต้องเลือกเหตุผล ถ่ายรูปบัตรประชาชนและทะเบียน แล้วระบบแจ้งคุณ กรรมการ นิติฯ'],
   ['รูปป้ายทะเบียนเก็บนานแค่ไหน', 'รถผู้มาติดต่อ/ผู้รับเหมา 90 วัน รถบริการ 30 วัน รูปบัตรประชาชน 30 วัน แล้วลบอัตโนมัติ (PDPA)'],
-  ['ลืม PIN กรรมการ', 'แจ้งผู้ดูแลระบบให้รีเซ็ต PIN แล้วตั้งใหม่ ห้ามใช้เลขเดาง่าย'],
+  ['ลืม PIN', 'กด ลืม PIN? ในหน้ายืนยัน PIN เพื่อส่งคำขอให้กรรมการ/นิติฯ/ผู้ดูแลระบบรีเซ็ต แล้วเปิดแอปใหม่เพื่อตั้ง PIN ใหม่ (เปลี่ยน PIN เองได้ที่ปุ่ม เปลี่ยน PIN หลังเข้าโหมด)'],
   ['เมนูบางอย่างหายไป', 'ผู้ดูแลระบบอาจปิดฟีเจอร์นั้นไว้ ข้อมูลเดิมยังอยู่ ติดต่อนิติฯ']
 ];
 const helpKey = id => (id === 'tickets' && MODE === 'tech') ? 'tickets_tech' : (HELP[id] ? id : '');
@@ -14421,7 +14488,7 @@ async function show(id) {
   try {
     const h = await VIEWS[id]();
     if (seq !== SHOWSEQ) return;          // ผู้ใช้เปลี่ยนหน้าไปแล้ว
-    app.innerHTML = h;
+    app.innerHTML = lockBanner() + h;
     hydrateImgs(app);
     if (!old) { app.classList.remove('fade'); void app.offsetWidth; app.classList.add('fade'); }   // เลื่อนเข้านุ่ม ๆ เฉพาะครั้งแรก
     vcPut(id, app.innerHTML);
