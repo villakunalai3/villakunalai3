@@ -29,7 +29,7 @@
     if(shown||booted())return; var a=document.getElementById('app'); if(!a)return; shown=1;
     var L=typeof liff!=='undefined'?liff:null, inC='?', lg='?';
     try{inC=L?L.isInClient():'SDK ไม่โหลด'; lg=L?L.isLoggedIn():'-'}catch(e){}
-    a.innerHTML='<div class="card"><h3>เปิดระบบไม่สำเร็จ</h3><p class="mut">'+esc(why)+'</p><p class="mut" style="font-size:12px;word-break:break-all">SDK: '+(L?'โหลดแล้ว':'ไม่โหลด')+' · อยู่ใน LINE: '+esc(inC)+' · ล็อกอิน: '+esc(lg)+(last?'<br>ข้อผิดพลาดล่าสุด: '+esc(last):'')+'</p><button class="btn" onclick="try{sessionStorage.clear();Object.keys(localStorage).filter(function(k){return k.indexOf(\'LIFF_STORE\')===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){};location.replace(location.origin+location.pathname)">ล้างสถานะแล้วลองใหม่</button> <button class="btn sec" onclick="location.reload()">โหลดซ้ำ</button><p class="mut" style="font-size:12px">ถ้ายังไม่ขึ้น ให้ปิดหน้านี้แล้วเปิดจากเมนูในแชต LINE อีกครั้ง และแจ้งผู้ดูแลพร้อมข้อความด้านบน</p></div>';
+    a.innerHTML='<div class="card"><h3>เปิดระบบไม่สำเร็จ</h3><p class="mut">'+esc(why)+'</p><p class="mut" style="font-size:12px;word-break:break-all">SDK: '+(L?'โหลดแล้ว':'ไม่โหลด')+' · อยู่ใน LINE: '+esc(inC)+' · ล็อกอิน: '+esc(lg)+(last?'<br>ข้อผิดพลาดล่าสุด: '+esc(last):'')+'</p><button class="btn" onclick="try{sessionStorage.clear();Object.keys(localStorage).filter(function(k){return k.indexOf(\'LIFF_STORE\')===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){};location.replace(location.origin+location.pathname)">ล้างสถานะแล้วลองใหม่</button> <button class="btn sec" onclick="location.reload()">โหลดซ้ำ</button>'+(/ Line\//i.test(navigator.userAgent)&&!/LIFF/i.test(navigator.userAgent)?'<p><b>คุณเปิดจากลิงก์ธรรมดาในแอป LINE</b> ให้เปิดจากลิงก์ LIFF แทน (ผู้ดูแลต้องตั้งเมนู/ลิงก์ในแชตเป็น https://liff.line.me/รหัส LIFF)</p>':'')+'<p class="mut" style="font-size:12px">ถ้ายังไม่ขึ้น ให้ปิดหน้านี้แล้วเปิดจากเมนูในแชต LINE อีกครั้ง และแจ้งผู้ดูแลพร้อมข้อความด้านบน</p></div>';
   }
   window.__bootFail=show;
   window.addEventListener('error',function(e){last=(e&&e.message)||'error'; if(!document.querySelector('#app .card,#app .sk'))show('เกิดข้อผิดพลาดตอนเปิด: '+last)});
@@ -14409,6 +14409,11 @@ async function show(id) {
   }
 }
 window.addEventListener('DOMContentLoaded', () => (async () => {
+  // เปิดจากเบราว์เซอร์ธรรมดาในแอป LINE (ลิงก์ github.io ตรงๆ) ล็อกอินไม่ผ่าน: เด้งไปลิงก์ LIFF ให้เอง (ครั้งเดียว กันวน)
+  try {
+    const ua = navigator.userAgent || '', plainLine = / Line\//i.test(ua) && !/LIFF/i.test(ua) && !/[?&#](liff\.state|liffClientId|code)=/.test(location.href);
+    if (plainLine && !sessionStorage.getItem('toLiff') && /^[0-9]+-[A-Za-z0-9]+$/.test(CONFIG.LIFF_ID)) { sessionStorage.setItem('toLiff', '1'); location.replace('https://liff.line.me/' + CONFIG.LIFF_ID); return new Promise(() => {}); }
+  } catch (x) {}
   try { if (typeof liff === 'undefined') throw new Error('ตัวเชื่อมต่อ LINE ยังไม่โหลด'); await Promise.race([liff.init({ liffId: CONFIG.LIFF_ID }), new Promise((_, rj) => setTimeout(() => rj(new Error('liff.init ค้าง เกิน 10 วินาที')), 10000))]); }
   catch (e) {
     // เช่น code_verifier does not match: ล้างสถานะ login ค้างแล้วลองใหม่ 1 ครั้ง
