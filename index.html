@@ -24,7 +24,7 @@
 (function(){
   var last='',shown=0;
   function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function booted(){try{return typeof PERF!=='undefined'&&PERF.boot}catch(e){return false}}
+  function booted(){try{var a=document.getElementById('app');if(typeof PERF!=='undefined'&&PERF.boot)return true;return !!a&&a.textContent.trim()!=='กำลังโหลด...'&&!a.querySelector('.sk')}catch(e){return false}}   // หน้าอื่นที่ขึ้นแล้ว (ลงทะเบียน/PIN/รอยืนยัน) ถือว่าเปิดสำเร็จ
   function show(why){
     if(shown||booted())return; var a=document.getElementById('app'); if(!a)return; shown=1;
     var L=typeof liff!=='undefined'?liff:null, inC='?', lg='?';
