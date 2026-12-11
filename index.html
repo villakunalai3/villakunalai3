@@ -12581,7 +12581,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 });
 </script>
 <script>
-const CONFIG = { LIFF_ID: '2012507801-kwzVupeV', API_URL: 'https://script.google.com/macros/s/AKfycbzwkZzyN8_9KtgDTJutXjemDldIpSXaZ6Ie_ETuYHY44iTUTH-rgtM2nftlEZguZK10/exec' };
+const CONFIG = { LIFF_ID: 'ใส่_LIFF_ID', API_URL: 'ใส่_URL_Apps_Script_ที่ลงท้ายด้วย_/exec' };
+// อุ่นเซิร์ฟเวอร์ (Apps Script ตื่นช้าถ้าไม่มีคนใช้) ขนานไปกับการล็อกอิน LINE · เรียกซ้ำเมื่อกลับมาเปิดแอปหลังพักนาน · ไม่ส่งข้อมูลใดๆ
+let WARM_AT = 0;
+function warmApi() { try { if (!/^https:\/\/script\.google\.com\//.test(CONFIG.API_URL) || Date.now() - WARM_AT < 120000) return; WARM_AT = Date.now(); fetch(CONFIG.API_URL + '?w=1', { mode: 'no-cors', cache: 'no-store' }).catch(() => {}); } catch (e) {} }
+warmApi(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') warmApi(); });
 const ROLES = ['resident','guard','technician','housekeeper'];   // สิทธิ์กรรมการ/นิติฯ เปลี่ยนได้เฉพาะผ่านคำขอแก้ทะเบียนกรรมการ (อนุมัติ + มติที่ประชุม)
 const ROLE_TH = {resident:'ลูกบ้าน',committee:'กรรมการ',manager:'นิติฯ',guard:'รปภ.',technician:'ช่าง',housekeeper:'แม่บ้าน'};
 const PLAN_TH = {monthly:'รายเดือน',half:'ราย 6 เดือน',yearly:'รายปี',manual:'ออกบิลเอง'};
@@ -12695,7 +12699,7 @@ async function post(action, data) {
       else if (!useS && /ยืนยันตัวตน LINE|เข้าสู่ระบบผ่าน LINE/.test(j.error)) { liff.logout(); liff.login(); }
       throw new Error(j.error);
     }
-    if (!READ_ACTIONS.has(action)) { vcClear(); BADGE_AT = 0; }   // มีการเปลี่ยนข้อมูล: ทิ้งหน้าที่จำไว้
+    if (!READ_ACTIONS.has(action)) { vcClear(); vcpClear(); BADGE_AT = 0; }   // มีการเปลี่ยนข้อมูล: ทิ้งหน้าที่จำไว้
     return j.data;
   } finally { busyBar(-1); }
 }
@@ -12732,9 +12736,23 @@ const okOr = (r, dflt) => (r && r.ok) ? r.data : dflt;
 const VC = {};
 let FIRST = null;
 function vcKey(id) { return MODE + ':' + id; }
-function vcGet(id) { if (VC[vcKey(id)]) return VC[vcKey(id)]; try { return sessionStorage.getItem('vc:' + vcKey(id)); } catch (e) { return null; } }
-function vcPut(id, h) { VC[vcKey(id)] = h; try { if (h.length < 200000) sessionStorage.setItem('vc:' + vcKey(id), h); } catch (e) {} }
+// หน้าลูกบ้าน (ข้อมูลของบ้านตัวเอง) จำข้ามการปิด-เปิดแอป 12 ชั่วโมง (localStorage แยกตามบัญชี LINE) → เปิดแอปครั้งแรกหลังพักเห็นหน้าเดิมทันทีระหว่างรอเซิร์ฟเวอร์ตื่น
+// โหมดกรรมการ/นิติฯ/รปภ./admin จำเฉพาะในรอบการใช้งานนี้ (sessionStorage) เพราะเป็นข้อมูลละเอียดอ่อน
+const VCP_TTL = 12 * 3600 * 1000, vcpOn = () => MODE === 'resident';
+const vcpKey = id => 'vcp:' + (() => { try { return (liff.getDecodedIDToken() || {}).sub || ''; } catch (e) { return ''; } })() + ':' + id;
+function vcGet(id) {
+  if (VC[vcKey(id)]) return VC[vcKey(id)];
+  try { const h = sessionStorage.getItem('vc:' + vcKey(id)); if (h) return h; } catch (e) {}
+  if (vcpOn()) try { const o = JSON.parse(localStorage.getItem(vcpKey(id)) || 'null'); if (o && Date.now() - o.t < VCP_TTL) return o.h; } catch (e) {}
+  return null;
+}
+function vcPut(id, h) {
+  VC[vcKey(id)] = h;
+  try { if (h.length < 200000) sessionStorage.setItem('vc:' + vcKey(id), h); } catch (e) {}
+  if (vcpOn() && h.length < 150000) try { localStorage.setItem(vcpKey(id), JSON.stringify({ t: Date.now(), h })); } catch (e) { try { Object.keys(localStorage).filter(k => k.indexOf('vcp:') === 0).forEach(k => localStorage.removeItem(k)); } catch (x) {} }
+}
 function vcClear() { Object.keys(VC).forEach(k => delete VC[k]); try { Object.keys(sessionStorage).filter(k => k.indexOf('vc:') === 0).forEach(k => sessionStorage.removeItem(k)); } catch (e) {} }
+function vcpClear() { try { Object.keys(localStorage).filter(k => k.indexOf('vcp:') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
 // เรียก API พร้อมจัดการคำถามจากเซิร์ฟเวอร์: CONFIRM:<flag>|<ข้อความ> (ให้ยืนยัน) และ NEEDTEXT:<field>|<ข้อความ> (ให้พิมพ์เหตุผล)
 async function callX(action, data) {
   for (;;) {
@@ -12784,6 +12802,7 @@ async function exitApp() {   // ออกจากระบบ: ล็อกโ�
   try { vcClear(); } catch (e) {}
   const inLine = !!(window.liff && liff.isInClient && liff.isInClient());
   if (inLine) { try { liff.closeWindow(); return; } catch (e) {} }
+  vcpClear();   // เบราว์เซอร์ทั่วไป (อาจเป็นเครื่องใช้ร่วม): ล้างหน้าที่จำไว้ด้วย
   try { if (window.liff && liff.isLoggedIn && liff.isLoggedIn()) liff.logout(); } catch (e) {}
   try { window.close(); } catch (e) {}
   SHOWSEQ++; $('#nav').innerHTML = ''; $('#modes').innerHTML = ''; const f = document.getElementById('helpfab'); if (f) f.hidden = true;
