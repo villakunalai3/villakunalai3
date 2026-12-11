@@ -12581,7 +12581,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 });
 </script>
 <script>
-const CONFIG = { LIFF_ID: 'ใส่_LIFF_ID', API_URL: 'ใส่_URL_Apps_Script_ที่ลงท้ายด้วย_/exec' };
+const CONFIG = { LIFF_ID: '2012507801-kwzVupeV', API_URL: 'https://script.google.com/macros/s/AKfycbzwkZzyN8_9KtgDTJutXjemDldIpSXaZ6Ie_ETuYHY44iTUTH-rgtM2nftlEZguZK10/exec' };
 // อุ่นเซิร์ฟเวอร์ (Apps Script ตื่นช้าถ้าไม่มีคนใช้) ขนานไปกับการล็อกอิน LINE · เรียกซ้ำเมื่อกลับมาเปิดแอปหลังพักนาน · ไม่ส่งข้อมูลใดๆ
 let WARM_AT = 0;
 function warmApi() { try { if (!/^https:\/\/script\.google\.com\//.test(CONFIG.API_URL) || Date.now() - WARM_AT < 120000) return; WARM_AT = Date.now(); fetch(CONFIG.API_URL + '?w=1', { mode: 'no-cors', cache: 'no-store' }).catch(() => {}); } catch (e) {} }
