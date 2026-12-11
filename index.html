@@ -872,7 +872,7 @@ async function vPets() {
     <label class="lb">ชนิด</label><select id="pt_sp"><option value="dog">🐶 สุนัข</option><option value="cat">🐱 แมว</option><option value="other">🐾 อื่นๆ</option></select>
     <label class="lb">ชื่อสัตว์เลี้ยง (ถ้ามี)</label><input id="pt_name" maxlength="60">
     <label class="lb">ลักษณะ (สี ขนาด ปลอกคอ จุดสังเกต)</label><textarea id="pt_detail" rows="3" maxlength="500"></textarea>
-    <label class="lb">บริเวณที่หายไป/ที่พบ</label><input id="pt_place" maxlength="120" placeholder="เช่น ซอย 2 ใกล้สวนกลาง">
+    <label class="lb">บริเวณที่หายไป/ที่พบ</label><input id="pt_place" maxlength="120" placeholder="เช่น ซอย 5 ใกล้สวนกลาง">
     <label class="lb">วันที่</label><input id="pt_date" type="date" value="${new Date().toISOString().slice(0, 10)}">
     <label class="lb">รูป (ไม่บังคับ)</label><input type="file" id="pt_file" accept="image/*">
     <label class="lb">เบอร์ติดต่อ (ไม่บังคับ — ไม่ใส่ = ติดต่อผ่านนิติฯ)</label><input id="pt_phone" type="tel" maxlength="20">
@@ -1312,7 +1312,7 @@ function renderRegister() {
   $('#app').innerHTML = `<div class="card"><h3>ลงทะเบียนครั้งแรก</h3><div class="mut">ยืนยันตัวตนด้วย LINE แล้ว • ระบบเก็บชื่อและเบอร์เพื่อการบริหารหมู่บ้านเท่านั้น (PDPA)</div>
     <input id="rg_name" placeholder="ชื่อ-นามสกุลจริง" value="${esc(r.name || '')}" oninput="REG.name=this.value"><input id="rg_phone" inputmode="tel" placeholder="เบอร์โทร" value="${esc(r.phone || '')}" oninput="REG.phone=this.value">
     <label class="chk"><input type="checkbox" ${r.staff ? 'checked' : ''} onchange="REG.staff=this.checked;renderRegister()"> ฉันเป็นเจ้าหน้าที่ (รปภ./ช่าง/แม่บ้าน)</label>
-    ${r.staff ? '' : `<label class="lb">บ้านเลขที่</label><input id="rg_house" inputmode="numeric" value="${esc(r.house)}" onchange="REG.house=this.value.trim();REG.type='';lookupHouse()">${info}
+    ${r.staff ? '' : `<label class="lb">บ้านเลขที่</label><input id="rg_house" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="เช่น 49/14" value="${esc(r.house)}" onchange="REG.house=this.value.trim();REG.type='';lookupHouse()">${info}
       ${i && i.exists ? `<label class="lb">ประเภทบัญชี</label><div class="seg"><button class="${r.type === 'main' ? 'on' : ''}" ${canMain ? '' : 'disabled'} onclick="REG.type='main';renderRegister()">บัญชีหลัก</button><button class="${r.type === 'backup' ? 'on' : ''}" ${canBack ? '' : 'disabled'} onclick="REG.type='backup';renderRegister()">บัญชีสำรอง</button></div>
         ${!canMain && !canBack ? '<div class="note warn">บ้านนี้มีบัญชีครบหรือรอยืนยันอยู่ กรุณาติดต่อนิติฯ</div>' : ''}
         <label class="lb">ความสัมพันธ์</label><select onchange="REG.rel=this.value"><option>เจ้าของ</option><option>คู่สมรส/สมาชิกครอบครัว</option><option>ผู้เช่า</option></select>` : ''}`}
@@ -2203,7 +2203,7 @@ async function vGuardGate() {
     <label class="lb">ถ่ายรูปทะเบียนรถ (บังคับ)</label><input type="file" id="g_photo" accept="image/*" capture="environment">
     <input id="g_plate" placeholder="ทะเบียนรถ" value="${esc(GF.plate)}" oninput="GF.plate=this.value">
     <label class="lb">ประเภท</label><div class="chips2 wrap" id="g_purp">${[...PUR_VISIT, ...PUR_SVC].map(k => `<button data-k="${k}" class="${GF.purpose === k ? 'on' : ''}" onclick="setPurpose('${k}')">${k === PUR_SVC[0] ? '│ ' : ''}${PUR[k]}</button>`).join('')}</div>
-    <input id="g_house" inputmode="numeric" placeholder="${svc ? 'บ้านเลขที่ที่ไปรับ-ส่ง (ไม่บังคับ)' : 'บ้านเลขที่ที่จะเข้าพบ'}" value="${esc(GF.house)}" oninput="GF.house=this.value">
+    <input id="g_house" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="${svc ? 'บ้านเลขที่ที่ไปรับ-ส่ง (ไม่บังคับ)' : 'บ้านเลขที่ที่จะเข้าพบ'}" value="${esc(GF.house)}" oninput="GF.house=this.value">
     <input id="g_note" style="display:${svc ? 'block' : 'none'}" placeholder="ข้อความ เช่น รับลูกบ้านซอย 3 / ส่งพัสดุ" value="${esc(GF.note)}" oninput="GF.note=this.value">
     <input id="g_card" style="display:${svc ? 'none' : 'block'}" placeholder="เลขบัตรที่แลก" value="${esc(GF.card)}" oninput="GF.card=this.value"><button class="btn" onclick="addVisitUI()">บันทึกเข้า</button>
     <div class="mut" id="g_hint">${svc ? '• <b>รถบริการ</b> (แท็กซี่ รถรับจ้าง ขนส่ง ไปรษณีย์): เข้า-ออกได้ทันที ไม่ต้องรออนุมัติ ไม่ส่ง LINE · ระบบบันทึกเวลาเข้า-ออก' : '• เยี่ยม/ช่าง: แจ้งเจ้าของบ้านให้อนุญาตรถออก · ถ้าลูกบ้านไม่อนุมัติหรือไม่ตอบ ปล่อยได้โดยถ่ายรูปบัตรประชาชน + ทะเบียน + ระบุเหตุผล (ไม่มีนโยบายกักรถ) ระบบแจ้งลูกบ้าน กรรมการ นิติฯ'}</div></div>
