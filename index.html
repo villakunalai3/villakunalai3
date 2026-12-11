@@ -1285,10 +1285,11 @@ async function vGate() {
 }
 
 /* ================= ลูกบ้าน: บัญชีบ้าน (หลัก + สำรอง 2) ================= */
+async function renameMe(cur) { const n = prompt('แก้ชื่อ-นามสกุล (กรณีพิมพ์ผิด/ตกหล่น)', cur); if (n === null || !n.trim() || n.trim() === cur) return; act('renameSelf', { name: n }, 'แก้ชื่อแล้ว'); }
 async function vHouse() {
   const h = await api('houseAccounts');
   return `<div class="card"><b>บัญชีของบ้าน ${esc(ME.house_no)}</b><div class="mut">บัญชีหลัก 1 + บัญชีสำรองได้อีก 2 • สำรองเหลือ ${h.backup_left} ที่</div>
-    ${h.accounts.map(a => `<div class="row"><div><b>${esc(a.name)}</b> <span class="badge ${a.type === 'main' ? 'paid' : ''}">${a.type === 'main' ? 'หลัก' : 'สำรอง'}</span> ${a.active ? '' : '<span class="badge pending">รอยืนยัน</span>'}<div class="mut">${esc(a.relation || '')}</div></div>
+    ${h.accounts.map(a => `<div class="row"><div><b>${esc(a.name)}</b>${a.me ? ` <button class="btn sec" style="width:auto;padding:2px 10px;font-size:12px" onclick="renameMe(${esc(JSON.stringify(a.name)).replace(/'/g,'&#39;')})">✏️ แก้ชื่อ</button>` : ''} <span class="badge ${a.type === 'main' ? 'paid' : ''}">${a.type === 'main' ? 'หลัก' : 'สำรอง'}</span> ${a.active ? '' : '<span class="badge pending">รอยืนยัน</span>'}<div class="mut">${esc(a.relation || '')}</div></div>
       <div>${!a.active && h.can_manage ? `<button class="btn" style="width:auto" onclick="act('decideAccount',{uid:'${esc(a.uid)}',ok:true},'ยืนยันแล้ว')">ยืนยัน</button><button class="btn sec" style="width:auto" onclick="act('decideAccount',{uid:'${esc(a.uid)}',ok:false},'ปฏิเสธแล้ว')">ปฏิเสธ</button>` : ''}
       ${a.type === 'backup' && a.active && h.can_manage ? `<button class="btn sec" style="width:auto" onclick="if(confirm('ถอดบัญชีสำรองนี้?'))act('removeBackup',{uid:'${esc(a.uid)}'})">ถอด</button>` : ''}</div></div>`).join('')}
     ${!h.can_manage ? '<div class="note">คุณเป็นบัญชีสำรอง จัดการบัญชีของบ้านไม่ได้</div>' : ''}</div>
