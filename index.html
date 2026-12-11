@@ -232,7 +232,7 @@ const TABS = {
   tech: [['tickets','🧹','งานของฉัน'],['kb','📖','ติดต่อ']],
   sys: [['sys','🛠️','ความพร้อม'],['users','👥','ผู้ใช้/สิทธิ์'],['opening','📥','ยกมา'],['policy','⚙️','ตั้งค่า'],['adminlog','📜','ประวัติ']]
 };
-const SUB = { sys: ['features','archive','kb','matrix','help'], reports: ['annual'], policy: ['annual','archive','kb','matrix','help'], more: ['annual','meetings','votes','requests','parcels','house','roster','kb','matrix','help'], omore: ['annual','tickets','meetings','votes','admin','linetopics','bank','parcels','opening','archive','kb','matrix','help'] };
+const SUB = { sys: ['features','archive','kb','matrix','help'], reports: ['annual'], policy: ['annual','archive','pets','kb','matrix','help'], more: ['annual','meetings','votes','requests','parcels','pets','house','roster','kb','matrix','help'], omore: ['annual','tickets','meetings','votes','admin','linetopics','bank','parcels','pets','opening','archive','kb','matrix','help'] };
 const navKey = tab => { for (const [p, subs] of Object.entries(SUB)) if (subs.includes(tab) && !TABS[MODE].some(t => t[0] === tab) && TABS[MODE].some(t => t[0] === p)) return p; return tab; };
 // เปิด/ปิดฟีเจอร์โดยผู้ดูแลระบบ (SET.features มาจากเซิร์ฟเวอร์ ถ้าไม่มี = เปิด)
 const FT = { gate: 'vehicles', ggate: 'vehicles', gguests: 'vehicles', parcels: 'parcels', votes: 'voting', roster: 'committee_list', cctv: 'guard' };
@@ -303,7 +303,7 @@ function needLib(id) {   // ไลบรารี QR เก็บเป็นข
 }
 let INFLIGHT = 0;
 function busyBar(d) { INFLIGHT = Math.max(0, INFLIGHT + d); document.body.classList.toggle('loading', INFLIGHT > 0); }
-const READ_ACTIONS = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'listBank', 'houseBalances', 'houseAccount',
+const READ_ACTIONS = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
   'evidence', 'reports', 'roster', 'listInside', 'listGuests', 'houseLookup', 'settingsView', 'bankStatus', 'qrPreview', 'userPicker', 'listUsers', 'receiptPreview', 'lineTopicsView', 'myNotifs', 'notifCount', 'shiftStatus', 'listArchive', 'viewArchiveInfo', 'getFile', 'payOptions', 'batch']);
 // วัดเวลาจริงของแต่ละคำขอ (เครื่องผู้ใช้ ↔ เซิร์ฟเวอร์) เก็บ 60 รายการล่าสุด ดูได้ที่ ผู้ดูแลระบบ → ความพร้อม
@@ -333,7 +333,7 @@ async function post(action, data) {
 function meKey() { let sub = ''; try { sub = (liff.getDecodedIDToken() || {}).sub || ''; } catch (e) {} return 'me_cache:' + sub; }   // แยกตามบัญชี LINE
 // รวมคำขออ่านที่เกิดพร้อมกัน (เช่น Promise.all ในหน้าเดียว หรือ me + หน้าแรกตอนเปิดแอป) เป็นคำขอเดียวอัตโนมัติ
 // เซิร์ฟเวอร์ยืนยันตัวตนครั้งเดียวและอ่านแต่ละชีตครั้งเดียว · รายการต้องตรงกับ BATCH_OK ใน Code.gs
-const BATCHABLE = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'arrearsList', 'listBank', 'houseBalances', 'houseAccount',
+const BATCHABLE = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'arrearsList', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
   'reports', 'roster', 'listInside', 'listReleases', 'listExceptions', 'approvalMatrix', 'listGuests', 'houseLookup', 'bankStatus', 'userPicker', 'listUsers',
   'sysStatus', 'featuresView', 'adminLog', 'notifCount', 'myNotifs', 'shiftStatus', 'annualReport', 'annualPublished', 'getThumbs', 'payOptions', 'listContacts', 'settingsView', 'openingView', 'listAssets', 'viewArchiveInfo']);
@@ -486,7 +486,7 @@ async function loadBadges(force) {
 /* ================= รูปถ่าย/สลิป: กล้อง · ย่อรูป · อ่าน QR/OCR ================= */
 const PICKED = {};   // รูปที่ถ่ายจากกล้อง (ผูกกับ id ของช่องแนบไฟล์)
 const PK_SKIP = new Set(['qr_file', 'br_file', 'bk_file']);
-const PK_SLIP = id => /^(sl_file|rf_|ep_|eb_|e_paid|e_file|cm_file)/.test(id);   // สลิป/บิล: ต้องอ่านตัวเลขได้ → ใหญ่และคมกว่า
+const PK_SLIP = id => /^(sl_file|px_file|rf_|ep_|eb_|e_paid|e_file|cm_file)/.test(id);   // สลิป/บิล: ต้องอ่านตัวเลขได้ → ใหญ่และคมกว่า
 const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 function rawB64(f) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res({ file: fr.result.split(',')[1], mime: f.type || 'application/octet-stream', bytes: f.size }); fr.onerror = () => rej(new Error('อ่านไฟล์ไม่ได้')); fr.readAsDataURL(f); }); }
 async function decodeImg(file) {
@@ -857,6 +857,30 @@ async function vRequests() {
     <small>${baht(r.amount)} บาท | ${dt(r.created_at)} ${r.note ? '| ' + esc(r.note) : ''}</small></div>`).join('');
 }
 
+/* ================= สัตว์เลี้ยงหาย / พบสัตว์หลง ================= */
+const PET_SP = { dog: '🐶 สุนัข', cat: '🐱 แมว', other: '🐾 อื่นๆ' };
+async function vPets() {
+  const list = await api('listPets'), staff = MODE !== 'resident';
+  const card = p => `<div class="card"><div class="row"><b>${p.kind === 'lost' ? '🔎 ตามหา' : '📍 พบสัตว์หลง'} ${PET_SP[p.species] || ''}${p.name ? ' • ' + esc(p.name) : ''}</b>
+      <span class="badge ${p.status === 'found' ? 'done' : 'pending'}">${p.status === 'found' ? 'เจอแล้ว 🎉' : dt(p.created_at).slice(0, 10)}</span></div>
+    ${thumb(p.photo_file)}<div>${esc(p.detail)}</div><small class="mut">📍 ${esc(p.place)} • ${esc(p.seen_on)} • แจ้งโดย ${p.house_no ? 'บ้าน ' + esc(p.house_no) : esc(p.posted_name)}</small>
+    ${p.phone ? `<div><a href="tel:${esc(p.phone)}">📞 ${esc(p.phone)}</a></div>` : '<div class="mut">ไม่ได้ระบุเบอร์ ติดต่อผ่านนิติฯ</div>'}
+    ${p.status === 'open' && p.can_close ? `<button class="btn sec" style="width:auto" onclick="act('closePet',{pet_id:'${p.pet_id}',found:true},'ปิดประกาศแล้ว ขอบคุณที่แจ้ง')">${p.kind === 'lost' ? '✅ เจอแล้ว' : '✅ เจ้าของมารับแล้ว'}</button> <button class="btn sec" style="width:auto" onclick="act('closePet',{pet_id:'${p.pet_id}'},'ปิดประกาศแล้ว')">ปิดประกาศ</button>` : ''}
+    ${staff && p.status === 'open' ? `<button class="btn sec" style="width:auto" onclick="rmPet('${p.pet_id}')">🗑 ลบประกาศ</button>` : ''}</div>`;
+  return `<div class="card"><b>🐾 ประกาศใหม่</b><div class="mut">เห็นเฉพาะลูกบ้านในแอป ไม่ส่ง LINE ถึงทุกบ้าน · ซ่อนเองหลัง 30 วัน · ไม่ควรใส่ข้อมูลส่วนตัวนอกจากเบอร์ที่ยินดีให้ติดต่อ</div>
+    <label class="lb">ประเภท</label><select id="pt_kind"><option value="lost">🔎 สัตว์เลี้ยงของฉันหาย</option><option value="found">📍 พบสัตว์หลง</option></select>
+    <label class="lb">ชนิด</label><select id="pt_sp"><option value="dog">🐶 สุนัข</option><option value="cat">🐱 แมว</option><option value="other">🐾 อื่นๆ</option></select>
+    <label class="lb">ชื่อสัตว์เลี้ยง (ถ้ามี)</label><input id="pt_name" maxlength="60">
+    <label class="lb">ลักษณะ (สี ขนาด ปลอกคอ จุดสังเกต)</label><textarea id="pt_detail" rows="3" maxlength="500"></textarea>
+    <label class="lb">บริเวณที่หายไป/ที่พบ</label><input id="pt_place" maxlength="120" placeholder="เช่น ซอย 5 ใกล้สวนกลาง">
+    <label class="lb">วันที่</label><input id="pt_date" type="date" value="${new Date().toISOString().slice(0, 10)}">
+    <label class="lb">รูป (ไม่บังคับ)</label><input type="file" id="pt_file" accept="image/*">
+    <label class="lb">เบอร์ติดต่อ (ไม่บังคับ — ไม่ใส่ = ติดต่อผ่านนิติฯ)</label><input id="pt_phone" type="tel" maxlength="20">
+    <button class="btn" onclick="newPet()">ประกาศ</button></div>
+  <h4>ประกาศที่เปิดอยู่ (${list.filter(p => p.status === 'open').length})</h4>${list.map(card).join('') || emptyCard('ยังไม่มีประกาศ')}`;
+}
+async function newPet() { const f = await fileOf('pt_file'); act('postPet', { kind: val('pt_kind'), species: val('pt_sp'), name: val('pt_name'), detail: val('pt_detail'), place: val('pt_place'), seen_on: val('pt_date'), phone: val('pt_phone'), ...(f || {}) }, 'ประกาศแล้ว'); }
+function rmPet(id) { const r = prompt('เหตุผลที่ลบประกาศนี้'); if (r === null) return; act('removePet', { pet_id: id, reason: r }, 'ลบแล้ว'); }
 async function vParcels() {
   const list = await api('listParcels');
   if (MODE === 'guard') return `<div class="card"><b>📦 บันทึกพัสดุฝาก</b>
@@ -1250,7 +1274,7 @@ async function vHouse() {
     ${[['ดูบิล / ชำระเงิน / ส่งสลิป', 1, 1], ['อนุญาตรถออก / ลงทะเบียนผู้มาติดต่อ', 1, 1], ['แจ้งซ่อม / ร้องเรียน', 1, 1], ['ขอคืน/โอนเครดิต', 1, 0], ['ยืนยัน/ถอดบัญชีสำรอง', 1, 0], ['โหวต (1 บ้าน = 1 เสียง)', 1, 1]].map(r => `<tr><td>${r[0]}</td><td>${r[1] ? '✔' : '—'}</td><td>${r[2] ? '✔' : '—'}</td></tr>`).join('')}</table></div>`;
 }
 
-const RES_MENU = [['annual', '📊', 'รายงานประจำปี'], ['meetings', '📅', 'การประชุม'], ['votes', '🗳️', 'โหวต/สำรวจความเห็น'], ['requests', '🪪', 'ขอบัตร/สติกเกอร์'], ['parcels', '📦', 'พัสดุที่ป้อมยาม'], ['house', '👥', 'บัญชีบ้านและแจ้งเตือน'], ['roster', '🏛️', 'รายชื่อกรรมการ'], ['kb', '📖', 'คลังความรู้/ผู้ติดต่อ'], ['matrix', '📋', 'เงื่อนไขการอนุมัติ'], ['help', '❓', 'ศูนย์ช่วยเหลือ']];
+const RES_MENU = [['annual', '📊', 'รายงานประจำปี'], ['meetings', '📅', 'การประชุม'], ['votes', '🗳️', 'โหวต/สำรวจความเห็น'], ['requests', '🪪', 'ขอบัตร/สติกเกอร์'], ['parcels', '📦', 'พัสดุที่ป้อมยาม'], ['pets', '🐾', 'สัตว์เลี้ยงหาย/พบสัตว์หลง'], ['house', '👥', 'บัญชีบ้านและแจ้งเตือน'], ['roster', '🏛️', 'รายชื่อกรรมการ'], ['kb', '📖', 'คลังความรู้/ผู้ติดต่อ'], ['matrix', '📋', 'เงื่อนไขการอนุมัติ'], ['help', '❓', 'ศูนย์ช่วยเหลือ']];
 // ลำดับเมนูอื่น + ทางลัดหน้าแรก: ผู้ใช้เลือกเอง เก็บในเครื่องนี้ (แยกตามบัญชี LINE)
 const NAVDEF = ['annual', 'meetings', 'parcels'], navKeyOf = () => meKey().replace('me_cache:', 'nav_pref:');
 function navPref() {
@@ -1425,7 +1449,7 @@ let NTF = null, NTO = 0;
 const NT_ICON = { res: '🏠', staff: '🏛️', guard: '🚧' };
 const NTGO = { t_gate: 'gate', t_release: 'gate', t_parcel: 'parcels', t_payee: 'pay', t_bill: 'pay', t_remind: 'pay', t_payresult: 'pay', t_billchange: 'pay', t_card: 'pay', t_credit: 'pay',
   t_service: 'tickets', t_contractor: 'gate', t_announce: 'home', t_meeting: 'meetings', t_vote: 'votes', s_approve: 'inbox', s_security: 'inbox', s_progress: 'inbox', s_task: 'tasks',
-  s_payment: 'verify', s_register: 'admin', t_report: 'annual', s_arrears: 'tasks', g_exit: 'ggate', g_overnight: 'ggate', g_cctv: 'cctv' };
+  s_payment: 'verify', s_proxy: 'inbox', s_pet: 'pets', s_register: 'admin', t_report: 'annual', s_arrears: 'tasks', g_exit: 'ggate', g_overnight: 'ggate', g_cctv: 'cctv' };
 const NTLBL = { gate: 'รถเข้า-ออก', parcels: 'พัสดุ', pay: 'ชำระเงิน', tickets: 'แจ้งซ่อม', home: 'หน้าแรก', meetings: 'การประชุม', votes: 'โหวต', inbox: 'รออนุมัติ', tasks: 'งานนิติฯ', verify: 'ตรวจสลิป', admin: 'ผู้ใช้/ตั้งค่า', ggate: 'ป้อมยาม', cctv: 'ขอดูกล้อง', annual: 'รายงานประจำปี' };
 const viewModes = v => modesOf().filter(m => tabsOf(m).some(t => t[0] === v || (SUB[t[0]] || []).includes(v)));
 async function vNotifs() {
@@ -1774,7 +1798,18 @@ async function releasesCard() {
       ${x.ack_by ? `<small class="mut">✔ รับทราบโดย ${esc(x.ack_by)}</small>` : `<button class="btn sec" onclick="act('ackRelease',{id:'${x.id}'},'รับทราบแล้ว')">รับทราบ</button>`}</div>`).join('')}
     <small class="mut">รูปบัตรประชาชนเก็บ ${(SET.retention || {}).id || 30} วัน แล้วลบถาวร · ใช้เพื่อตรวจสอบเหตุการณ์เท่านั้น</small></div>`;
 }
-async function vInbox() { INBOX = await api('inbox'); RELCARD = (await pinResetCard()) + (await exceptionsCard(false)) + (await releasesCard()); return RELCARD + inboxHtml(); }
+async function proxyCard() {   // กรรมการ: สลิปที่นิติฯ/กรรมการบันทึกแทนบ้าน รอรับทราบ (สรุป 17:00) · รับทราบแล้วนิติฯ จึงยืนยันตัดยอดได้
+  let l = []; try { l = (await api('proxyQueue')).list; } catch (e) { return ''; }
+  if (!l.length) return '';
+  return `<div class="card alert"><b>📝 สลิปที่บันทึกแทนบ้าน รอรับทราบ (${l.length} รายการ รวม ${baht(l.reduce((a, x) => a + Number(x.amount || 0), 0))})</b>
+    <div class="mut">นิติฯ/กรรมการบันทึกแทนลูกบ้านที่ไม่สะดวก ยังไม่ตัดยอดจนกว่ากรรมการท่านอื่นรับทราบ แล้วนิติฯ ตรวจกับเงินเข้าบัญชีอีกชั้น</div>
+    ${l.map(x => `<div class="item" style="display:block"><b>บ้าน ${esc(x.house_no)} • ${baht(x.amount)}</b> <small class="mut">โอน ${esc(x.paid_on)} • อ้างอิง ${esc(x.ref_no)} • บันทึกโดย ${esc(x.proxy_by)}${x.own ? ' (คุณ)' : ''}</small>
+      ${x.dup_note ? `<div class="badge late">⚠ ${esc(x.dup_note)}</div>` : ''}<div>${privLink(x.slip_file, '🖼 ดูสลิป')} ${x.note ? '| ' + esc(x.note) : ''}</div>
+      <button class="btn sec" style="width:auto" onclick="proxyNo('${x.pay_id}')">ไม่เห็นด้วย (ตีกลับ)</button></div>`).join('')}
+    <button class="btn" onclick="act('ackProxy',{ids:${esc(JSON.stringify(l.map(x => x.pay_id)))}},r=>'รับทราบ '+r.acked+' รายการ')">รับทราบทั้งชุด (${l.length})</button></div>`;
+}
+function proxyNo(id) { const r = prompt('เหตุผลที่ไม่เห็นด้วย'); if (r === null) return; act('verifyPayment', { pay_id: id, approve: false, reason: r }, 'ตีกลับแล้ว แจ้งบ้านนั้นให้ส่งใหม่'); }
+async function vInbox() { INBOX = await api('inbox'); RELCARD = (await proxyCard()) + (await pinResetCard()) + (await exceptionsCard(false)) + (await releasesCard()); return RELCARD + inboxHtml(); }
 const inboxRender = () => { $('#app').innerHTML = RELCARD + inboxHtml(); };
 function inboxHtml() {
   const f = IBF, all = INBOX.items, list = all.filter(i => f === 'all' || (f === 'money' ? ['expense', 'adjust', 'credit'].includes(i.kind) : f === 'policy' ? i.kind === 'change' : i.kind === 'minutes'));
@@ -1918,8 +1953,17 @@ async function vVerify() {
   return `<div class="card"><div class="row"><b>ตรวจสลิป + เทียบรายการเดินบัญชี</b><button class="btn sec" style="width:auto;padding:8px 12px" onclick="act('runBankCheck',{},r=>'เพิ่มรายการเงินเข้า '+((r.csv&&r.csv.added)||0)+' • ✅ '+r.match.found+' ⚠️ '+r.match.diff+' ❌ '+r.match.not_found+(r.csv&&r.csv.error?' • '+r.csv.error:''))">⟳ ตรวจสอบเงินเข้าตอนนี้</button></div>
     <div class="mut">ยืนยันได้เมื่อพบยอดเข้าบัญชีจริง (กันสลิปปลอม) • ระบบอ่านสเตตเมนต์ CSV จากโฟลเดอร์ <b>${esc(bs.folder)}</b> ใน Drive อัตโนมัติทุก 30 นาที${bs.auto ? ' • <b>ยืนยันอัตโนมัติเปิดอยู่</b>' : ''}</div>
     <small class="mut">${L ? 'รอบล่าสุด ' + esc(dt(L.at)) + (c.file ? ' • ไฟล์ ' + esc(c.file) + (c.unchanged ? ' (ไม่เปลี่ยน)' : ' • เพิ่ม ' + (c.added || 0) + ' รายการ') : '') + (c.error ? ' • ⚠ ' + esc(c.error) : '') : 'ยังไม่เคยตรวจสอบอัตโนมัติ'}</small></div>
+  <div class="card"><b>📝 บันทึกสลิปแทนบ้านที่ไม่สะดวกทำเอง</b>
+    <div class="mut">ลูกบ้านส่งรูปสลิปให้นิติฯ แล้วนิติฯ บันทึกให้ · ยังไม่ตัดยอด รอกรรมการท่านอื่นรับทราบสรุป 17:00 ก่อน · แจ้งบ้านนั้นทันทีและบันทึกประวัติ</div>
+    <label class="lb">บ้านเลขที่</label><input id="px_house" placeholder="เช่น 49/1">
+    <label class="lb">รูปสลิป</label><input type="file" id="px_file" accept="image/*">
+    <label class="lb">เลขที่รายการ/เลขอ้างอิงบนสลิป (อย่างน้อย 8 ตัว)</label><input id="px_ref" autocapitalize="characters">
+    <label class="lb">ยอดเงินตามสลิป (บาท)</label><input id="px_amt" type="number" step="0.01" inputmode="decimal">
+    <label class="lb">วันที่โอน</label><input id="px_date" type="date" value="${new Date().toISOString().slice(0, 10)}">
+    <label class="lb">หมายเหตุ (ไม่บังคับ)</label><input id="px_note" placeholder="เช่น ส่งสลิปทาง LINE นิติฯ">
+    <button class="btn" onclick="sendProxy()">บันทึกแทนบ้าน</button></div>
   <h4>สลิปค่าส่วนกลาง (${d.payments.length})</h4>` +
-  d.payments.map(p => `<div class="card"><div class="row"><b>บ้าน ${esc(p.house_no)} • ${baht(p.amount)}</b>${bankBadge(p)}</div>${p.bank_note ? `<div class="mut">${esc(p.bank_note)}</div>` : ''}
+  d.payments.map(p => `<div class="card"><div class="row"><b>บ้าน ${esc(p.house_no)} • ${baht(p.amount)}</b>${bankBadge(p)}</div>${p.proxy_by ? `<div class="badge ${p.ack_at ? 'done' : 'pending'}">📝 ${esc(p.proxy_by)} บันทึกแทนบ้าน • ${p.ack_at ? 'กรรมการ ' + esc(p.ack_by) + ' รับทราบแล้ว' : 'รอกรรมการรับทราบ (ยังยืนยันตัดยอดไม่ได้)'}</div>` : ''}${p.bank_note ? `<div class="mut">${esc(p.bank_note)}</div>` : ''}
     <small class="mut">${dt(p.submitted_at)} • อ้างอิง ${esc(p.ref_no) || '-'}${p.intent_id ? ' • ใบแจ้ง ' + esc(p.intent_id) : ''}</small>
     ${(p.intent_items || []).length ? `<div style="margin:6px 0"><b>ตัดยอดตามที่ลูกบ้านเลือก:</b>${p.intent_items.map(x => `<div class="row"><span>${esc(x.label)}</span><span>${baht(x.amount)}</span></div>`).join('')}</div>` : ''}
     <div><small class="mut">ยอดค้างทั้งหมดของบ้านนี้ ${baht(p.outstanding)} | เครดิต ${baht(p.credit)}</small></div>
@@ -1929,13 +1973,19 @@ async function vVerify() {
     <label class="lb">วันที่โอนตามสลิป (ตรวจกับรูปสลิป)</label><input id="vo_${p.pay_id}" type="date" value="${esc(p.paid_on)}">
     ${privLink(p.slip_file, '🖼 ดูสลิป')} ${p.note ? '| ' + esc(p.note) : ''}
     <label class="lb">ยอดเงินตามสลิป (แก้ได้ถ้าไม่ตรงกับที่แจ้ง)</label><input id="vp_${p.pay_id}" type="number" step="0.01" value="${p.amount}">
-    <button class="btn" onclick="verPay('${p.pay_id}',true)">ยืนยันรับเงิน + ตัดยอด + ออกใบเสร็จ</button>
+    <button class="btn" ${p.proxy_by && !p.ack_at ? 'disabled' : ''} onclick="verPay('${p.pay_id}',true)">ยืนยันรับเงิน + ตัดยอด + ออกใบเสร็จ</button>
     <button class="btn sec" onclick="verPay('${p.pay_id}',false)">สลิปไม่ถูกต้อง</button></div>`).join('') +
   `<h4>คำร้องบัตร/สติกเกอร์ (${d.requests.length})</h4>` +
   d.requests.map(r => `<div class="card"><b>บ้าน ${esc(r.house_no)}: ${REQ[r.type]} x${r.qty}</b>
     <div>${baht(r.amount)} บาท ${r.note ? '| ' + esc(r.note) : ''}</div>${privLink(r.slip_file, 'ดูสลิป')}
     <button class="btn" onclick="verReq('${r.req_id}',true)">ดำเนินการแล้ว</button>
     <button class="btn sec" onclick="verReq('${r.req_id}',false)">ปฏิเสธ</button></div>`).join('');
+}
+async function sendProxy() {
+  const f = await fileOf('px_file'); if (!f) return alert('กรุณาแนบรูปสลิป');
+  if (!val('px_house').trim()) return alert('กรุณากรอกบ้านเลขที่');
+  if (!confirm('บันทึกสลิปแทนบ้าน ' + val('px_house').trim() + ' ยอด ' + val('px_amt') + ' บาท?\nระบบจะแจ้งบ้านนั้นและบันทึกประวัติผู้ทำรายการ')) return;
+  act('proxyPayment', { house_no: val('px_house').trim(), ref_no: val('px_ref'), amount: val('px_amt'), paid_on: val('px_date'), note: val('px_note'), ref_src: 'manual', ...f }, 'บันทึกแล้ว รอกรรมการรับทราบ (สรุป 17:00)');
 }
 function verPay(id, ok) { const reason = ok ? '' : prompt('เหตุผล'); if (!ok && reason === null) return; act('verifyPayment', { pay_id: id, approve: ok, amount: val('vp_' + id), house_no: val('vh_' + id), paid_on: val('vo_' + id), reason }, ok ? 'ตัดยอดและออกใบเสร็จแล้ว' : ''); }
 async function vBank() {
@@ -2246,6 +2296,7 @@ const HELP = {
   meetings: { a: 'res', t: 'การประชุม', w: 'ดูนัดประชุม วาระ รายงานที่รับรองแล้ว และเช็กอิน', s: ['ดูวัน เวลา สถานที่ และวาระ', 'เช็กอินเมื่อมาประชุม (นับองค์ประชุม)', 'อ่านรายงานการประชุมที่กรรมการรับรองแล้ว'], k: [['องค์ประชุม', 'จำนวนหลังคาเรือนขั้นต่ำที่ต้องมา']] },
   votes: { a: 'res', t: 'โหวต / สำรวจความเห็น', w: 'ลงคะแนนเรื่องที่ที่ประชุมเปิดให้โหวต', s: ['เลือกตัวเลือกแล้วกดยืนยัน', '1 บ้าน 1 เสียง (บัญชีใดบัญชีหนึ่งของบ้านลงได้)'], k: [] },
   requests: { a: 'res', t: 'ขอบัตร / สติกเกอร์', w: 'ขอบัตรเข้า-ออกหรือสติกเกอร์รถเพิ่ม/ทดแทน', s: ['เลือกประเภทและจำนวน', 'ชำระตามราคาที่ประกาศ แล้วแนบสลิป', 'รอนิติฯ ดำเนินการ'], k: [] },
+  pets: { a: 'res', t: 'สัตว์เลี้ยงหาย / พบสัตว์หลง', w: 'ประกาศตามหาสัตว์เลี้ยงที่หายไป หรือแจ้งว่าพบสัตว์หลงในหมู่บ้าน เห็นเฉพาะในแอป (ไม่ส่ง LINE ถึงทุกบ้าน) ประกาศซ่อนเองหลัง 30 วัน', s: ['กด "ประกาศใหม่" เลือกว่าหายหรือพบ แนบรูป ระบุบริเวณ', 'ใส่เบอร์โทรเฉพาะเมื่อยินดีให้ลูกบ้านติดต่อโดยตรง (ไม่ใส่ก็ได้ ติดต่อผ่านนิติฯ)', 'เมื่อเจอแล้วกด "เจอแล้ว" เพื่อปิดประกาศ'], k: [] },
   parcels: { a: 'res', t: 'พัสดุที่ป้อมยาม', w: 'พัสดุที่ รปภ. รับฝากไว้ให้บ้านคุณ', s: ['มีพัสดุ จะได้ LINE พร้อมรูป', 'ไปรับที่ป้อม รปภ. แล้ว รปภ.กด "ลูกบ้านรับแล้ว"'], k: [] },
   kb: { a: 'all', t: 'คลังความรู้ / ผู้ติดต่อ', w: 'เบอร์โทรและข้อมูลที่ใช้บ่อย เช่น ป้อม รปภ. แม่บ้าน สำนักงานที่ดิน อบต. ธนาคาร ไม้กั้น รถกระเช้า เบอร์ฉุกเฉิน', s: ['พิมพ์ค้นหา หรือแตะหมวด', 'แตะเบอร์เพื่อโทร แตะแผนที่เพื่อนำทาง', 'กรรมการ/นิติฯ กด "เพิ่ม" หรือ "แก้ไข" ได้ทันที ไม่ต้องรออนุมัติ'], k: [['เห็นเฉพาะกรรมการ/นิติฯ', 'ข้อมูลที่ลูกบ้านไม่เห็น เช่น บริษัท รปภ. และรายชื่อ รปภ.'], ['[__]', 'ช่องที่ยังไม่ได้กรอก']] },
   matrix: { a: 'all', t: 'เงื่อนไขการอนุมัติ', w: 'บอกว่าเรื่องใดต้องให้กรรมการกี่ท่านอนุมัติ', s: ['กรรมการ 1 ท่าน: เรื่องทั่วไปที่ไม่เกี่ยวกับเงิน ไม่เปลี่ยนนโยบาย ไม่เซนซิทีฟ เช่น ผู้รับเหมาวันอาทิตย์', 'หลายท่าน: การเงิน นโยบาย และเรื่องเซนซิทีฟ', 'ระบบกำหนดระดับจากประเภทรายการ ผู้ขอเลือกเองไม่ได้'], k: [] },
@@ -2309,7 +2360,7 @@ async function vHelp() {
 }
 function helpFilter() { const q = val('hl_q').trim().toLowerCase(); document.querySelectorAll('#app details.hl').forEach(d => { d.style.display = !q || d.textContent.toLowerCase().includes(q) ? '' : 'none'; if (q && d.style.display === '') d.open = true; }); }
 
-const VIEWS = { home: vHome, pay: vPay, gate: vGate, more: vMore, house: vHouse, tickets: vTickets, meetings: vMeetings, votes: vVotes, requests: vRequests, parcels: vParcels,
+const VIEWS = { pets: vPets, home: vHome, pay: vPay, gate: vGate, more: vMore, house: vHouse, tickets: vTickets, meetings: vMeetings, votes: vVotes, requests: vRequests, parcels: vParcels,
   inbox: vInbox, reports: vReports, policy: vPolicy, roster: vRoster, tasks: vTasks, verify: vVerify, finance: vFinance, expenses: vExpenses, omore: vOmore, admin: vAdmin, bank: vBank,
   ggate: vGuardGate, gguests: vGuests, sys: vSys, users: vUsers, adminlog: vAdminLog, opening: vOpening, cctv: vCctv, features: vFeatures, kb: vKb, matrix: vMatrix, archive: vArchive, linetopics: vLineTopics, notifs: vNotifs, help: vHelp, annual: vAnnual };
 // ลิงก์จากข้อความ LINE: ?receipt=<pay_id> เปิดใบเสร็จ · ?go=pay ไปหน้าชำระเงิน
