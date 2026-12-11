@@ -51,7 +51,7 @@ const CONFIG = { LIFF_ID: '2012507801-kwzVupeV', API_URL: 'https://script.google
 :root{--bg:#f3f5f7;--card:#fff;--tx:#18222d;--mut:#667585;--pri:#e03f8b;--pri2:#b8266d;--bd:#e6eaee;--red:#d93c3c;--amb:#e08a00;--blu:#2a7de1;--sh:0 1px 3px #0001,0 4px 14px #0000000a}
 @media(prefers-color-scheme:dark){:root{--bg:#10151a;--card:#1a2128;--tx:#e8eef3;--mut:#93a1ae;--bd:#2a343d;--red:#ff7d7d;--amb:#f2b54d;--blu:#6aa8ff;--sh:none}}
 *{box-sizing:border-box}
-body{font-family:system-ui,"Sarabun","Noto Sans Thai",sans-serif;margin:0;background:var(--bg);color:var(--tx);padding-bottom:calc(76px + env(safe-area-inset-bottom));line-height:1.5}
+body{font-family:system-ui,"Sarabun","Noto Sans Thai",sans-serif;margin:0;background:var(--bg);color:var(--tx);padding-bottom:calc(var(--navh,76px) + 10px);line-height:1.5}   /* --navh = ความสูงแถบเมนูล่างจริง (วัดด้วย updNavH) ไม่ผูกกับขนาดอีโมจิ/ฟอนต์ของเครื่อง */
 header{background:linear-gradient(135deg,var(--pri),var(--pri2));color:var(--on-pri,#fff);padding:10px 16px;font-weight:700;font-size:17px;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;gap:8px;align-items:center}
 header small{color:inherit;opacity:.9;font-weight:400;font-size:12px;align-self:center;text-align:right}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}.brand img{width:38px;height:38px;border-radius:10px;object-fit:contain;background:#fff;padding:2px;flex:none;margin:0}
@@ -71,8 +71,8 @@ main#app{padding-bottom:64px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.swatches button{width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);padding:0}.swatches button.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--card) inset}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:1 0 auto;min-width:68px;border:0;background:none;color:var(--mut);padding:8px 6px 6px;font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap}
-nav button span{font-size:21px;line-height:1.1}
+nav button{flex:1 0 auto;min-width:60px;border:0;background:none;color:var(--mut);padding:6px 4px 5px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap}
+nav button span{font-size:19px;line-height:1.1}
 nav button.on{color:var(--pri2);font-weight:700}
 nav button.on span{transform:scale(1.15)}
 main{padding:14px;max-width:760px;margin:auto}
@@ -91,11 +91,16 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0;font:inherit;fon
 input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0}
 .btn{width:100%;padding:12px;margin:6px 0 2px;font:inherit;font-weight:600;font-size:15px;border:0;border-radius:12px;background:var(--pri);color:#fff}
 .btn:active{filter:brightness(.92)}.btn:disabled{opacity:.6}
+/* กดซ้ำ: ปุ่มที่กดแล้วเปลี่ยนเป็นวงกลมหมุนจนกว่าคำขอจะเสร็จ (ดู lockBtn) */
+.btn.wait{position:relative;color:transparent!important}
+.btn.wait::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spn .7s linear infinite}
+.btn.sec.wait::after{border-color:color-mix(in srgb,var(--pri) 30%,transparent);border-top-color:var(--pri)}
+@keyframes spn{to{transform:rotate(360deg)}}
 .sec{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
 small,.mut{color:var(--mut)}
 h4{margin:18px 2px 8px}
 .track{background:#8882;border-radius:99px;overflow:hidden}.bar{height:9px;background:var(--pri);border-radius:99px}
-.helpfab{position:fixed;right:12px;bottom:84px;z-index:30;width:38px;height:38px;border-radius:50%;border:0;background:var(--pri);color:#fff;opacity:.92;font-size:20px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 10px #0004}
+.helpfab{position:fixed;right:10px;bottom:calc(var(--navh,76px) + 10px);z-index:30;width:30px;height:30px;border-radius:50%;border:0;background:var(--pri);color:#fff;opacity:.85;font-size:16px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 10px #0004}
 details.hl{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:6px 0}details.hl summary{cursor:pointer}
 .card.empty{text-align:center;padding:28px 16px;color:var(--mut)}
 .chips2.wrap{flex-wrap:wrap;overflow:visible}
@@ -128,8 +133,8 @@ nav button.on::after{content:"";display:block;width:22px;height:3px;border-radiu
 .btn.sec{box-shadow:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-#modes{display:flex;gap:6px;align-items:center;padding:10px 14px 0;max-width:760px;margin:auto;flex-wrap:wrap}
-#modes button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px}
+#modes{display:flex;gap:5px;align-items:center;padding:8px 12px 0;max-width:760px;margin:auto;flex-wrap:wrap}
+#modes button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:4px 11px;font:inherit;font-size:12.5px}
 #modes button.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
 #modes .ex{margin-left:auto;background:none;border:1px solid var(--bd);color:var(--mut);font-size:12px;padding:4px 10px}#modes .lk+.ex,#modes .pin+.ex{margin-left:8px}
 #modes .pin{font-size:12px;color:var(--pri2)}#modes .lk{margin-left:auto;background:none;border:0;color:var(--mut);text-decoration:underline;font-size:12px;padding:4px}
@@ -302,7 +307,18 @@ function needLib(id) {   // ไลบรารี QR เก็บเป็นข
   const sc = document.createElement('script'); sc.textContent = el.textContent; document.head.appendChild(sc); el.dataset.done = '1';
 }
 let INFLIGHT = 0;
-function busyBar(d) { INFLIGHT = Math.max(0, INFLIGHT + d); document.body.classList.toggle('loading', INFLIGHT > 0); }
+/* กันกดซ้ำ: ปุ่ม .btn ทุกปุ่ม กดครั้งแรกแล้วล็อก + เปลี่ยนเป็นวงกลมหมุน ปล่อยทันทีที่คำขอของปุ่มเสร็จ (ถ้าไม่ส่งคำขอ ปล่อยหลัง 0.15 วินาที · รอจนย่อรูปเสร็จก่อนด้วย PEND) (สูงสุด 40 วินาที) · กดซ้ำระหว่างล็อกถูกกลืน
+   เว้นปุ่มที่ใส่ data-nolock · ใช้ capture เพื่อดักก่อน onclick ของปุ่มเอง (ครอบคลุมทุกฟอร์มโดยไม่ต้องแก้ทีละปุ่ม) */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button.btn'); if (!b || b.hasAttribute('data-nolock') || b.disabled) return;
+  if (b.classList.contains('wait')) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  b.classList.add('wait'); const t0 = performance.now(), seq0 = REQSEQ;   // performance.now ไม่ขึ้นกับนาฬิกาเครื่อง
+  const tick = () => { if (!b.isConnected || (![...ACTIVE].some(i => i > seq0) && PEND === 0 && (REQSEQ > seq0 || performance.now() - t0 >= 150)) || performance.now() - t0 > 40000) b.classList.remove('wait'); else setTimeout(tick, 60); };
+  setTimeout(tick, 60);
+}, true);
+let REQSEQ = 0;   // นับคำขอที่เริ่มส่ง (ใช้ปล่อยปุ่มที่ล็อกไว้ทันทีเมื่อคำขอของปุ่มนั้นเสร็จ)
+const ACTIVE = new Set();   // รหัสคำขอที่ยังค้าง (ปุ่มที่กดแล้วรอเฉพาะคำขอที่เริ่มหลังกด ไม่รอคำขอพื้นหลังอื่น)
+function busyBar(d, id) { if (d > 0) { REQSEQ++; ACTIVE.add(REQSEQ); } else ACTIVE.delete(id); INFLIGHT = Math.max(0, INFLIGHT + d); document.body.classList.toggle('loading', INFLIGHT > 0); }
 const READ_ACTIONS = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
   'evidence', 'reports', 'roster', 'listInside', 'listGuests', 'houseLookup', 'settingsView', 'bankStatus', 'qrPreview', 'userPicker', 'listUsers', 'receiptPreview', 'lineTopicsView', 'myNotifs', 'notifCount', 'shiftStatus', 'listArchive', 'viewArchiveInfo', 'getFile', 'payOptions', 'batch']);
@@ -316,7 +332,7 @@ const lineSub = () => { try { return (liff.getDecodedIDToken() || {}).sub || '';
 const shiftOn = () => !!(GS && GS.t && GS.exp > Date.now() && GS.sub === lineSub());
 function clearShift() { GS = null; try { localStorage.removeItem('gsess'); } catch (e) {} }
 async function post(action, data) {
-  busyBar(1); const t0 = performance.now(), useS = shiftOn() && action !== 'startShift';
+  busyBar(1); const rid = REQSEQ, t0 = performance.now(), useS = shiftOn() && action !== 'startShift';
   try {
     const r = await fetch(CONFIG.API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, data }, useS ? { sess: GS.t } : { idToken: liff.getIDToken() || '' }, ME && ME.admin ? { as: MODE } : {})) });
     const j = await r.json();
@@ -328,7 +344,7 @@ async function post(action, data) {
     }
     if (!READ_ACTIONS.has(action)) { vcClear(); vcpClear(); BADGE_AT = 0; }   // มีการเปลี่ยนข้อมูล: ทิ้งหน้าที่จำไว้
     return j.data;
-  } finally { busyBar(-1); }
+  } finally { busyBar(-1, rid); }
 }
 function meKey() { let sub = ''; try { sub = (liff.getDecodedIDToken() || {}).sub || ''; } catch (e) {} return 'me_cache:' + sub; }   // แยกตามบัญชี LINE
 // รวมคำขออ่านที่เกิดพร้อมกัน (เช่น Promise.all ในหน้าเดียว หรือ me + หน้าแรกตอนเปิดแอป) เป็นคำขอเดียวอัตโนมัติ
@@ -374,6 +390,7 @@ function vcGet(id) {
   return null;
 }
 function vcPut(id, h) {
+  h = h.replace(/(class="[^"]*?) wait(?=[" ])/g, '$1');   // สถานะปุ่มหมุนชั่วคราว (กันกดซ้ำ) ห้ามติดไปกับหน้าที่จำไว้
   VC[vcKey(id)] = h;
   try { if (h.length < 200000) sessionStorage.setItem('vc:' + vcKey(id), h); } catch (e) {}
   if (vcpOn() && h.length < 150000) try { localStorage.setItem(vcpKey(id), JSON.stringify({ t: Date.now(), h })); } catch (e) { try { Object.keys(localStorage).filter(k => k.indexOf('vcp:') === 0).forEach(k => localStorage.removeItem(k)); } catch (x) {} }
@@ -438,7 +455,12 @@ async function exitApp() {   // ออกจากระบบ: ล็อกโ�
 function renderNav() {
   const nk = navKey(CUR);
   $('#nav').innerHTML = tabsOf(MODE).map(([k, ic, t]) => `<button id="tab_${k}" class="${k === nk ? 'on' : ''}" onclick="show('${k}')"><span>${ic}<i class="bd" id="bd_${k}"></i></span>${t}</button>`).join('');
+  updNavH();
 }
+/* วัดความสูงแถบเมนูล่างจริง → --navh (ปุ่มช่วยเหลือลอยและพื้นที่ท้ายหน้าใช้ค่านี้ ไม่ทับเมนูไม่ว่าอีโมจิ/ฟอนต์/ safe-area ของ iOS-Android จะสูงเท่าไร) */
+function updNavH() { const n = document.getElementById('nav'); if (n) document.documentElement.style.setProperty('--navh', n.offsetHeight + 'px'); }
+window.addEventListener('resize', updNavH); window.addEventListener('orientationchange', () => setTimeout(updNavH, 200));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(updNavH);
 function setMode(m) {
   if (m !== 'resident' && !ME.pinOK) return showPin(m);
   MODE = m; renderModes(); CUR = firstTab(m); renderNav(); show(CUR);
@@ -510,7 +532,9 @@ async function shrinkImage(file, o) {
   if (bmp.close) bmp.close();
   return out;
 }
-async function fileOf(id, o) {
+let PEND = 0;   // จำนวนรูปที่กำลังย่อ (ปุ่มส่งที่กดแล้วต้องล็อกต่อจนย่อรูปเสร็จและยิงคำขอแล้ว)
+async function fileOf(id, o) { PEND++; try { return await fileOf0(id, o); } finally { PEND--; } }
+async function fileOf0(id, o) {
   const f = PICKED[id] || document.getElementById(id)?.files?.[0];
   if (!f) return null;
   try {
@@ -1323,7 +1347,9 @@ function renderRegister() {
 async function lookupHouse() { try { REG.info = await api('houseLookup', { house_no: REG.house }); } catch (e) { REG.info = null; alert(e.message); } renderRegister(); }
 async function doRegister() {
   try {
-    await api('register', { name: REG.name, phone: REG.phone, house_no: REG.house, acct_type: REG.type, relation: REG.rel, is_staff: REG.staff });
+    const r = await api('register', { name: REG.name, phone: REG.phone, house_no: REG.house, acct_type: REG.type, relation: REG.rel, is_staff: REG.staff });
+    if (r && r.auto) { $('#app').innerHTML = '<div class="card"><h3>✅ ลงทะเบียนสำเร็จ</h3><p class="mut">ระบบอนุมัติให้อัตโนมัติแล้ว เริ่มใช้งานได้เลย</p><button class="btn" onclick="location.reload()">เข้าใช้งาน</button></div>'; return; }
+    // ซ้ำกับผู้ใช้เดิม/ปิดอนุมัติอัตโนมัติ = รอเจ้าหน้าที่พิจารณา
     $('#app').innerHTML = '<div class="card"><h3>✅ ส่งคำขอแล้ว</h3><p class="mut">รอ' + (REG.type === 'backup' ? 'บัญชีหลักของบ้านหรือนิติฯ' : 'นิติฯ') + 'ยืนยัน จะได้รับแจ้งทาง LINE</p><button class="btn sec" onclick="location.reload()">ตรวจสอบสถานะ</button></div>';
   } catch (e) { alert(e.message); }
 }
