@@ -270,7 +270,7 @@ const isLate = i => OPENST.includes(i.status) && i.due_date < new Date().toLocal
 const invBadge = i => isLate(i) ? '<span class="badge late">ค้างจ่าย</span>' : badge(i.status);
 function toast(m, err) { const t = $('#toast'); t.textContent = m; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 4000); }
 window.alert = m => toast(String(m), /ไม่สำเร็จ|ไม่ถูกต้อง|ไม่มีสิทธิ์|กรุณา/.test(m));
-function closeModal() { try { searchDone(); } catch (e) {} GO = null; $('#modal').style.display = 'none'; $('#mbody').innerHTML = ''; $('#mbody').classList.remove('top'); }
+function closeModal() { GO = null; $('#modal').style.display = 'none'; $('#mbody').innerHTML = ''; $('#mbody').classList.remove('top'); }
 async function viewFile(id) {
   try {
     toast('กำลังเปิดไฟล์…');
@@ -325,7 +325,7 @@ document.addEventListener('click', e => {
 let REQSEQ = 0;   // นับคำขอที่เริ่มส่ง (ใช้ปล่อยปุ่มที่ล็อกไว้ทันทีเมื่อคำขอของปุ่มนั้นเสร็จ)
 const ACTIVE = new Set();   // รหัสคำขอที่ยังค้าง (ปุ่มที่กดแล้วรอเฉพาะคำขอที่เริ่มหลังกด ไม่รอคำขอพื้นหลังอื่น)
 function busyBar(d, id) { if (d > 0) { REQSEQ++; ACTIVE.add(REQSEQ); } else ACTIVE.delete(id); INFLIGHT = Math.max(0, INFLIGHT + d); document.body.classList.toggle('loading', INFLIGHT > 0); }
-const READ_ACTIONS = new Set(['searchLog', 'me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'searchStats', 'listBank', 'houseBalances', 'houseAccount',
+const READ_ACTIONS = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
   'evidence', 'reports', 'roster', 'listInside', 'listGuests', 'houseLookup', 'settingsView', 'bankStatus', 'qrPreview', 'userPicker', 'listUsers', 'receiptPreview', 'lineTopicsView', 'myNotifs', 'notifCount', 'shiftStatus', 'listArchive', 'viewArchiveInfo', 'getFile', 'payOptions', 'batch']);
 // วัดเวลาจริงของแต่ละคำขอ (เครื่องผู้ใช้ ↔ เซิร์ฟเวอร์) เก็บ 60 รายการล่าสุด ดูได้ที่ ผู้ดูแลระบบ → ความพร้อม
@@ -355,7 +355,7 @@ async function post(action, data) {
 function meKey() { let sub = ''; try { sub = (liff.getDecodedIDToken() || {}).sub || ''; } catch (e) {} return 'me_cache:' + sub; }   // แยกตามบัญชี LINE
 // รวมคำขออ่านที่เกิดพร้อมกัน (เช่น Promise.all ในหน้าเดียว หรือ me + หน้าแรกตอนเปิดแอป) เป็นคำขอเดียวอัตโนมัติ
 // เซิร์ฟเวอร์ยืนยันตัวตนครั้งเดียวและอ่านแต่ละชีตครั้งเดียว · รายการต้องตรงกับ BATCH_OK ใน Code.gs
-const BATCHABLE = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'searchStats', 'arrearsList', 'listBank', 'houseBalances', 'houseAccount',
+const BATCHABLE = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'arrearsList', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
   'reports', 'roster', 'listInside', 'listReleases', 'listExceptions', 'approvalMatrix', 'listGuests', 'houseLookup', 'bankStatus', 'userPicker', 'listUsers',
   'sysStatus', 'featuresView', 'adminLog', 'notifCount', 'myNotifs', 'shiftStatus', 'annualReport', 'annualPublished', 'getThumbs', 'payOptions', 'listContacts', 'settingsView', 'openingView', 'listAssets', 'viewArchiveInfo']);
@@ -452,7 +452,7 @@ function toggleLock() {
   const t = modesOf().find(m => m !== 'resident'); if (t) showPin(t);
 }
 
-/* ================= ค้นหาเมนู (ช่วยคนหาเมนูไม่เจอ · เก็บเฉพาะคำค้นแบบไม่ระบุตัวตน ให้ นิติฯ/กรรมการ ดูว่าผู้ใช้ต้องการอะไร) ================= */
+/* ================= ค้นหาเมนู (ช่วยคนหาเมนูไม่เจอ · ทำงานในเครื่องทั้งหมด ไม่เรียกเซิร์ฟเวอร์ ไม่เก็บอะไรลงชีต) ================= */
 const SKW = {
   home: 'หน้าแรก ยอดค้าง บิล สรุป', pay: 'จ่ายเงิน ชำระ ค่าส่วนกลาง สลิป โอน ใบเสร็จ qr พร้อมเพย์ แพ็กเกจ ส่วนลด ค้างชำระ', gate: 'รถ ผู้มาติดต่อ แขก ผู้รับเหมา ปล่อยรถ อนุญาตรถออก ช่าง บัตร ลงทะเบียนล่วงหน้า วันอาทิตย์',
   tickets: 'ซ่อม แจ้งซ่อม ร้องเรียน ไฟดับ ไฟทางเดิน ขอดูกล้อง กล้องวงจรปิด cctv ปัญหา เสีย รั่ว ถนน', more: 'เมนูทั้งหมด เมนูอื่น',
@@ -495,9 +495,7 @@ function searchFind(q) {
   return { hits: hits.slice(0, 12).map(x => x[0]), near };
 }
 function searchBar() { return `<button class="sbar" onclick="openSearch()" aria-label="ค้นหาเมนู">🔍 <span>ค้นหาเมนู เช่น <b>แจ้งซ่อม</b> · <b>สัตว์เลี้ยง</b> · <b>อนุมัติ</b></span></button>`; }
-let SRCH = null;
 function openSearch() {
-  SRCH = { q: '', n: 0, picked: '' };
   modal(`<h3 style="margin:2px 0 4px">🔍 ค้นหาเมนู</h3>
     <input id="sq" type="search" enterkeyhint="search" inputmode="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="พิมพ์สิ่งที่ต้องการทำ เช่น แจ้งซ่อม" oninput="runSearch(this.value)">
     <div id="sres" class="sres"></div><button class="btn sec" data-nolock onclick="closeModal()" style="margin-top:8px">ปิด</button>`);
@@ -505,9 +503,8 @@ function openSearch() {
   const i = document.getElementById('sq'); if (i) i.focus();
 }
 function runSearch(q) {
-  const box = document.getElementById('sres'); if (!box) return; if (SRCH) SRCH.q = String(q || '').trim();
+  const box = document.getElementById('sres'); if (!box) return;
   const r = searchFind(q);
-  if (SRCH) SRCH.n = r.hits.length;
   if (!String(q || '').trim()) {
     const ok = SUGGEST.filter(w => searchFind(w).hits.length);
     box.innerHTML = `<div class="mut" style="font-size:13px">ลองแตะคำที่คนมักหา</div><div class="schips">${ok.map(w => `<button onclick="document.getElementById('sq').value='${w}';runSearch('${w}')">${w}</button>`).join('')}</div>`; return;
@@ -518,14 +515,9 @@ function runSearch(q) {
 }
 function goSearch(i) {
   const box = document.getElementById('sres'), e = box && box._hits && box._hits[i]; if (!e) return;
-  if (SRCH) SRCH.picked = e.k;
-  closeModal();   // บันทึกคำค้น แล้วปิดหน้าต่าง
+  closeModal();
   if (e.m === MODE) { CUR = e.k; renderNav(); show(e.k); return; }
   GO = { mode: e.m, tab: e.k }; setMode(e.m);
-}
-function searchDone() {   // ปิดหน้าค้นหา: ส่งคำค้น (ไม่มีชื่อผู้ใช้) ให้นิติฯ ดูว่าคนหาอะไร ไม่เจออะไร
-  const s = SRCH; SRCH = null; if (!s || s.q.length < 2) return;
-  Promise.resolve().then(() => post('searchLog', { q: s.q, n: s.n, picked: s.picked })).catch(() => {});
 }
 async function exitApp() {   // ออกจากระบบ: ล็อกโหมดอนุมัติ ล้างกะ/แคชในเครื่อง · ใน LINE กลับไปหน้าแชต · ในเบราว์เซอร์ปิดแท็บ (ถ้าปิดเองไม่ได้ แสดงหน้าลาก่อน)
   if (!confirm('ออกจากระบบ?')) return;
@@ -2230,13 +2222,6 @@ function opDelAsset(id) { const r = prompt('เหตุผลที่ตัด
 /* ---------- ผู้ดูแลระบบ ---------- */
 const ROLE_OPTS = [['resident', 'ลูกบ้าน'], ['committee', 'กรรมการ'], ['committee_office', 'กรรมการ + นิติฯ'], ['manager', 'นิติฯ'], ['housekeeper', 'แม่บ้าน'], ['guard', 'รปภ.'], ['technician', 'ช่าง']];
 let UFILTER = 'pending';
-async function searchStatsCard() {   // ผู้ใช้หาอะไรบ่อย / หาไม่เจออะไร (30 วัน · ไม่ระบุตัวผู้ค้น) ใช้ตัดสินใจจัดเมนู/เขียนคู่มือเพิ่ม
-  let d; try { d = await api('searchStats'); } catch (e) { return ''; }
-  const row = x => `<div class="item"><span>${esc(x.q)}</span><small class="mut">${x.cnt} ครั้ง${x.miss ? ' · หาไม่เจอ ' + x.miss : ''}</small></div>`;
-  return `<div class="card"><b>🔍 คำที่ผู้ใช้ค้นหา (${d.days} วันล่าสุด)</b><div class="mut">ไม่เก็บชื่อผู้ค้น ใช้ดูว่าผู้ใช้หาเมนูอะไรบ่อย หรือหาไม่เจอ แล้วปรับชื่อเมนู/คู่มือ</div>
-    ${d.top.length ? d.top.slice(0, 10).map(row).join('') : '<div class="mut">ยังไม่มีข้อมูล</div>'}
-    ${d.nofound.length ? '<h4>คำที่หาไม่เจอ</h4>' + d.nofound.slice(0, 8).map(row).join('') : ''}</div>`;
-}
 async function vSys() {
   const d = await api('sysStatus'), bad = d.checks.filter(c => !c.ok).length;
   return `<div class="card hero"><small>ผู้ดูแลระบบ${d.admin_until ? ' • สิทธิ์ถึง ' + esc(d.admin_until) : ''}</small><h1>${bad ? bad + ' รายการต้องตั้งค่า' : 'พร้อมใช้งาน'}</h1>
@@ -2246,7 +2231,7 @@ async function vSys() {
   ${perfCard()}
   <div class="card"><b>🔒 ล็อกไฟล์ให้เป็นส่วนตัว</b><div class="mut">ไฟล์ในโฟลเดอร์ของระบบ (บิล สลิป รูปพัสดุ รูปแจ้งซ่อม) ต้องเปิดผ่านแอปเท่านั้น ไม่ใช่ลิงก์สาธารณะ · ไฟล์เก่าที่เคยตั้งเป็น "ทุกคนที่มีลิงก์" ให้กดปุ่มนี้หนึ่งครั้งหลังอัปเดตระบบ (โลโก้ยังเปิดสาธารณะตามเดิม)</div>
     <button class="btn sec" onclick="act('lockFiles', {}, r => r.done ? 'ปรับไฟล์เป็นส่วนตัวแล้ว ' + r.locked + ' ไฟล์' : 'ปรับแล้ว ' + r.locked + ' ไฟล์ ยังเหลืออีก กรุณากดซ้ำ')">ล็อกไฟล์ทั้งหมด</button></div>
-  <button class="btn" onclick="show('users')">อนุมัติผู้ใช้ / ตั้งสิทธิ์</button><button class="btn sec" onclick="show('features')">🎛️ เปิด/ปิดฟีเจอร์</button>${toolTiles()}${await searchStatsCard()}`;
+  <button class="btn" onclick="show('users')">อนุมัติผู้ใช้ / ตั้งสิทธิ์</button><button class="btn sec" onclick="show('features')">🎛️ เปิด/ปิดฟีเจอร์</button>${toolTiles()}`;
 }
 // ข้อ 10: วัดจริง ไม่เดา · เวลาเครื่องผู้ใช้รวมเครือข่าย เทียบกับเวลาประมวลผลบนเซิร์ฟเวอร์
 function perfCard() {
