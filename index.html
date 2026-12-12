@@ -243,7 +243,7 @@ const TABS = {
   tech: [['tickets','🧹','งานของฉัน'],['kb','📖','ติดต่อ']],
   sys: [['sys','🛠️','ความพร้อม'],['users','👥','ผู้ใช้/สิทธิ์'],['opening','📥','ยกมา'],['policy','⚙️','ตั้งค่า'],['adminlog','📜','ประวัติ']]
 };
-const SUB = { sys: ['features','archive','kb','matrix','help'], reports: ['annual'], policy: ['annual','archive','pets','kb','matrix','help'], more: ['annual','meetings','votes','requests','parcels','pets','house','roster','kb','matrix','help'], omore: ['annual','tickets','meetings','votes','admin','linetopics','bank','parcels','pets','opening','archive','kb','matrix','help'] };
+const SUB = { inbox: ['inboxhist','users'], sys: ['features','archive','kb','matrix','help'], reports: ['annual'], policy: ['annual','archive','pets','kb','matrix','help'], more: ['annual','meetings','votes','requests','parcels','pets','house','roster','kb','matrix','help'], omore: ['annual','tickets','meetings','votes','admin','linetopics','bank','parcels','pets','opening','archive','kb','matrix','help'] };
 const navKey = tab => { for (const [p, subs] of Object.entries(SUB)) if (subs.includes(tab) && !TABS[MODE].some(t => t[0] === tab) && TABS[MODE].some(t => t[0] === p)) return p; return tab; };
 // เปิด/ปิดฟีเจอร์โดยผู้ดูแลระบบ (SET.features มาจากเซิร์ฟเวอร์ ถ้าไม่มี = เปิด)
 const FT = { gate: 'vehicles', ggate: 'vehicles', gguests: 'vehicles', parcels: 'parcels', votes: 'voting', roster: 'committee_list', cctv: 'guard' };
@@ -276,7 +276,7 @@ async function viewFile(id) {
     toast('กำลังเปิดไฟล์…');
     const f = await api('getFile', { id });
     const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], { type: f.mime }));
-    $('#mbody').innerHTML = (f.mime.startsWith('image/') ? `<img src="${url}" style="margin:0;width:100%">` : `<p>ไฟล์ PDF</p>`) +
+    $('#mbody').innerHTML = (f.mime.startsWith('image/') ? `<img src="${url}" style="margin:0;width:100%">` : `<p>📄 ${esc(f.name)}</p>`) +
       `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${url}" download="${esc(f.name)}" target="_blank">ดาวน์โหลด / เปิดไฟล์</a><button class="btn sec" onclick="closeModal()">ปิด</button>`;
     $('#modal').style.display = 'block'; $('#toast').style.display = 'none';
   } catch (e) { toast('ไม่สำเร็จ: ' + e.message, true); }
@@ -327,7 +327,7 @@ const ACTIVE = new Set();   // รหัสคำขอที่ยังค้�
 function busyBar(d, id) { if (d > 0) { REQSEQ++; ACTIVE.add(REQSEQ); } else ACTIVE.delete(id); INFLIGHT = Math.max(0, INFLIGHT + d); document.body.classList.toggle('loading', INFLIGHT > 0); }
 const READ_ACTIONS = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
-  'evidence', 'reports', 'roster', 'listInside', 'listGuests', 'houseLookup', 'settingsView', 'bankStatus', 'qrPreview', 'userPicker', 'listUsers', 'receiptPreview', 'lineTopicsView', 'myNotifs', 'notifCount', 'shiftStatus', 'listArchive', 'viewArchiveInfo', 'getFile', 'payOptions', 'batch']);
+  'evidence', 'reports', 'roster', 'listInside', 'listGuests', 'houseLookup', 'settingsView', 'bankStatus', 'qrPreview', 'userPicker', 'listUsers', 'inboxHistory', 'receiptPreview', 'lineTopicsView', 'myNotifs', 'notifCount', 'shiftStatus', 'listArchive', 'viewArchiveInfo', 'getFile', 'payOptions', 'batch']);
 // วัดเวลาจริงของแต่ละคำขอ (เครื่องผู้ใช้ ↔ เซิร์ฟเวอร์) เก็บ 60 รายการล่าสุด ดูได้ที่ ผู้ดูแลระบบ → ความพร้อม
 const PERF = { list: [], boot: 0 };
 function perfAdd(a, c, sv, io) { PERF.list.push({ a, c: Math.round(c), s: sv == null ? null : Math.round(sv), io: Array.isArray(io) ? io : null, t: Date.now() }); if (PERF.list.length > 60) PERF.list.shift(); try { sessionStorage.setItem('perf', JSON.stringify(PERF)); } catch (e) {} }
@@ -357,7 +357,7 @@ function meKey() { let sub = ''; try { sub = (liff.getDecodedIDToken() || {}).su
 // เซิร์ฟเวอร์ยืนยันตัวตนครั้งเดียวและอ่านแต่ละชีตครั้งเดียว · รายการต้องตรงกับ BATCH_OK ใน Code.gs
 const BATCHABLE = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'arrearsList', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
-  'reports', 'roster', 'listInside', 'listReleases', 'listExceptions', 'approvalMatrix', 'listGuests', 'houseLookup', 'bankStatus', 'userPicker', 'listUsers',
+  'reports', 'roster', 'listInside', 'listReleases', 'listExceptions', 'approvalMatrix', 'listGuests', 'houseLookup', 'bankStatus', 'userPicker', 'listUsers', 'inboxHistory',
   'sysStatus', 'featuresView', 'adminLog', 'notifCount', 'myNotifs', 'shiftStatus', 'annualReport', 'annualPublished', 'getThumbs', 'payOptions', 'listContacts', 'settingsView', 'openingView', 'listAssets', 'viewArchiveInfo']);
 let AQ = [], AQT = null;
 function api(action, data = {}) {
@@ -464,9 +464,10 @@ const SKW = {
   admin: 'ประกาศ ผู้ใช้ อนุมัติผู้สมัครใหม่ ผู้สมัครใหม่ ยืนยันบัญชี ลูกบ้านใหม่ อนุมัติลูกบ้าน สิทธิ์ ตั้งค่าทั่วไป รปภ. กะ ลืม pin รีเซ็ต pin', bank: 'สเตตเมนต์ ธนาคาร นำเข้า csv ยอดเข้า',
   opening: 'ยกมา ข้อมูลยกมา รับมอบงาน นำเข้า', archive: 'เก็บถาวร ย้อนหลัง บันทึกเก่า ประวัติรถ', linetopics: 'แจ้งเตือน line ในแอป หัวข้อ', omore: 'อื่นๆ เมนูนิติฯ',
   ggate: 'ป้อม รถเข้า รถบริการ แท็กซี่ ปล่อยรถ ทะเบียน บัตร', gguests: 'ผู้มาติดต่อ ผู้รับเหมา ล่วงหน้า', cctv: 'กล้อง ขอดูกล้อง', sys: 'ระบบ ความพร้อม ตรวจ ติดตั้ง',
+  inboxhist: 'ประวัติ อนุมัติ ย้อนหลัง รายเดือน รายปี ไม่อนุมัติ ลงมติ เบิกจ่าย ที่ผ่านมา',
   users: 'ผู้ใช้ สิทธิ์ อนุมัติผู้สมัครใหม่ ผู้สมัครใหม่ ยืนยันบัญชี ลูกบ้านใหม่ บัญชีหลัก บทบาท ระงับ ลืม pin รีเซ็ต pin', features: 'เปิดปิดฟีเจอร์ ฟีเจอร์', adminlog: 'ประวัติ บันทึก admin'
 };
-const SUBIC = { admin: '⚙️', linetopics: '📨', bank: '🏦', opening: '📥', archive: '🗄️', tickets: '🔧', features: '🧩', kb: '📖', matrix: '📋', help: '❓', pets: '🐾', house: '👥', roster: '🏛️', meetings: '📅', votes: '🗳️', parcels: '📦', annual: '📊', requests: '🪪' };
+const SUBIC = { inboxhist: '📜', users: '👥', admin: '⚙️', linetopics: '📨', bank: '🏦', opening: '📥', archive: '🗄️', tickets: '🔧', features: '🧩', kb: '📖', matrix: '📋', help: '❓', pets: '🐾', house: '👥', roster: '🏛️', meetings: '📅', votes: '🗳️', parcels: '📦', annual: '📊', requests: '🪪' };
 const SUGGEST = ['แจ้งซ่อม', 'สัตว์เลี้ยง', 'อนุมัติบัญชีสำรอง', 'อนุมัติผู้สมัครใหม่', 'ชำระเงิน', 'ใบเสร็จ', 'แก้ชื่อ', 'ขอดูกล้อง'];
 function searchIndex() {   // หน้าเดียวกันที่อยู่หลายโหมด แสดงครั้งเดียว (โหมดที่เปิดอยู่มาก่อน)
   const out = [], seen = new Set();
@@ -589,7 +590,7 @@ async function loadBadges(force) {
 
 /* ================= รูปถ่าย/สลิป: กล้อง · ย่อรูป · อ่าน QR/OCR ================= */
 const PICKED = {};   // รูปที่ถ่ายจากกล้อง (ผูกกับ id ของช่องแนบไฟล์)
-const PK_SKIP = new Set(['qr_file', 'br_file', 'bk_file']);
+const PK_SKIP = new Set(['qr_file', 'br_file', 'bk_file', 'kb_upl']);
 const PK_SLIP = id => /^(sl_file|px_file|rf_|ep_|eb_|e_paid|e_file|cm_file)/.test(id);   // สลิป/บิล: ต้องอ่านตัวเลขได้ → ใหญ่และคมกว่า
 const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 function rawB64(f) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res({ file: fr.result.split(',')[1], mime: f.type || 'application/octet-stream', bytes: f.size }); fr.onerror = () => rej(new Error('อ่านไฟล์ไม่ได้')); fr.readAsDataURL(f); }); }
@@ -1859,7 +1860,7 @@ function kbCard(c) {
     <small class="mut">${esc(c.category)}${c.org ? ' • ' + esc(c.org) : ''}${c.person ? ' • ' + esc(c.person) : ''}</small>
     ${c.phone || c.phone2 ? `<div>${telOf(c.phone)}${c.phone2 ? ' · ' + telOf(c.phone2) : ''}</div>` : ''}
     ${c.hours ? `<div class="mut">🕘 ${esc(c.hours)}</div>` : ''}${c.address ? `<div class="mut">📍 ${esc(c.address)}${c.map_url ? ` <a href="${esc(c.map_url)}" target="_blank" rel="noopener">แผนที่</a>` : ''}</div>` : (c.map_url ? `<div><a href="${esc(c.map_url)}" target="_blank" rel="noopener">🗺 แผนที่</a></div>` : '')}
-    ${c.details ? `<div class="mut" style="white-space:pre-line">${esc(c.details)}</div>` : ''}${c.file_url ? `<div><a href="${esc(c.file_url)}" target="_blank" rel="noopener">📄 แบบฟอร์ม/ไฟล์</a></div>` : ''}
+    ${c.details ? `<div class="mut" style="white-space:pre-line">${esc(c.details)}</div>` : ''}${c.file_id ? `<div>${privLink(c.file_id, '📄 ' + esc(c.file_name || 'เอกสารแนบ'))}</div>` : c.file_url ? `<div><a href="${esc(c.file_url)}" target="_blank" rel="noopener">📄 แบบฟอร์ม/ไฟล์</a></div>` : ''}
     ${kbStaff() ? `<div class="row" style="gap:8px">${todo ? '<small class="mut">⚠ มีช่องที่ยังไม่ได้กรอก [__]</small>' : '<small class="mut">แก้ไขล่าสุด ' + esc(dt(c.updated_at)) + ' โดย ' + esc(c.updated_by) + '</small>'}<button class="btn sec" style="width:auto" onclick="kbEdit('${esc(c.id)}')">แก้ไข</button></div>` : ''}</div>`;
 }
 function kbHtml() {
@@ -1881,14 +1882,23 @@ function kbEdit(id) {
     <input id="kb_title" placeholder="ชื่อรายการ" value="${esc(c.title || '')}"><input id="kb_org" placeholder="หน่วยงาน/บริษัท" value="${esc(c.org || '')}"><input id="kb_person" placeholder="ผู้ติดต่อ" value="${esc(c.person || '')}">
     <input id="kb_phone" inputmode="tel" placeholder="เบอร์โทร (คั่นหลายเบอร์ด้วย ,)" value="${esc(c.phone || '')}"><input id="kb_phone2" inputmode="tel" placeholder="เบอร์สำรอง" value="${esc(c.phone2 || '')}">
     <input id="kb_hours" placeholder="เวลาทำการ" value="${esc(c.hours || '')}"><input id="kb_addr" placeholder="ที่อยู่" value="${esc(c.address || '')}"><input id="kb_map" placeholder="ลิงก์แผนที่ (https://)" value="${esc(c.map_url || '')}">
-    <textarea id="kb_det" rows="4" placeholder="รายละเอียด เช่น เอกสารที่ต้องเตรียม ผู้ที่ต้องไปด้วยตนเอง">${esc(c.details || '')}</textarea><input id="kb_file" placeholder="ลิงก์แบบฟอร์ม/ไฟล์ (https://)" value="${esc(c.file_url || '')}">
+    <textarea id="kb_det" rows="4" placeholder="รายละเอียด เช่น เอกสารที่ต้องเตรียม ผู้ที่ต้องไปด้วยตนเอง">${esc(c.details || '')}</textarea><div class="kbf"><label class="lb">📎 เอกสารแนบ (JPG · PNG · PDF · Word · ZIP ไม่เกิน 6 MB) เก็บส่วนตัวใน Google Drive ของหมู่บ้าน</label>
+      ${c.file_id || c.file_url ? `<div class="note" id="kb_cur">ไฟล์ปัจจุบัน: ${c.file_id ? esc(c.file_name || 'เอกสาร') : 'ลิงก์เดิม'} <label class="chk"><input type="checkbox" id="kb_rm"> ลบไฟล์นี้</label></div>` : ''}
+      <label class="btn sec" style="display:block;text-align:center;cursor:pointer;margin:6px 0">📎 เลือกไฟล์เอกสาร<input type="file" id="kb_upl" style="display:none" onchange="document.getElementById('kb_upn').textContent=this.files[0]?this.files[0].name+' • '+kb(this.files[0].size):''" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.zip,image/jpeg,image/png,application/pdf,application/zip"></label><div class="mut" id="kb_upn"></div></div>
     <label class="lb">ใครเห็น</label><select id="kb_vis"><option value="all" ${c.visibility !== 'staff' ? 'selected' : ''}>ลูกบ้านทุกคนเห็น</option><option value="staff" ${c.visibility === 'staff' ? 'selected' : ''}>เฉพาะกรรมการ/นิติฯ</option></select>
     <label class="chk"><input type="checkbox" id="kb_act" ${c.active !== false ? 'checked' : ''}> แสดงในคลังความรู้</label>
     <button class="btn" onclick="kbSave('${esc(id)}')">บันทึก</button>${id ? `<button class="btn sec" onclick="kbDel('${esc(id)}')">ลบรายการนี้</button>` : ''}<button class="btn sec" onclick="closeModal()">ยกเลิก</button>`);
 }
 async function kbSave(id) {
-  if (BUSY) return; BUSY = true;
-  try { await callX('saveContact', { contact_id: id, category: val('kb_cat'), title: val('kb_title'), org: val('kb_org'), person: val('kb_person'), phone: val('kb_phone'), phone2: val('kb_phone2'), hours: val('kb_hours'), address: val('kb_addr'), map_url: val('kb_map'), details: val('kb_det'), file_url: val('kb_file'), visibility: val('kb_vis'), active: document.getElementById('kb_act').checked, sort: (KBL.find(x => x.id === id) || {}).sort || 100 });
+  if (BUSY) return;
+  const up = document.getElementById('kb_upl'), pf = up && up.files && up.files[0]; let fx = null;
+  if (pf) {
+    if (!/\.(jpe?g|png|pdf|docx?|zip)$/i.test(pf.name)) return alert('รับเฉพาะไฟล์ JPG PNG PDF Word หรือ ZIP');
+    if (pf.size > 6 * 1024 * 1024) return alert('ไฟล์ใหญ่เกิน 6 MB');
+    try { fx = await rawB64(pf); } catch (e) { return alert(e.message); }
+  }
+  BUSY = true;
+  try { await callX('saveContact', Object.assign({ contact_id: id, category: val('kb_cat'), title: val('kb_title'), org: val('kb_org'), person: val('kb_person'), phone: val('kb_phone'), phone2: val('kb_phone2'), hours: val('kb_hours'), address: val('kb_addr'), map_url: val('kb_map'), details: val('kb_det'), visibility: val('kb_vis'), active: document.getElementById('kb_act').checked, sort: (KBL.find(x => x.id === id) || {}).sort || 100 }, fx ? { file_b64: fx.file, file_name: pf.name } : {}, !fx && document.getElementById('kb_rm') && document.getElementById('kb_rm').checked ? { file_remove: true } : {}));
     closeModal(); alert('บันทึกแล้ว'); show('kb'); }
   catch (e) { if (e.message !== '__cancel') alert('ไม่สำเร็จ: ' + e.message); } finally { BUSY = false; }
 }
@@ -1920,11 +1930,34 @@ async function proxyCard() {   // กรรมการ: สลิปที่�
 function proxyNo(id) { const r = prompt('เหตุผลที่ไม่เห็นด้วย'); if (r === null) return; act('verifyPayment', { pay_id: id, approve: false, reason: r }, 'ตีกลับแล้ว แจ้งบ้านนั้นให้ส่งใหม่'); }
 async function vInbox() { INBOX = await api('inbox'); RELCARD = (await proxyCard()) + (await pinResetCard()) + (await exceptionsCard(false)) + (await releasesCard()); return RELCARD + inboxHtml(); }
 const inboxRender = () => { $('#app').innerHTML = RELCARD + inboxHtml(); };
+/* ---------- ประวัติการอนุมัติ (กรรมการ) ---------- */
+const IH = { year: String(new Date().getFullYear()), month: '', kind: 'all', res: 'all', mine: false, data: null };
+const IH_MTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+async function vInboxHist() { IH.data = await api('inboxHistory', { year: IH.year, month: IH.month }); return inboxHistHtml(); }
+function inboxHistHtml() {
+  const d = IH.data, cy = new Date().getFullYear(), yrs = ['', ...Array.from({ length: 6 }, (_, i) => String(cy - i))];
+  const list = d.items.filter(i => (IH.kind === 'all' || (IH.kind === 'money' ? ['expense', 'adjust', 'credit'].includes(i.kind) : IH.kind === 'policy' ? i.kind === 'change' : i.kind === 'minutes')) && (IH.res === 'all' || i.result === IH.res) && (!IH.mine || i.mine));
+  const chip = (k, key, t) => `<button class="${IH[key] === k ? 'on' : ''}" onclick="IH.${key}='${k}';inboxHistRender()">${t}</button>`;
+  return `<div class="card hero"><small>ประวัติการอนุมัติ ${IH.year ? (IH.month ? IH_MTH[Number(IH.month) - 1] + ' ' : '') + 'พ.ศ. ' + (Number(IH.year) + 543) : 'ทุกปี'}</small><h1>${d.total} รายการ</h1>
+    <div class="chips"><span>อนุมัติ ${d.approved}</span><span>ไม่อนุมัติ ${d.rejected}</span><span>ยอดเงินที่อนุมัติ ${baht(d.sum_approved)} บาท</span></div></div>
+  <div class="card"><div class="row" style="gap:8px"><select id="ih_y" onchange="ihPick()">${yrs.map(y => `<option value="${y}" ${y === IH.year ? 'selected' : ''}>${y ? 'พ.ศ. ' + (Number(y) + 543) : 'ทุกปี'}</option>`).join('')}</select>
+    <select id="ih_m" onchange="ihPick()" ${IH.year ? '' : 'disabled'}><option value="">ทั้งปี</option>${IH_MTH.map((t, i) => { const v = String(i + 1).padStart(2, '0'); return `<option value="${v}" ${v === IH.month ? 'selected' : ''}>${t}</option>`; }).join('')}</select></div></div>
+  <div class="chips2">${chip('all', 'kind', 'ทั้งหมด')}${chip('money', 'kind', 'การเงิน')}${chip('policy', 'kind', 'ตั้งค่า/บัญชี')}${chip('min', 'kind', 'ประชุม')}</div>
+  <div class="chips2">${chip('all', 'res', 'ทุกผล')}${chip('approved', 'res', '✅ อนุมัติ')}${chip('rejected', 'res', '❌ ไม่อนุมัติ')}<button class="${IH.mine ? 'on' : ''}" onclick="IH.mine=!IH.mine;inboxHistRender()">เฉพาะที่ฉันลงมติ</button></div>
+  ${d.truncated ? '<div class="note warn">แสดง 300 รายการล่าสุด · เลือกเดือนเพื่อดูให้ครบ</div>' : ''}
+  ${list.map(i => `<div class="card"><div class="row"><b>${esc(i.title)}</b><span class="badge ${i.result === 'approved' ? 'done' : 'late'}">${i.result === 'approved' ? 'อนุมัติ' : 'ไม่อนุมัติ'}</span></div>
+    <small class="mut">${KIND_TH[i.kind]} • ${esc(dt(i.at))}${i.requester_name ? ' • ขอโดย ' + esc(i.requester_name) : ''}${i.mine ? ' • คุณลงมติ' : ''}</small>
+    ${i.approvers.length ? `<div><small>ผู้อนุมัติ: ${i.approvers.map(esc).join(' • ')}</small></div>` : ''}${i.result === 'rejected' && i.note ? `<div class="note">${esc(i.note)}</div>` : ''}
+    ${i.result === 'approved' ? `<button class="btn sec" style="width:auto" onclick="showEv('${i.kind}','${esc(i.id)}')">📄 หลักฐาน</button>` : ''}</div>`).join('') || '<div class="card mut">ไม่มีรายการในช่วงที่เลือก</div>'}`;
+}
+const inboxHistRender = () => { $('#app').innerHTML = inboxHistHtml(); };
+function ihPick() { IH.year = val('ih_y'); IH.month = IH.year ? val('ih_m') : ''; show('inboxhist'); }
 function inboxHtml() {
   const f = IBF, all = INBOX.items, list = all.filter(i => f === 'all' || (f === 'money' ? ['expense', 'adjust', 'credit'].includes(i.kind) : f === 'policy' ? i.kind === 'change' : i.kind === 'minutes'));
   const chip = (k, t) => `<button class="${f === k ? 'on' : ''}" onclick="IBF='${k}';inboxRender()">${t}</button>`;
   const rec = all.filter(i => i.kind === 'expense' && i.can_vote && !i.fallback && /รายการประจำ/.test(i.desc));
   return `<div class="card hero"><small>กล่องรออนุมัติรวม</small><h1>${all.length} รายการ</h1><div class="chips"><span>ที่คุณลงมติได้ ${all.filter(i => i.can_vote).length}</span><span>คุณลงมติแล้ว ${all.filter(i => i.voted).length}</span></div></div>
+  <div class="row" style="gap:8px"><button class="btn sec" onclick="show('inboxhist')">📜 ประวัติการอนุมัติ</button><button class="btn sec" onclick="show('users')">👥 ผู้ใช้/สิทธิ์</button></div>
   <div class="chips2">${chip('all', 'ทั้งหมด')}${chip('money', 'การเงิน')}${chip('policy', 'ตั้งค่า/บัญชี')}${chip('min', 'ประชุม')}</div>
   ${rec.length > 1 ? `<button class="btn sec" onclick="approveRec()">อนุมัติค่าใช้จ่ายประจำทั้งหมด (${rec.length} รายการ)</button>` : ''}
   ${list.map(inboxCard).join('') || '<div class="card mut">ไม่มีรายการรออนุมัติ</div>'}`;
@@ -2274,13 +2307,15 @@ async function vUsers() {
   const us = await api('listUsers'), pend = us.filter(x => x.active !== 'TRUE');
   const list = UFILTER === 'pending' ? pend : UFILTER === 'staff' ? us.filter(x => x.active === 'TRUE' && x.role !== 'resident') : us;
   const cur = x => x.role === 'committee' && x.office === 'TRUE' ? 'committee_office' : x.role;
-  return `<div class="chips2">${[['pending', 'รออนุมัติ ' + pend.length], ['staff', 'เจ้าหน้าที่/กรรมการ'], ['all', 'ทั้งหมด ' + us.length]].map(([k, t]) => `<button class="${UFILTER === k ? 'on' : ''}" onclick="UFILTER='${k}';show('users')">${t}</button>`).join('')}</div>
+  const lockedRow = x => !ME.admin && ['committee', 'manager'].includes(x.role);   // กรรมการ/นิติฯ แก้สิทธิ์กรรมการ-นิติฯ ได้เฉพาะผ่านคำขอแก้ทะเบียนกรรมการ
+  const opts = ME.admin ? ROLE_OPTS : ROLE_OPTS.filter(o => !['committee', 'committee_office', 'manager'].includes(o[0]));
+  return `${ME.admin ? '' : '<div class="note">กรรมการอนุมัติผู้ใช้และตั้งสิทธิ์ลูกบ้าน/รปภ./แม่บ้าน/ช่างได้ · สิทธิ์กรรมการ/นิติฯ เปลี่ยนผ่านหน้า "กรรมการ" (ต้องมีมติและอนุมัติหลายท่าน)</div>'}<div class="chips2">${[['pending', 'รออนุมัติ ' + pend.length], ['staff', 'เจ้าหน้าที่/กรรมการ'], ['all', 'ทั้งหมด ' + us.length]].map(([k, t]) => `<button class="${UFILTER === k ? 'on' : ''}" onclick="UFILTER='${k}';show('users')">${t}</button>`).join('')}</div>
   ${list.length ? list.map(x => `<div class="card"><div class="row"><b>${esc(x.display_name)}</b><span class="badge ${x.active === 'TRUE' ? 'done' : 'pending'}">${x.active === 'TRUE' ? (ROLE_OPTS.find(o => o[0] === cur(x)) || [0, x.role])[1] : 'รออนุมัติ'}</span></div>
     <small class="mut">บ้าน ${esc(x.house_no) || '-'} • ${x.acct_type === 'main' ? 'บัญชีหลัก' : x.acct_type === 'backup' ? 'บัญชีสำรอง' : '-'} • ${esc(x.phone) || '-'} • ลงทะเบียน ${esc(String(x.created_at).slice(0, 10))}</small>
-    <div class="row" style="gap:8px;margin-top:6px"><select id="ur_${esc(x.line_user_id)}" style="flex:2">${ROLE_OPTS.map(([k, t]) => `<option value="${k}" ${k === cur(x) ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    ${lockedRow(x) ? '<div class="note">🔒 สิทธิ์นี้เปลี่ยนผ่านหน้า "กรรมการ" เท่านั้น</div>' : `<div class="row" style="gap:8px;margin-top:6px"><select id="ur_${esc(x.line_user_id)}" style="flex:2">${opts.map(([k, t]) => `<option value="${k}" ${k === cur(x) ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <input id="uh_${esc(x.line_user_id)}" style="flex:1" placeholder="บ้านเลขที่" value="${esc(x.house_no)}"></div>
     <div class="row" style="gap:8px"><button class="btn" onclick="adminSetUser('${esc(x.line_user_id)}',true)">${x.active === 'TRUE' ? 'บันทึกสิทธิ์' : 'อนุมัติ'}</button>
-      ${x.active === 'TRUE' ? `<button class="btn sec" onclick="adminSetUser('${esc(x.line_user_id)}',false)">ระงับ</button>` : `<button class="btn sec" onclick="act('decideAccount',{uid:'${esc(x.line_user_id)}',ok:false},'ปฏิเสธแล้ว')">ปฏิเสธ</button>`}</div></div>`).join('') : '<div class="card mut">ไม่มีรายการ</div>'}`;
+      ${x.active === 'TRUE' ? `<button class="btn sec" onclick="adminSetUser('${esc(x.line_user_id)}',false)">ระงับ</button>` : `<button class="btn sec" onclick="act('decideAccount',{uid:'${esc(x.line_user_id)}',ok:false},'ปฏิเสธแล้ว')">ปฏิเสธ</button>`}</div>`}</div>`).join('') : '<div class="card mut">ไม่มีรายการ</div>'}`;
 }
 function adminSetUser(id, active) {
   const v = val('ur_' + id), role = v === 'committee_office' ? 'committee' : v;
@@ -2427,6 +2462,7 @@ const HELP = {
   cctv: { a: 'grd', t: 'ขอดูกล้อง', w: 'คำขอดูกล้องวงจรปิดของลูกบ้าน', s: ['ดูช่วงเวลา กล้อง และเวลานัด', 'เปิดดูเฉพาะช่วงที่ขอ ที่ป้อมเท่านั้น', 'บันทึกผล: ดูแล้ว/ไม่พบภาพ'], k: [] },
   tickets_tech: { a: 'tec', t: 'งานของฉัน', w: 'งานแจ้งซ่อมส่วนกลางที่ได้รับ', s: ['เปิดงาน ดูรายละเอียด สถานที่ รูป', 'เปลี่ยนสถานะ: กำลังทำ → เสร็จ พร้อมบันทึกผล', 'ถ้ายังไม่มีงาน จะแสดง "ยังไม่มีข้อมูล"'], k: [] },
   sys: { a: 'adm', t: 'ความพร้อมระบบ', w: 'ตรวจว่าตั้งค่าครบ', s: ['ดูรายการ ⚠️ แล้วแก้ตามคำแนะนำ', 'อนุมัติผู้ใช้ใหม่ที่หน้า ผู้ใช้/สิทธิ์', 'เปิด Drive API เพื่อลบรูปถาวรตามกำหนด'], k: [] },
+  inboxhist: { a: 'com', t: 'ประวัติการอนุมัติ', w: 'ดูรายการที่กรรมการอนุมัติหรือไม่อนุมัติไปแล้ว กรองตามปีและเดือนได้', s: ['เปิดจากปุ่ม "ประวัติการอนุมัติ" ในหน้ารออนุมัติ','เลือกปี (พ.ศ.) และเดือน หรือเลือก "ทั้งปี"','กรองตามประเภท ผลลัพธ์ หรือเฉพาะที่ฉันลงมติได้','กด 📄 หลักฐาน ดูใบสรุปการลงมติของแต่ละรายการ'], k: [] },
   users: { a: 'adm', t: 'ผู้ใช้ / สิทธิ์', w: 'อนุมัติผู้ใช้และตั้งบทบาท', s: ['เลือกบทบาท: ลูกบ้าน กรรมการ นิติฯ รปภ. แม่บ้าน ช่าง', 'กดบันทึก/ระงับ'], k: [] },
   features: { a: 'adm', t: 'เปิด/ปิดฟีเจอร์', w: 'เปิดหรือปิดระบบย่อยได้ 6 ตัว', s: ['ติ๊กเปิด/ปิด แล้วกดบันทึก', 'ปิดแล้วข้อมูลไม่หาย เปิดใหม่ได้', 'ระบบบันทึกและแจ้งกรรมการทุกครั้ง'], k: [] },
   notifs: { a: 'all', t: 'การแจ้งเตือน', w: 'รวมทุกเรื่องที่ระบบแจ้งถึงคุณ (กดกระดิ่ง 🔔 มุมขวาบน) แม้เรื่องนั้นไม่ได้ส่ง LINE', s: ['ตัวเลขแดงบนกระดิ่ง = เรื่องใหม่ที่ยังไม่ได้เปิดดู', 'กด "เปิด…" เพื่อไปหน้าที่เกี่ยวข้อง เช่น ชำระเงิน รถเข้า-ออก ใบเสร็จ', 'เห็นเฉพาะแจ้งเตือนของคุณเอง', 'ระบบลบรายการเก่ากว่ากำหนด (เริ่มต้น 90 วัน) อัตโนมัติ'], k: [] },
@@ -2470,7 +2506,7 @@ async function vHelp() {
 function helpFilter() { const q = val('hl_q').trim().toLowerCase(); document.querySelectorAll('#app details.hl').forEach(d => { d.style.display = !q || d.textContent.toLowerCase().includes(q) ? '' : 'none'; if (q && d.style.display === '') d.open = true; }); }
 
 const VIEWS = { pets: vPets, home: vHome, pay: vPay, gate: vGate, more: vMore, house: vHouse, tickets: vTickets, meetings: vMeetings, votes: vVotes, requests: vRequests, parcels: vParcels,
-  inbox: vInbox, reports: vReports, policy: vPolicy, roster: vRoster, tasks: vTasks, verify: vVerify, finance: vFinance, expenses: vExpenses, omore: vOmore, admin: vAdmin, bank: vBank,
+  inbox: vInbox, inboxhist: vInboxHist, reports: vReports, policy: vPolicy, roster: vRoster, tasks: vTasks, verify: vVerify, finance: vFinance, expenses: vExpenses, omore: vOmore, admin: vAdmin, bank: vBank,
   ggate: vGuardGate, gguests: vGuests, sys: vSys, users: vUsers, adminlog: vAdminLog, opening: vOpening, cctv: vCctv, features: vFeatures, kb: vKb, matrix: vMatrix, archive: vArchive, linetopics: vLineTopics, notifs: vNotifs, help: vHelp, annual: vAnnual };
 // ลิงก์จากข้อความ LINE: ?receipt=<pay_id> เปิดใบเสร็จ · ?go=pay ไปหน้าชำระเงิน
 async function openDeepLink() {
