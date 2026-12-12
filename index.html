@@ -1443,8 +1443,7 @@ async function vHouse() {
       <div>${!a.active && h.can_manage ? `<button class="btn" style="width:auto" onclick="act('decideAccount',{uid:'${esc(a.uid)}',ok:true},'ยืนยันแล้ว')">ยืนยัน</button><button class="btn sec" style="width:auto" onclick="act('decideAccount',{uid:'${esc(a.uid)}',ok:false},'ปฏิเสธแล้ว')">ปฏิเสธ</button>` : ''}
       ${a.type === 'backup' && a.active && h.can_manage ? `<button class="btn sec" style="width:auto" onclick="if(confirm('ถอดบัญชีสำรองนี้?'))act('removeBackup',{uid:'${esc(a.uid)}'})">ถอด</button>` : ''}</div></div>`).join('')}
     ${!h.can_manage ? '<div class="note">คุณเป็นบัญชีสำรอง จัดการบัญชีของบ้านไม่ได้</div>' : ''}</div>
-  <div class="card"><b>แจ้งเตือน LINE</b><label class="chk"><input type="checkbox" ${h.notify_all ? 'checked' : ''} ${h.can_manage ? '' : 'disabled'} onchange="act('setHouseNotify',{on:this.checked})"> ส่งแจ้งเตือนถึงทุกบัญชีในบ้าน</label>
-    <div class="mut">ปิดไว้ (แนะนำ): ส่งถึงบัญชีหลักเท่านั้น เพื่อประหยัดโควตาข้อความฟรีของหมู่บ้าน บัญชีสำรองยังเห็นทุกอย่างในแอป</div></div>
+  <div class="card"><b>แจ้งเตือน LINE</b><div class="mut">LINE ส่งถึง <b>บัญชีหลัก</b>ของบ้านเท่านั้น (ประหยัดโควตาข้อความฟรีของหมู่บ้าน) · บัญชีสำรองไม่ได้รับ LINE แต่ยังเห็นทุกเรื่องในแอป (🔔 ศูนย์แจ้งเตือน)</div></div>
   <div class="card"><b>สิทธิ์ของบัญชี</b><table><tr><th></th><th>หลัก</th><th>สำรอง</th></tr>
     ${[['ดูบิล / ชำระเงิน / ส่งสลิป', 1, 1], ['อนุญาตรถออก / ลงทะเบียนผู้มาติดต่อ', 1, 1], ['แจ้งซ่อม / ร้องเรียน', 1, 1], ['ขอคืน/โอนเครดิต', 1, 0], ['ยืนยัน/ถอดบัญชีสำรอง', 1, 0], ['โหวต (1 บ้าน = 1 เสียง)', 1, 1]].map(r => `<tr><td>${r[0]}</td><td>${r[1] ? '✔' : '—'}</td><td>${r[2] ? '✔' : '—'}</td></tr>`).join('')}</table></div>`;
 }
@@ -1667,6 +1666,7 @@ function ltHtml() {
     <div class="mut">LINE OA แพ็กเกจฟรีส่งได้ ${esc(u.quota)} ข้อความ/เดือน · ผู้รับ 1 คน = 1 ข้อความ (ประกาศถึงทุกบ้าน ≈ 57) · เรื่องที่ปิด ข้อมูลยังอยู่ในแอปครบ แค่ไม่ส่ง LINE</div>
     <div style="background:#eee;border-radius:8px;height:10px;margin:8px 0"><div style="width:${pct}%;height:10px;border-radius:8px;background:${pct >= 90 ? '#c0392b' : pct >= 80 ? '#e67e22' : 'var(--primary,#e03f8b)'}"></div></div>
     <div class="mut">เดือน ${esc(u.month)} ใช้ไปแล้ว ${esc(u.used)} / ${esc(u.quota)} ข้อความ (${pct}%) · เมื่อเกิน 90% ระบบส่งเฉพาะเรื่อง "สำคัญ"</div>
+    <div class="note">📢 ประกาศถึงทุกบ้านครั้งละ ~${esc(u.bc_cost)} ข้อความ · เดือนนี้ส่งได้อีก <b>${esc(u.bc_left)} ครั้ง</b> (เหลือ ${esc(u.reserve)} ข้อความไว้เรื่องสำคัญ/ฉุกเฉิน) · เรื่องไม่เร่งด่วนให้ลงที่ศูนย์แจ้งเตือนในแอป (ไม่เสียโควตา)</div>
     <div class="mut">ชุดสำเร็จรูปสำหรับ LINE:</div><div class="chips2"><button onclick="ltPreset('essential')">เฉพาะสำคัญ</button><button onclick="ltPreset('normal')">ปกติ</button><button onclick="ltPreset('all')">ทั้งหมด</button></div></div>
   ${Object.keys(d.groups).map(g => `<div class="card"><b>${esc(d.groups[g])}</b>${d.topics.filter(t => t.g === g).map(row).join('')}</div>`).join('')}
   <button class="btn" onclick="ltSave()">บันทึก</button>`;
@@ -2728,11 +2728,19 @@ const VIEWS = { docs: vDocs, pets: vPets, home: vHome, pay: vPay, gate: vGate, m
   inbox: vInbox, inboxhist: vInboxHist, reports: vReports, policy: vPolicy, roster: vRoster, tasks: vTasks, verify: vVerify, finance: vFinance, expenses: vExpenses, omore: vStaffMenu, cmore: vStaffMenu, admin: vAdmin, bank: vBank,
   ggate: vGuardGate, gguests: vGuests, sys: vSys, users: vUsers, adminlog: vAdminLog, opening: vOpening, cctv: vCctv, features: vFeatures, kb: vKb, matrix: vMatrix, archive: vArchive, linetopics: vLineTopics, notifs: vNotifs, help: vHelp, annual: vAnnual };
 // ลิงก์จากข้อความ LINE: ?receipt=<pay_id> เปิดใบเสร็จ · ?go=pay ไปหน้าชำระเงิน
+// ปลายทางจากลิงก์ (?go=) · LIFF อาจส่งต่อมาเป็น liff.state=%3Fgo%3Dpay หรือเปลี่ยน URL หลัง liff.init จึงจดตั้งแต่ก่อน init ไว้ใน sessionStorage (go0)
+function entryGo() {
+  try {
+    const take = s => { const q = new URLSearchParams(s); let g = q.get('go'); if (!g) { const st = q.get('liff.state'); const m = st && decodeURIComponent(st).match(/[?&]go=([a-z]+)/); g = m && m[1]; } return g || ''; };
+    return take(location.search) || take(location.hash.replace(/^#/, '?')) || '';
+  } catch (e) { return ''; }
+}
 async function openDeepLink() {
   let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
-  const rc = q.get('receipt'), go = q.get('go');
+  let go0 = ''; try { go0 = sessionStorage.getItem('go0') || ''; sessionStorage.removeItem('go0'); } catch (e) {}
+  const rc = q.get('receipt'), go = q.get('go') || entryGo() || go0;
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
-  if (go === 'pay' && TABS[MODE].some(t => t[0] === 'pay')) show('pay');
+  if (go && /^[a-z]+$/.test(go) && VIEWS[go] && !['sys','adminlog'].includes(go) && viewModes(go).includes(MODE) && tabOk(go)) show(go);   // ?go=<หน้า> ใช้กับปุ่ม Rich Menu/ข้อความ LINE (เฉพาะหน้าที่โหมดปัจจุบันเข้าได้)
   if (rc) openReceipt(rc);
 }
 async function openReceipt(rc) {
@@ -2770,10 +2778,11 @@ async function show(id) {
   }
 }
 window.addEventListener('DOMContentLoaded', () => (async () => {
+  const g0 = entryGo(); if (g0) { try { sessionStorage.setItem('go0', g0); } catch (x) {} }   // จดปลายทางก่อน liff.init/login (ล็อกอินแล้วกลับมาอาจหาย)
   // เปิดจากเบราว์เซอร์ธรรมดาในแอป LINE (ลิงก์ github.io ตรงๆ) ล็อกอินไม่ผ่าน: เด้งไปลิงก์ LIFF ให้เอง (ครั้งเดียว กันวน)
   try {
     const ua = navigator.userAgent || '', plainLine = / Line\//i.test(ua) && !/LIFF/i.test(ua) && !/[?&#](liff\.state|liffClientId|code)=/.test(location.href);
-    if (plainLine && !sessionStorage.getItem('toLiff') && /^[0-9]+-[A-Za-z0-9]+$/.test(CONFIG.LIFF_ID)) { sessionStorage.setItem('toLiff', '1'); location.replace('https://liff.line.me/' + CONFIG.LIFF_ID); return new Promise(() => {}); }
+    if (plainLine && !sessionStorage.getItem('toLiff') && /^[0-9]+-[A-Za-z0-9]+$/.test(CONFIG.LIFF_ID)) { sessionStorage.setItem('toLiff', '1'); location.replace('https://liff.line.me/' + CONFIG.LIFF_ID + (g0 ? '?go=' + encodeURIComponent(g0) : '')); return new Promise(() => {}); }
   } catch (x) {}
   try { if (typeof liff === 'undefined') throw new Error('ตัวเชื่อมต่อ LINE ยังไม่โหลด'); await Promise.race([liff.init({ liffId: CONFIG.LIFF_ID }), new Promise((_, rj) => setTimeout(() => rj(new Error('liff.init ค้าง เกิน 10 วินาที')), 10000))]); }
   catch (e) {
