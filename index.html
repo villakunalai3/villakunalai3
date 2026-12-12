@@ -105,6 +105,7 @@ details.hl{background:var(--card);border:1px solid var(--bd);border-radius:12px;
 .card.empty{text-align:center;padding:28px 16px;color:var(--mut)}
 .chips2.wrap{flex-wrap:wrap;overflow:visible}
 .chips2{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.tplbody{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px;font:inherit;font-size:14px;max-height:9em;overflow:auto;margin:6px 0}
 .chips2 button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px}
 .chips2 button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 a{color:var(--blu)}
@@ -517,7 +518,7 @@ const SKW = {
   admin: 'ประกาศ ผู้ใช้ อนุมัติผู้สมัครใหม่ ผู้สมัครใหม่ ยืนยันบัญชี ลูกบ้านใหม่ อนุมัติลูกบ้าน สิทธิ์ ตั้งค่าทั่วไป รปภ. กะ ลืม pin รีเซ็ต pin', bank: 'สเตตเมนต์ ธนาคาร นำเข้า csv ยอดเข้า',
   opening: 'ยกมา ข้อมูลยกมา รับมอบงาน นำเข้า', archive: 'เก็บถาวร ย้อนหลัง บันทึกเก่า ประวัติรถ', linetopics: 'แจ้งเตือน line ในแอป หัวข้อ', omore: 'อื่นๆ เมนูนิติฯ',
   ggate: 'ป้อม รถเข้า รถบริการ แท็กซี่ ปล่อยรถ ทะเบียน บัตร', gguests: 'ผู้มาติดต่อ ผู้รับเหมา ล่วงหน้า', cctv: 'กล้อง ขอดูกล้อง', sys: 'ระบบ ความพร้อม ตรวจ ติดตั้ง',
-  docs: 'เอกสาร จัดเก็บเอกสาร ใบเสร็จ ใบกำกับภาษี ตั้งเบิก เบิกจ่าย รับเข้า เบิกถอนเงินสด รายงานบัญชี หนังสือราชการ หน่วยงานภายนอก บริจาค ประกาศ แฟ้ม วาระ รายเดือน รายปี',
+  docs: 'แม่แบบ template เทมเพลต บอร์ดแคสต์ broadcast ข้อความ LINE ไฟล์แนบคลังความรู้ เอกสาร จัดเก็บเอกสาร ใบเสร็จ ใบกำกับภาษี ตั้งเบิก เบิกจ่าย รับเข้า เบิกถอนเงินสด รายงานบัญชี หนังสือราชการ หน่วยงานภายนอก บริจาค ประกาศ แฟ้ม วาระ รายเดือน รายปี',
   inboxhist: 'ประวัติ อนุมัติ ย้อนหลัง รายเดือน รายปี ไม่อนุมัติ ลงมติ เบิกจ่าย ที่ผ่านมา',
   users: 'ผู้ใช้ สิทธิ์ อนุมัติผู้สมัครใหม่ ผู้สมัครใหม่ ยืนยันบัญชี ลูกบ้านใหม่ บัญชีหลัก บทบาท ระงับ ลืม pin รีเซ็ต pin', features: 'เปิดปิดฟีเจอร์ ฟีเจอร์', adminlog: 'ประวัติ บันทึก admin'
 };
@@ -2031,16 +2032,17 @@ async function vDocs() {
   DC.data = await api('listDocs', q); return docsHtml();
 }
 function docsHtml() {
-  const d = DC.data, cats = DC.grp ? d.cats[DC.grp] : [...new Set(d.cats.in.concat(d.cats.fin))];
+  const d = DC.data, cats = DC.grp ? d.cats[DC.grp] : [...new Set(d.cats.in.concat(d.cats.fin, d.cats.tpl, d.cats.kb))], tpl = DC.grp === 'tpl';
   const chip = (k, key, t) => `<button class="${DC[key] === k ? 'on' : ''}" onclick="DC.${key}='${k}';${key === 'grp' ? "DC.category='';" : ''}show('docs')">${t}</button>`;
   const opt = (v, t, cur) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`;
   return `<div class="card hero"><small>ที่เก็บเอกสารนิติบุคคล (เฉพาะนิติฯ + กรรมการ)</small><h1>${d.total} รายการ</h1>
     <div class="chips"><span>ทั้งหมดในระบบ ${d.count_all}</span>${DC.grp === 'fin' || d.sum ? `<span>ยอดรวมที่กรอง ${baht(d.sum)} บาท</span>` : ''}</div></div>
-  <button class="btn" onclick="docEdit('')">➕ เพิ่มเอกสาร</button>
-  <div class="chips2">${chip('', 'grp', 'ทั้งหมด')}${chip('in', 'grp', '📥 รับเข้า/ภายนอก')}${chip('fin', 'grp', '💰 การเงิน/บัญชี')}</div>
+  <button class="btn" onclick="docEdit('')">${tpl ? '➕ เพิ่มแม่แบบ' : '➕ เพิ่มเอกสาร'}</button>
+  <div class="chips2">${chip('', 'grp', 'ทั้งหมด')}${chip('in', 'grp', '📥 รับเข้า/ภายนอก')}${chip('fin', 'grp', '💰 การเงิน/บัญชี')}${chip('tpl', 'grp', '📝 แม่แบบ')}${chip('kb', 'grp', '📚 จากคลังความรู้')}</div>
+  ${tpl ? `<button class="btn sec" onclick="tplSeed()">⬇️ นำเข้าแม่แบบตั้งต้น (ข้อความบอร์ดแคสต์ LINE)</button>` : ''}
   <div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 8px">
     <select id="dc_c" onchange="dcPick()"><option value="">ทุกประเภท</option>${cats.map(c => opt(c, c, DC.category)).join('')}</select>
-    <select id="dc_t" onchange="dcPick()"><option value="">ทุกวาระ</option>${d.terms.map(t => opt(t.key, `วาระ ${t.from + 543}–${t.to + 543}`, DC.term)).join('')}</select>
+    <select id="dc_t" onchange="dcPick()"><option value="">ทุกวาระ</option>${d.terms.map(t => opt(t.key, `วาระ ${t.from_d ? t.from_d + ' ' : ''}${IH_MTH[(t.from_m || 1) - 1]} ${t.from + 543} – ${t.to_d ? t.to_d + ' ' : ''}${IH_MTH[(t.to_m || 1) - 1]} ${t.to + 543}`, DC.term)).join('')}</select>
     <select id="dc_y" onchange="dcPick()"><option value="">ทุกปี</option>${d.years.map(y => opt(y, 'พ.ศ. ' + (y + 543), DC.year)).join('')}</select>
     <select id="dc_m" onchange="dcPick()"><option value="">ทุกเดือน</option>${IH_MTH.map((t, i) => opt(String(i + 1).padStart(2, '0'), t, DC.month)).join('')}</select></div>
     <input id="dc_q" type="search" placeholder="ค้นหา ชื่อเอกสาร เลขที่ หน่วยงาน" value="${esc(DC.q)}" onchange="dcPick()">
@@ -2049,20 +2051,23 @@ function docsHtml() {
   ${d.items.map(x => `<div class="card"><div class="row"><b>${esc(x.title)}</b><span class="badge">${esc(x.cat_name)}</span></div>
     <small class="mut">📅 ${dcTh(x.doc_date)}${x.ref_no ? ' • เลขที่ ' + esc(x.ref_no) : ''}${x.from_org ? ' • ' + esc(x.from_org) : ''}</small>
     ${x.amount !== null ? `<div><b>${baht(x.amount)} บาท</b></div>` : ''}${x.note ? `<div class="mut">${esc(x.note)}</div>` : ''}
-    <div><span class="badge ${x.visibility === 'notify' ? 'done' : ''}">${x.visibility === 'notify' ? '📢 ประกาศให้ลูกบ้านรับทราบแล้ว' : '🔒 เก็บเท่านั้น'}</span></div>
-    <div class="row" style="gap:8px;margin-top:6px"><span>${privLink(x.file_id, '📄 ' + esc(x.file_name || 'เปิดไฟล์'))}</span><span><button class="btn sec" style="width:auto;margin:0" onclick="docEdit('${esc(x.doc_id)}')">✏️ แก้ไข</button> <button class="btn sec" style="width:auto;margin:0" onclick="docDel('${esc(x.doc_id)}')">🗑</button></span></div>
+    ${x.grp === 'tpl' ? `<pre class="tplbody">${esc(x.body)}</pre>` : x.grp === 'kb' ? '<div><span class="badge">📚 จากคลังความรู้ (แก้ที่เมนู คลังความรู้)</span></div>'
+      : `<div><span class="badge ${x.visibility === 'notify' ? 'done' : ''}">${x.visibility === 'notify' ? '📢 ประกาศให้ลูกบ้านรับทราบแล้ว' : '🔒 เก็บเท่านั้น'}</span></div>`}
+    <div class="row" style="gap:8px;margin-top:6px"><span>${privLink(x.file_id, '📄 ' + esc(x.file_name || 'เปิดไฟล์'))}${x.grp === 'tpl' && x.body ? ` <button class="btn" style="width:auto;margin:0" onclick="tplCopy('${esc(x.doc_id)}')">📋 คัดลอกข้อความ</button>` : ''}</span>
+      <span>${x.grp === 'kb' ? `<button class="btn sec" style="width:auto;margin:0" onclick="show('kb')">📚 เปิดคลังความรู้</button>` : `<button class="btn sec" style="width:auto;margin:0" onclick="docEdit('${esc(x.doc_id)}')">✏️ แก้ไข</button> <button class="btn sec" style="width:auto;margin:0" onclick="docDel('${esc(x.doc_id)}')">🗑</button>`}</span></div>
     <small class="mut">บันทึกโดย ${esc(x.created_by || '')} • ${esc(dt(x.created_at))}</small></div>`).join('') || '<div class="card mut">ยังไม่มีเอกสารในเงื่อนไขที่เลือก</div>'}`;
 }
 function dcPick() { DC.category = val('dc_c'); DC.term = val('dc_t'); DC.year = val('dc_y'); DC.month = val('dc_m'); DC.q = val('dc_q'); show('docs'); }
 function dcCatOpts(grp, cur) { return DC.data.cats[grp].map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join(''); }
 function dcForm() {   // เปลี่ยนกลุ่ม → เปลี่ยนรายการประเภท · "อื่นๆ" → ช่องพิมพ์เอง · ประกาศ → แสดงช่องข้อความ
   const g = val('dc_grp'), cur = val('dc_cat'); document.getElementById('dc_cat').innerHTML = dcCatOpts(g, cur);
-  document.getElementById('dc_oth').hidden = val('dc_cat') !== 'อื่นๆ'; document.getElementById('dc_annbox').hidden = val('dc_vis') !== 'notify';
+  document.getElementById('dc_oth').hidden = val('dc_cat') !== 'อื่นๆ'; document.getElementById('dc_annbox').hidden = val('dc_vis') !== 'notify' || g === 'tpl';
+  document.getElementById('dc_bodybox').hidden = g !== 'tpl';
 }
 function docEdit(id) {
   const x = DC.data.items.find(i => i.doc_id === id) || { grp: DC.grp || 'in', category: '', visibility: 'keep', doc_date: new Date().toISOString().slice(0, 10) };
   modal(`<h3>${id ? 'แก้ไขเอกสาร' : 'เพิ่มเอกสาร'}</h3>
-    <label class="lb">กลุ่มเอกสาร</label><select id="dc_grp" onchange="dcForm()"><option value="in" ${x.grp === 'in' ? 'selected' : ''}>📥 เอกสารรับเข้า / จากหน่วยงานภายนอก</option><option value="fin" ${x.grp === 'fin' ? 'selected' : ''}>💰 การเงิน / บัญชี</option></select>
+    <label class="lb">กลุ่มเอกสาร</label><select id="dc_grp" onchange="dcForm()"><option value="in" ${x.grp === 'in' ? 'selected' : ''}>📥 เอกสารรับเข้า / จากหน่วยงานภายนอก</option><option value="fin" ${x.grp === 'fin' ? 'selected' : ''}>💰 การเงิน / บัญชี</option><option value="tpl" ${x.grp === 'tpl' ? 'selected' : ''}>📝 แม่แบบ (template)</option></select>
     <label class="lb">ประเภท</label><select id="dc_cat" onchange="dcForm()">${dcCatOpts(x.grp, x.category)}</select>
     <input id="dc_oth" placeholder="ระบุประเภทอื่นๆ" value="${esc(x.cat_other || '')}" ${x.category === 'อื่นๆ' ? '' : 'hidden'}>
     <input id="dc_title" placeholder="ชื่อเอกสาร เช่น หนังสือเชิญประชุมจากเขต" value="${esc(x.title || '')}">
@@ -2070,6 +2075,7 @@ function docEdit(id) {
     <input id="dc_ref" placeholder="เลขที่เอกสาร (ถ้ามี)" value="${esc(x.ref_no || '')}"><input id="dc_org" placeholder="หน่วยงาน/ผู้ออกเอกสาร" value="${esc(x.from_org || '')}">
     <input id="dc_amt" inputmode="decimal" placeholder="จำนวนเงิน (ถ้ามี)" value="${x.amount === null || x.amount === undefined ? '' : esc(x.amount)}">
     <textarea id="dc_note" rows="3" placeholder="หมายเหตุ">${esc(x.note || '')}</textarea>
+    <div id="dc_bodybox" ${x.grp === 'tpl' ? '' : 'hidden'}><label class="lb">ข้อความแม่แบบ (ใช้ {{APP_URL}} แทนลิงก์เปิดแอป · ใช้ [...] ตรงที่ต้องแก้ก่อนส่ง)</label><textarea id="dc_body" rows="8">${esc(x.body || '')}</textarea></div>
     <div class="kbf"><label class="lb">📎 ไฟล์เอกสาร (JPG · PNG · PDF · Word · Excel · ZIP ไม่เกิน 6 MB) เก็บส่วนตัวใน Google Drive ของหมู่บ้าน</label>
       ${x.file_id ? `<div class="note">ไฟล์ปัจจุบัน: ${esc(x.file_name || 'เอกสาร')} (เลือกไฟล์ใหม่เพื่อแทนที่ · ไฟล์เดิมยังเก็บไว้ใน Drive)</div>` : ''}
       <label class="btn sec" style="display:block;text-align:center;cursor:pointer;margin:6px 0">📎 เลือกไฟล์<input type="file" id="dc_upl" style="display:none" onchange="document.getElementById('dc_upn').textContent=this.files[0]?this.files[0].name+' • '+kb(this.files[0].size):''" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.xlsx,.zip,image/jpeg,image/png,application/pdf,application/zip"></label><div class="mut" id="dc_upn"></div></div>
@@ -2089,10 +2095,17 @@ async function docSave(id) {
   BUSY = true;
   try {
     const ln = document.getElementById('dc_line');
-    await callX('saveDocument', Object.assign({ doc_id: id, grp: val('dc_grp'), category: val('dc_cat'), cat_other: val('dc_oth'), title: val('dc_title'), doc_date: val('dc_date'), ref_no: val('dc_ref'), from_org: val('dc_org'), amount: val('dc_amt'), note: val('dc_note'), visibility: val('dc_vis'), announce_text: val('dc_ann'), line: !!(ln && ln.checked) }, fx ? { file_b64: fx.file, file_name: pf.name } : {}));
+    await callX('saveDocument', Object.assign({ doc_id: id, grp: val('dc_grp'), category: val('dc_cat'), cat_other: val('dc_oth'), title: val('dc_title'), doc_date: val('dc_date'), ref_no: val('dc_ref'), from_org: val('dc_org'), amount: val('dc_amt'), note: val('dc_note'), body: val('dc_body'), visibility: val('dc_vis'), announce_text: val('dc_ann'), line: !!(ln && ln.checked) }, fx ? { file_b64: fx.file, file_name: pf.name } : {}));
     closeModal(); alert('บันทึกแล้ว'); show('docs');
   } catch (e) { if (e.message !== '__cancel') alert('ไม่สำเร็จ: ' + e.message); } finally { BUSY = false; }
 }
+function tplCopy(id) {   // คัดลอกข้อความแม่แบบ แทน {{APP_URL}} ด้วยลิงก์แอปจาก Settings
+  const x = DC.data.items.find(i => i.doc_id === id); if (!x) return;
+  const u = DC.data.app_url || '', t = String(x.body || '').split('{{APP_URL}}').join(u || '[ตั้ง APP_URL ในชีต Settings]');
+  const done = () => toast(u ? 'คัดลอกแล้ว วางในช่องบอร์ดแคสต์ LINE OA ได้เลย' : 'คัดลอกแล้ว แต่ยังไม่ได้ตั้ง APP_URL ในชีต Settings');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => prompt('คัดลอกข้อความนี้', t)); else prompt('คัดลอกข้อความนี้', t);
+}
+function tplSeed() { if (!confirm('นำเข้าแม่แบบตั้งต้น 7 รายการ? (ชื่อซ้ำจะข้าม ไม่แก้ของเดิม)')) return; act('seedTemplates', {}, 'นำเข้าแล้ว'); }
 function docDel(id) { if (!confirm('ซ่อนเอกสารนี้ออกจากรายการ? (ไฟล์ยังเก็บอยู่ใน Google Drive และถอนประกาศถ้ามี)')) return; act('removeDocument', { doc_id: id }, 'ซ่อนแล้ว'); }
 function inboxHtml() {
   const f = IBF, all = INBOX.items, list = all.filter(i => f === 'all' || (f === 'money' ? ['expense', 'adjust', 'credit'].includes(i.kind) : f === 'policy' ? i.kind === 'change' : i.kind === 'minutes'));
@@ -2680,7 +2693,7 @@ const HELP = {
   cctv: { a: 'grd', t: 'ขอดูกล้อง', w: 'คำขอดูกล้องวงจรปิดของลูกบ้าน', s: ['ดูช่วงเวลา กล้อง และเวลานัด', 'เปิดดูเฉพาะช่วงที่ขอ ที่ป้อมเท่านั้น', 'บันทึกผล: ดูแล้ว/ไม่พบภาพ'], k: [] },
   tickets_tech: { a: 'tec', t: 'งานของฉัน', w: 'งานแจ้งซ่อมส่วนกลางที่ได้รับ', s: ['เปิดงาน ดูรายละเอียด สถานที่ รูป', 'เปลี่ยนสถานะ: กำลังทำ → เสร็จ พร้อมบันทึกผล', 'ถ้ายังไม่มีงาน จะแสดง "ยังไม่มีข้อมูล"'], k: [] },
   sys: { a: 'adm', t: 'ความพร้อมระบบ', w: 'ตรวจว่าตั้งค่าครบ', s: ['ดูรายการ ⚠️ แล้วแก้ตามคำแนะนำ', 'อนุมัติผู้ใช้ใหม่ที่หน้า ผู้ใช้/สิทธิ์', 'เปิด Drive API เพื่อลบรูปถาวรตามกำหนด'], k: [] },
-  docs: { a: 'off', t: 'ที่เก็บเอกสาร', w: 'เก็บเอกสารที่ได้รับจากภายนอกและเอกสารการเงิน/บัญชีของนิติบุคคล แยกประเภท เดือน ปี และวาระ 2 ปี เลือกได้ว่าจัดเก็บอย่างเดียว หรือประกาศให้ลูกบ้านรับทราบ', s: ['กด ➕ เพิ่มเอกสาร เลือกกลุ่ม (รับเข้า/ภายนอก หรือ การเงิน/บัญชี) และประเภท','แนบไฟล์ JPG PNG PDF Word Excel หรือ ZIP ไม่เกิน 6 MB','เลือก จัดเก็บเท่านั้น หรือ ประกาศให้ลูกบ้านรับทราบ (ลูกบ้านเห็นที่หน้าแรกและเปิดไฟล์ได้)','กรองตามประเภท วาระ ปี เดือน หรือค้นหาชื่อ/เลขที่','กด 🗑 = ซ่อนจากรายการ ไฟล์ยังอยู่ใน Google Drive'], k: [] },
+  docs: { a: 'off', t: 'ที่เก็บเอกสาร', w: 'เก็บเอกสารที่ได้รับจากภายนอกและเอกสารการเงิน/บัญชีของนิติบุคคล แยกประเภท เดือน ปี และวาระ 2 ปี มีแท็บ 📝 แม่แบบ (ข้อความบอร์ดแคสต์ LINE ฯลฯ กดคัดลอกได้) และ 📚 จากคลังความรู้ (ไฟล์แนบของคลังความรู้ ดูอย่างเดียว) เลือกได้ว่าจัดเก็บอย่างเดียว หรือประกาศให้ลูกบ้านรับทราบ', s: ['กด ➕ เพิ่มเอกสาร เลือกกลุ่ม (รับเข้า/ภายนอก หรือ การเงิน/บัญชี) และประเภท','แนบไฟล์ JPG PNG PDF Word Excel หรือ ZIP ไม่เกิน 6 MB','เลือก จัดเก็บเท่านั้น หรือ ประกาศให้ลูกบ้านรับทราบ (ลูกบ้านเห็นที่หน้าแรกและเปิดไฟล์ได้)','กรองตามประเภท วาระ ปี เดือน หรือค้นหาชื่อ/เลขที่','กด 🗑 = ซ่อนจากรายการ ไฟล์ยังอยู่ใน Google Drive'], k: [] },
   inboxhist: { a: 'com', t: 'ประวัติการอนุมัติ', w: 'ดูรายการที่กรรมการอนุมัติหรือไม่อนุมัติไปแล้ว กรองตามปีและเดือนได้', s: ['เปิดจากปุ่ม "ประวัติการอนุมัติ" ในหน้ารออนุมัติ','เลือกปี (พ.ศ.) และเดือน หรือเลือก "ทั้งปี"','กรองตามประเภท ผลลัพธ์ หรือเฉพาะที่ฉันลงมติได้','กด 📄 หลักฐาน ดูใบสรุปการลงมติของแต่ละรายการ'], k: [] },
   users: { a: 'adm', t: 'ผู้ใช้ / สิทธิ์', w: 'อนุมัติผู้ใช้และตั้งบทบาท', s: ['เลือกบทบาท: ลูกบ้าน กรรมการ นิติฯ รปภ. แม่บ้าน ช่าง', 'กดบันทึก/ระงับ'], k: [] },
   features: { a: 'adm', t: 'เปิด/ปิดฟีเจอร์', w: 'เปิดหรือปิดระบบย่อยได้ 6 ตัว', s: ['ติ๊กเปิด/ปิด แล้วกดบันทึก', 'ปิดแล้วข้อมูลไม่หาย เปิดใหม่ได้', 'ระบบบันทึกและแจ้งกรรมการทุกครั้ง'], k: [] },
