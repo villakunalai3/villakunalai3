@@ -26,7 +26,7 @@
    API_URL : ลิงก์ Apps Script ที่ลงท้ายด้วย /exec
    เก็บเครื่องหมาย ' ไว้ครบ และให้ const CONFIG อยู่บรรทัดเดียว
    ============================================================ */
-const CONFIG = { LIFF_ID: '2012507801-kwzVupeV', API_URL: 'https://script.google.com/macros/s/AKfycbzwkZzyN8_9KtgDTJutXjemDldIpSXaZ6Ie_ETuYHY44iTUTH-rgtM2nftlEZguZK10/exec' };
+const CONFIG = { LIFF_ID: 'ใส่_LIFF_ID', API_URL: 'ใส่_URL_Apps_Script_ที่ลงท้ายด้วย_/exec' };
 </script>
 <script>
 // ตัวเฝ้าเปิดแอป: ถ้าหน้าไม่ขึ้นภายใน 12 วินาที หรือมี error ให้แสดงสาเหตุแทนหน้าขาว
@@ -190,6 +190,43 @@ nav button span{position:relative}
 @media print{header,nav,#modes,#helpfab,#toast,.noprint,#an_slides{display:none!important}body{background:#fff;color:#000;padding:0}main{max-width:none;padding:0}
   .card{box-shadow:none;border:1px solid #bbb;break-inside:avoid;page-break-inside:avoid}.hero,.an-sl-top,.an-fill,.an-mark,.an-leg i,svg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .an-print-head{display:block;font-weight:700;font-size:13px;margin-bottom:6px;color:#555}details,.an-tip{display:none}.an-svg{max-height:62mm;width:auto;max-width:100%;margin:0 auto}}
+/* ===== รูปลักษณ์ใหม่: ชมพูสด · ตัวอักษรใหญ่ขึ้น · ปุ่ม ＋ กลางแถบเมนู · สีประจำโหมด (ผู้ใช้เลือกจากตัวอย่าง B/2/G/สีโหมด/ใหญ่ขึ้น/มืดตามเครื่อง) ===== */
+:root{--bg:#fff4f8;--bd:#f3dde8;--sh:0 2px 10px rgba(224,63,139,.13);--pri3:#e8639f;--soft:color-mix(in srgb,var(--pri) 14%,transparent)}
+@media(prefers-color-scheme:dark){:root{--bg:#161115;--card:#221b21;--tx:#f4eef2;--mut:#bba9b5;--bd:#3a2d37;--sh:none}}
+body.md-committee{--pri:#7b5cd6;--pri2:#5a3fb0;--pri3:#9a82e6}
+body.md-office{--pri:#2f8fd8;--pri2:#1f6cae;--pri3:#5aa9e6}
+body.md-guard{--pri:#1f9d6a;--pri2:#157550;--pri3:#3fba8a}
+body.md-tech{--pri:#d9731a;--pri2:#a95510;--pri3:#ea9446}
+body.md-sys{--pri:#4f6272;--pri2:#364552;--pri3:#6f8294}
+body{font-size:17px;line-height:1.55}
+header{border-radius:0 0 22px 22px;box-shadow:0 4px 16px color-mix(in srgb,var(--pri) 30%,transparent)}
+.card{border-radius:18px;padding:16px}
+.hero{background:linear-gradient(135deg,var(--pri),var(--pri3))}
+.hero h1{font-size:32px}
+input,select,textarea{font-size:16px;padding:12px 14px;border-radius:14px}
+.btn{font-size:16.5px;min-height:50px;border-radius:14px}
+.chips2 button,#modes button{font-size:14px}
+#modes button{padding:6px 13px}
+.badge{font-size:12.5px}
+table{font-size:14px}
+nav{overflow:visible;border-radius:22px 22px 0 0;border-top:0;box-shadow:0 -4px 18px color-mix(in srgb,var(--pri) 16%,transparent);padding-top:4px}
+nav button{font-size:11.5px;min-width:0;padding:6px 2px 6px}
+nav button span{font-size:21px;padding:1px 14px;border-radius:14px;transition:background .15s}
+nav button.on span{background:var(--soft);transform:none}
+nav button.fab{flex:0 0 70px;color:var(--pri2);font-weight:600}
+nav button.fab span{display:grid;place-items:center;width:54px;height:54px;margin-top:-30px;margin-bottom:1px;padding:0;border-radius:50%;background:var(--pri);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 14px color-mix(in srgb,var(--pri) 45%,transparent)}
+nav button.fab.on span{background:var(--pri2)}
+.qk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.qk button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border:0;border-radius:18px;font:inherit;font-weight:600;font-size:15.5px;color:var(--tx);background:var(--soft);min-height:96px;justify-content:center}
+.qk button span{font-size:30px;line-height:1}
+.mgrp{font-weight:700;color:var(--mut);font-size:13.5px;margin:16px 4px 8px;letter-spacing:.02em}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mgrid .mrow{flex-direction:column;justify-content:center;gap:6px;min-height:104px;margin:0;padding:12px 4px;text-align:center;font-size:13.5px;line-height:1.3;border:0;border-radius:18px}
+.mgrid .mrow .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;font-size:24px;background:var(--soft)}
+.mgrid .mrow:nth-child(4n+2) .ic{background:#dff3e8}.mgrid .mrow:nth-child(4n+3) .ic{background:#e6e1fa}.mgrid .mrow:nth-child(4n) .ic{background:#fff0d6}
+@media(prefers-color-scheme:dark){.mgrid .mrow:nth-child(4n+2) .ic{background:#1f3a2e}.mgrid .mrow:nth-child(4n+3) .ic{background:#2c2749}.mgrid .mrow:nth-child(4n) .ic{background:#473a1c}}
+.mgrid .mrow .t{flex:none}.mgrid .mrow .ch{display:none}
+@media(max-width:340px){.mgrid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -244,7 +281,7 @@ const TABS = {
   sys: [['sys','🛠️','ความพร้อม'],['users','👥','ผู้ใช้/สิทธิ์'],['opening','📥','ยกมา'],['policy','⚙️','ตั้งค่า'],['adminlog','📜','ประวัติ']]
 };
 const SUB = { inbox: ['inboxhist','users'], sys: ['features','archive','kb','matrix','help'], reports: ['annual'], policy: ['annual','archive','pets','kb','matrix','help'], more: ['annual','meetings','votes','requests','parcels','pets','house','roster','kb','matrix','help'], omore: ['annual','tickets','meetings','votes','admin','linetopics','bank','parcels','pets','opening','archive','kb','matrix','help'] };
-const navKey = tab => { for (const [p, subs] of Object.entries(SUB)) if (subs.includes(tab) && !TABS[MODE].some(t => t[0] === tab) && TABS[MODE].some(t => t[0] === p)) return p; return tab; };
+const navKey = tab => { if (MODE === 'resident' && tab === 'tickets') return 'fab'; for (const [p, subs] of Object.entries(SUB)) if (subs.includes(tab) && !TABS[MODE].some(t => t[0] === tab) && TABS[MODE].some(t => t[0] === p)) return p; return tab; };
 // เปิด/ปิดฟีเจอร์โดยผู้ดูแลระบบ (SET.features มาจากเซิร์ฟเวอร์ ถ้าไม่มี = เปิด)
 const FT = { gate: 'vehicles', ggate: 'vehicles', gguests: 'vehicles', parcels: 'parcels', votes: 'voting', roster: 'committee_list', cctv: 'guard' };
 const featOn = k => !(SET.features && SET.features[k] === false);
@@ -438,7 +475,12 @@ function modesOf() {
   if (r === 'manager') return ['resident', 'office'];
   return ['resident'];
 }
+function modeTheme() {   // สีเด่นประจำโหมด (CSS: body.md-*) + สีแถบเบราว์เซอร์
+  const b = document.body; [...b.classList].filter(c => c.startsWith('md-')).forEach(c => b.classList.remove(c)); b.classList.add('md-' + MODE);
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) { const v = getComputedStyle(b).getPropertyValue('--pri').trim(); if (v) tc.setAttribute('content', v); }
+}
 function renderModes() {
+  modeTheme();
   const ms = modesOf();
   if (ME.role === 'guard' && !ME.admin && shiftOn()) { $('#modes').innerHTML = `<span class="pin">🛡️ ${esc(ME.display_name || '')} · กะถึง ${new Date(GS.exp).toTimeString().slice(0, 5)}</span><button class="lk" onclick="endShift()">จบกะ</button><button class="ex" onclick="exitApp()">ออกจากระบบ</button>`; return; }
   const EX = '<button class="ex" onclick="exitApp()">ออกจากระบบ</button>';
@@ -533,9 +575,19 @@ async function exitApp() {   // ออกจากระบบ: ล็อกโ�
   SHOWSEQ++; $('#nav').innerHTML = ''; $('#modes').innerHTML = ''; const f = document.getElementById('helpfab'); if (f) f.hidden = true;
   $('#app').innerHTML = '<div class="card"><h3>ออกจากระบบแล้ว</h3><p class="mut">ปิดแท็บนี้ได้เลย หรือกดปุ่มด้านล่างเพื่อเข้าสู่ระบบอีกครั้ง</p><button class="btn" onclick="location.reload()">เข้าสู่ระบบอีกครั้ง</button></div>';
 }
+const QUICK = [['pay', '💳', 'ชำระเงิน / แนบสลิป'], ['tickets', '🔧', 'แจ้งซ่อม'], ['gate', '🚗', 'รถเข้า-ออก / แขก'], ['pets', '🐾', 'สัตว์เลี้ยงหาย']];
+function openQuick() {
+  modal(`<h3 style="margin:2px 0 0">ทำรายการด่วน</h3><div class="qk">${QUICK.filter(q => tabOk(q[0])).map(([k, ic, t]) => `<button onclick="closeModal();show('${k}')"><span>${ic}</span>${t}</button>`).join('')}</div><button class="btn sec" onclick="closeModal()">ปิด</button>`);
+}
 function renderNav() {
   const nk = navKey(CUR);
-  $('#nav').innerHTML = tabsOf(MODE).map(([k, ic, t]) => `<button id="tab_${k}" class="${k === nk ? 'on' : ''}" onclick="show('${k}')"><span>${ic}<i class="bd" id="bd_${k}"></i></span>${t}</button>`).join('');
+  const mk = ([k, ic, t]) => `<button id="tab_${k}" class="${k === nk ? 'on' : ''}" onclick="show('${k}')"><span>${ic}<i class="bd" id="bd_${k}"></i></span>${t}</button>`;
+  let h;
+  if (MODE === 'resident') {   // ลูกบ้าน: 4 ปุ่ม + ปุ่ม ＋ กลาง (แจ้งซ่อมอยู่ใน ＋ · หน้า tickets ยังเปิดได้ตามเดิม)
+    const vis = tabsOf(MODE).filter(t => t[0] !== 'tickets');
+    h = vis.slice(0, 2).map(mk).join('') + `<button id="tab_fab" class="fab ${nk === 'fab' ? 'on' : ''}" onclick="openQuick()" aria-label="ทางลัดด่วน"><span>＋</span>ทำรายการ</button>` + vis.slice(2).map(mk).join('');
+  } else h = tabsOf(MODE).map(mk).join('');
+  $('#nav').innerHTML = h;
   updNavH();
 }
 /* วัดความสูงแถบเมนูล่างจริง → --navh (ปุ่มช่วยเหลือลอยและพื้นที่ท้ายหน้าใช้ค่านี้ ไม่ทับเมนูไม่ว่าอีโมจิ/ฟอนต์/ safe-area ของ iOS-Android จะสูงเท่าไร) */
@@ -1403,9 +1455,13 @@ function navMove(k, d) { const P = navPref(), i = P.order.indexOf(k), j = i + d;
 function navFav(k) { const P = navPref(); P.fav = P.fav.includes(k) ? P.fav.filter(x => x !== k) : P.fav.concat(k); navSave(P); navEdit(); }
 function navReset() { try { localStorage.removeItem(navKeyOf()); } catch (e) {} navEdit(); }
 function navDone() { closeModal(); vcClear(); show(CUR); }
+const MORE_GRP = [['ของบ้านฉัน', ['requests', 'house', 'parcels', 'pets']], ['ของหมู่บ้าน', ['annual', 'meetings', 'votes', 'roster']], ['ข้อมูลและช่วยเหลือ', ['kb', 'matrix', 'help']]];
 function vMore() {
-  const P = navPref();
-  return searchBar() + `<div class="qh"><b>เมนูทั้งหมด</b><button onclick="navEdit()">✏️ เลือก/จัดเรียง</button></div><div>${P.order.filter(tabOk).map(k => { const [, ic, t] = RES_MENU.find(x => x[0] === k); return `<div class="mrow tile" role="button" onclick="show('${k}')"><span class="ic">${ic}</span><span class="t">${t}</span><span class="ch">›</span></div>`; }).join('')}</div>`;
+  const P = navPref(), ok = P.order.filter(tabOk), used = new Set();
+  const tile = k => { const [, ic, t] = RES_MENU.find(x => x[0] === k); return `<div class="mrow tile" role="button" onclick="show('${k}')"><span class="ic">${ic}</span><span class="t">${t}</span><span class="ch">›</span></div>`; };
+  const grp = (name, keys) => { const ks = ok.filter(k => keys.includes(k)); ks.forEach(k => used.add(k)); return ks.length ? `<div class="mgrp">${name}</div><div class="mgrid">${ks.map(tile).join('')}</div>` : ''; };
+  const g = MORE_GRP.map(([n, k]) => grp(n, k)).join(''), rest = ok.filter(k => !used.has(k));
+  return searchBar() + `<div class="qh"><b>เมนูทั้งหมด</b><button onclick="navEdit()">✏️ เลือก/จัดเรียง</button></div>` + g + (rest.length ? `<div class="mgrp">อื่นๆ</div><div class="mgrid">${rest.map(tile).join('')}</div>` : '');
 }
 
 /* ================= ลงทะเบียน (บัญชีหลัก / สำรอง) ================= */
@@ -2403,7 +2459,7 @@ function shade(hex, k) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = 
 const lum = hex => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 function applyBrand() {   // สี โลโก้ ชื่อไทย/อังกฤษ จากการตั้งค่าของนิติบุคคล
   const p = /^#[0-9a-fA-F]{6}$/.test(SET.theme_primary || '') ? SET.theme_primary : '#e03f8b', st = document.documentElement.style;
-  st.setProperty('--pri', p); st.setProperty('--pri2', shade(p, -0.22)); st.setProperty('--hero1', shade(p, -0.65)); st.setProperty('--hero2', shade(p, -0.25));
+  st.setProperty('--pri', p); st.setProperty('--pri2', shade(p, -0.22)); st.setProperty('--hero1', shade(p, -0.65)); st.setProperty('--hero2', shade(p, -0.25)); st.setProperty('--pri3', shade(p, 0.18));
   st.setProperty('--on-pri', lum(p) > 0.65 ? '#111' : '#fff');
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute('content', p);
   $('#title').textContent = SET.village || ''; $('#title_en').textContent = SET.village_en || '';
