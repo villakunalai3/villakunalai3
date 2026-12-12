@@ -114,7 +114,7 @@ tr.click{cursor:pointer}.red{color:var(--red)}
 #toast{position:fixed;left:14px;right:14px;top:64px;max-width:600px;margin:auto;padding:12px 14px;border-radius:12px;background:#18222d;color:#fff;z-index:30;display:none;box-shadow:0 6px 24px #0005}
 #toast.err{background:#b3261e}
 #modal{position:fixed;inset:0;background:#000b;z-index:40;display:none;padding:14px;overflow:auto}
-#modal .in{background:var(--card);border-radius:16px;padding:12px;max-width:640px;margin:auto}
+#modal .in{background:var(--card);border-radius:16px;padding:12px;max-width:640px;margin:auto}#modal .in.top{margin:4px auto auto}
 .sk{height:84px;border-radius:16px;background:linear-gradient(90deg,#8881,#8883,#8881);background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:12px}
 @keyframes sk{to{background-position:-200% 0}}
 .sk.hero-sk{height:150px;background:linear-gradient(90deg,var(--pri)22,var(--pri)44,var(--pri)22);background-size:200% 100%}
@@ -137,6 +137,12 @@ nav button.on::after{content:"";display:block;width:22px;height:3px;border-radiu
 #modes button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:4px 11px;font:inherit;font-size:12.5px}
 #modes button.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
 #modes .ex{margin-left:auto;background:none;border:1px solid var(--bd);color:var(--mut);font-size:12px;padding:4px 10px}#modes .lk+.ex,#modes .pin+.ex{margin-left:8px}
+#modes .lockb{width:34px;height:30px;padding:0;font-size:15px;line-height:1;border-radius:99px;display:inline-flex;align-items:center;justify-content:center}#modes .lockb.open{border-color:var(--pri);background:var(--card);box-shadow:0 0 0 2px #e03f8b33}
+.sbar{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:11px 14px;border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:99px;font:inherit;font-size:14px;text-align:left;min-height:44px}.sbar b{color:var(--tx);font-weight:600}
+#sq{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);margin:6px 0 8px;-webkit-appearance:none;appearance:none}
+.sres{max-height:min(52vh,420px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.sres button.sr{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 6px;background:none;border:0;border-bottom:1px solid var(--bd);color:var(--tx);font:inherit;text-align:left}.sres .sr .ic{font-size:22px;width:30px;text-align:center}.sres .sr small{display:block;color:var(--mut);font-size:12px}.sres .sr .go{margin-left:auto;color:var(--mut)}
+.schips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.schips button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;min-height:34px}
+#sbtn{background:none;border:0;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
 #modes .pin{font-size:12px;color:var(--pri2)}#modes .lk{margin-left:auto;background:none;border:0;color:var(--mut);text-decoration:underline;font-size:12px;padding:4px}
 .bd{position:absolute;top:-4px;right:-10px;background:var(--red);color:#fff;font-style:normal;font-size:10px;border-radius:99px;padding:0 5px;min-width:16px;text-align:center;line-height:16px;font-weight:700}
 nav button span{position:relative}
@@ -187,7 +193,7 @@ nav button span{position:relative}
 </style>
 </head>
 <body>
-<header><div class="brand"><img id="logo" alt="" hidden onerror="this.hidden=true"><div><b id="title">หมู่บ้านวิลล่า คุณาลัย 3</b><i id="title_en">VillaKunalai 3</i></div></div><div style="display:flex;align-items:center;gap:6px"><button id="bell" hidden onclick="show('notifs')" aria-label="การแจ้งเตือน" style="background:none;border:0;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 2px"><span style="position:relative">🔔<i class="bd" id="bd_notifs" style="display:none"></i></span></button><small id="who"></small></div></header><div id="modes"></div><button id="helpfab" class="helpfab" onclick="showHelp(CUR)" aria-label="ช่วยเหลือหน้านี้">ⓘ</button><div id="toast"></div><div id="modal" onclick="if(event.target===this)closeModal()"><div class="in" id="mbody"></div></div>
+<header><div class="brand"><img id="logo" alt="" hidden onerror="this.hidden=true"><div><b id="title">หมู่บ้านวิลล่า คุณาลัย 3</b><i id="title_en">VillaKunalai 3</i></div></div><div style="display:flex;align-items:center;gap:6px"><button id="sbtn" hidden onclick="openSearch()" aria-label="ค้นหาเมนู">🔍</button><button id="bell" hidden onclick="show('notifs')" aria-label="การแจ้งเตือน" style="background:none;border:0;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 2px"><span style="position:relative">🔔<i class="bd" id="bd_notifs" style="display:none"></i></span></button><small id="who"></small></div></header><div id="modes"></div><button id="helpfab" class="helpfab" onclick="showHelp(CUR)" aria-label="ช่วยเหลือหน้านี้">ⓘ</button><div id="toast"></div><div id="modal" onclick="if(event.target===this)closeModal()"><div class="in" id="mbody"></div></div>
 <nav id="nav"></nav>
 <main id="app">กำลังโหลด...</main>
 <script type="text/plain" id="lib_qr">
@@ -264,7 +270,7 @@ const isLate = i => OPENST.includes(i.status) && i.due_date < new Date().toLocal
 const invBadge = i => isLate(i) ? '<span class="badge late">ค้างจ่าย</span>' : badge(i.status);
 function toast(m, err) { const t = $('#toast'); t.textContent = m; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 4000); }
 window.alert = m => toast(String(m), /ไม่สำเร็จ|ไม่ถูกต้อง|ไม่มีสิทธิ์|กรุณา/.test(m));
-function closeModal() { $('#modal').style.display = 'none'; $('#mbody').innerHTML = ''; }
+function closeModal() { try { searchDone(); } catch (e) {} GO = null; $('#modal').style.display = 'none'; $('#mbody').innerHTML = ''; $('#mbody').classList.remove('top'); }
 async function viewFile(id) {
   try {
     toast('กำลังเปิดไฟล์…');
@@ -319,7 +325,7 @@ document.addEventListener('click', e => {
 let REQSEQ = 0;   // นับคำขอที่เริ่มส่ง (ใช้ปล่อยปุ่มที่ล็อกไว้ทันทีเมื่อคำขอของปุ่มนั้นเสร็จ)
 const ACTIVE = new Set();   // รหัสคำขอที่ยังค้าง (ปุ่มที่กดแล้วรอเฉพาะคำขอที่เริ่มหลังกด ไม่รอคำขอพื้นหลังอื่น)
 function busyBar(d, id) { if (d > 0) { REQSEQ++; ACTIVE.add(REQSEQ); } else ACTIVE.delete(id); INFLIGHT = Math.max(0, INFLIGHT + d); document.body.classList.toggle('loading', INFLIGHT > 0); }
-const READ_ACTIONS = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'listBank', 'houseBalances', 'houseAccount',
+const READ_ACTIONS = new Set(['searchLog', 'me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'searchStats', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
   'evidence', 'reports', 'roster', 'listInside', 'listGuests', 'houseLookup', 'settingsView', 'bankStatus', 'qrPreview', 'userPicker', 'listUsers', 'receiptPreview', 'lineTopicsView', 'myNotifs', 'notifCount', 'shiftStatus', 'listArchive', 'viewArchiveInfo', 'getFile', 'payOptions', 'batch']);
 // วัดเวลาจริงของแต่ละคำขอ (เครื่องผู้ใช้ ↔ เซิร์ฟเวอร์) เก็บ 60 รายการล่าสุด ดูได้ที่ ผู้ดูแลระบบ → ความพร้อม
@@ -349,7 +355,7 @@ async function post(action, data) {
 function meKey() { let sub = ''; try { sub = (liff.getDecodedIDToken() || {}).sub || ''; } catch (e) {} return 'me_cache:' + sub; }   // แยกตามบัญชี LINE
 // รวมคำขออ่านที่เกิดพร้อมกัน (เช่น Promise.all ในหน้าเดียว หรือ me + หน้าแรกตอนเปิดแอป) เป็นคำขอเดียวอัตโนมัติ
 // เซิร์ฟเวอร์ยืนยันตัวตนครั้งเดียวและอ่านแต่ละชีตครั้งเดียว · รายการต้องตรงกับ BATCH_OK ใน Code.gs
-const BATCHABLE = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'arrearsList', 'listBank', 'houseBalances', 'houseAccount',
+const BATCHABLE = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'searchStats', 'arrearsList', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
   'reports', 'roster', 'listInside', 'listReleases', 'listExceptions', 'approvalMatrix', 'listGuests', 'houseLookup', 'bankStatus', 'userPicker', 'listUsers',
   'sysStatus', 'featuresView', 'adminLog', 'notifCount', 'myNotifs', 'shiftStatus', 'annualReport', 'annualPublished', 'getThumbs', 'payOptions', 'listContacts', 'settingsView', 'openingView', 'listAssets', 'viewArchiveInfo']);
@@ -436,8 +442,90 @@ function renderModes() {
   const ms = modesOf();
   if (ME.role === 'guard' && !ME.admin && shiftOn()) { $('#modes').innerHTML = `<span class="pin">🛡️ ${esc(ME.display_name || '')} · กะถึง ${new Date(GS.exp).toTimeString().slice(0, 5)}</span><button class="lk" onclick="endShift()">จบกะ</button><button class="ex" onclick="exitApp()">ออกจากระบบ</button>`; return; }
   const EX = '<button class="ex" onclick="exitApp()">ออกจากระบบ</button>';
-  $('#modes').innerHTML = (ms.length > 1 ? ms.map(m => `<button class="${m === MODE ? 'on' : ''}" onclick="setMode('${m}')">${MODE_TH[m]}${m !== 'resident' && !ME.pinOK ? ' 🔒' : ''}</button>`).join('') +
-    (ME.pinOK ? `<span class="pin">🔓 ยืนยัน PIN แล้ว</span><button class="lk" onclick="showChangePin()">เปลี่ยน PIN</button><button class="lk" onclick="lockStaff()">ออกจากโหมดอนุมัติ</button>` : '') : '') + EX;
+  $('#modes').innerHTML = (ms.length > 1 ? ms.map(m => `<button class="${m === MODE ? 'on' : ''}" onclick="setMode('${m}')">${MODE_TH[m]}</button>`).join('') +
+    `<button class="lockb ${ME.pinOK ? 'open' : ''}" onclick="toggleLock()" aria-label="${ME.pinOK ? 'ล็อกโหมดอนุมัติ' : 'ปลดล็อกโหมดอนุมัติด้วย PIN'}" title="${ME.pinOK ? 'แตะเพื่อล็อก' : 'แตะเพื่อปลดล็อกด้วย PIN'}">${ME.pinOK ? '🔓' : '🔒'}</button>` +
+    (ME.pinOK ? `<button class="lk" onclick="showChangePin()">เปลี่ยน PIN</button>` : '') : '') + EX;
+}
+// ปุ่มแม่กุญแจ: ล็อกอยู่ = ขอ PIN เพื่อเข้าโหมดแรกที่ต้องใช้ PIN · ปลดอยู่ = แตะเพื่อล็อกกลับ (กลับโหมดลูกบ้าน)
+function toggleLock() {
+  if (ME.pinOK) { lockStaff(); toast('ล็อกโหมดอนุมัติแล้ว'); return; }
+  const t = modesOf().find(m => m !== 'resident'); if (t) showPin(t);
+}
+
+/* ================= ค้นหาเมนู (ช่วยคนหาเมนูไม่เจอ · เก็บเฉพาะคำค้นแบบไม่ระบุตัวตน ให้ นิติฯ/กรรมการ ดูว่าผู้ใช้ต้องการอะไร) ================= */
+const SKW = {
+  home: 'หน้าแรก ยอดค้าง บิล สรุป', pay: 'จ่ายเงิน ชำระ ค่าส่วนกลาง สลิป โอน ใบเสร็จ qr พร้อมเพย์ แพ็กเกจ ส่วนลด ค้างชำระ', gate: 'รถ ผู้มาติดต่อ แขก ผู้รับเหมา ปล่อยรถ อนุญาตรถออก ช่าง บัตร ลงทะเบียนล่วงหน้า วันอาทิตย์',
+  tickets: 'ซ่อม แจ้งซ่อม ร้องเรียน ไฟดับ ไฟทางเดิน ขอดูกล้อง กล้องวงจรปิด cctv ปัญหา เสีย รั่ว ถนน', more: 'เมนูทั้งหมด เมนูอื่น',
+  house: 'อนุมัติบัญชีสำรอง บัญชีสำรอง ยืนยันสมาชิก เพิ่มสมาชิก ถอดสมาชิก ลบบัญชี คนในบ้าน แก้ชื่อ ชื่อผิด นามสกุล แจ้งเตือน line', pets: 'สัตว์เลี้ยง หมา สุนัข แมว หาย พบ สัตว์หลง ตามหา ประกาศ',
+  meetings: 'ประชุม วาระ รายงานประชุม มติ', votes: 'โหวต สำรวจ ความเห็น ลงมติ', requests: 'บัตร สติกเกอร์ ขอบัตร', parcels: 'พัสดุ ของ ไปรษณีย์ ป้อม', annual: 'รายงานประจำปี งบประมาณ รายรับ รายจ่าย',
+  roster: 'กรรมการ รายชื่อ เบอร์โทรกรรมการ', kb: 'เบอร์โทร ติดต่อ ฉุกเฉิน คลังความรู้ แม่บ้าน ที่ดิน', matrix: 'เงื่อนไข อนุมัติ ใครอนุมัติ กี่ท่าน', help: 'ช่วยเหลือ คู่มือ วิธีใช้ ลืม pin', notifs: 'แจ้งเตือน กระดิ่ง ข้อความ',
+  inbox: 'อนุมัติ รออนุมัติ เบิกจ่าย ปรับยอด รับทราบ สลิปแทนบ้าน ลงมติ', reports: 'รายงาน สรุป ค้างชำระ', policy: 'ตั้งค่า นโยบาย ส่วนลด อัตรา',
+  tasks: 'งาน มอบหมาย ติดตาม', verify: 'ตรวจสลิป สลิป สเตตเมนต์ ยืนยันสลิป บันทึกสลิปแทนบ้าน รับสลิป ออกใบเสร็จ', finance: 'บัญชีบ้าน ยอดรายบ้าน ปรับยอด ค้างชำระ เครดิต ใบเสร็จ', expenses: 'รายจ่าย เบิกจ่าย เงินสดย่อย บิล',
+  admin: 'ประกาศ ผู้ใช้ อนุมัติผู้สมัครใหม่ ผู้สมัครใหม่ ยืนยันบัญชี ลูกบ้านใหม่ อนุมัติลูกบ้าน สิทธิ์ ตั้งค่าทั่วไป รปภ. กะ ลืม pin รีเซ็ต pin', bank: 'สเตตเมนต์ ธนาคาร นำเข้า csv ยอดเข้า',
+  opening: 'ยกมา ข้อมูลยกมา รับมอบงาน นำเข้า', archive: 'เก็บถาวร ย้อนหลัง บันทึกเก่า ประวัติรถ', linetopics: 'แจ้งเตือน line ในแอป หัวข้อ', omore: 'อื่นๆ เมนูนิติฯ',
+  ggate: 'ป้อม รถเข้า รถบริการ แท็กซี่ ปล่อยรถ ทะเบียน บัตร', gguests: 'ผู้มาติดต่อ ผู้รับเหมา ล่วงหน้า', cctv: 'กล้อง ขอดูกล้อง', sys: 'ระบบ ความพร้อม ตรวจ ติดตั้ง',
+  users: 'ผู้ใช้ สิทธิ์ อนุมัติผู้สมัครใหม่ ผู้สมัครใหม่ ยืนยันบัญชี ลูกบ้านใหม่ บัญชีหลัก บทบาท ระงับ ลืม pin รีเซ็ต pin', features: 'เปิดปิดฟีเจอร์ ฟีเจอร์', adminlog: 'ประวัติ บันทึก admin'
+};
+const SUBIC = { admin: '⚙️', linetopics: '📨', bank: '🏦', opening: '📥', archive: '🗄️', tickets: '🔧', features: '🧩', kb: '📖', matrix: '📋', help: '❓', pets: '🐾', house: '👥', roster: '🏛️', meetings: '📅', votes: '🗳️', parcels: '📦', annual: '📊', requests: '🪪' };
+const SUGGEST = ['แจ้งซ่อม', 'สัตว์เลี้ยง', 'อนุมัติบัญชีสำรอง', 'อนุมัติผู้สมัครใหม่', 'ชำระเงิน', 'ใบเสร็จ', 'แก้ชื่อ', 'ขอดูกล้อง'];
+function searchIndex() {   // หน้าเดียวกันที่อยู่หลายโหมด แสดงครั้งเดียว (โหมดที่เปิดอยู่มาก่อน)
+  const out = [], seen = new Set();
+  const add = (m, k, ic, t, p) => { const id = k + '|' + t; if (seen.has(id)) return; seen.add(id); out.push({ m, k, ic, t, p, h: (t + ' ' + (SKW[k] || '') + ' ' + p).toLowerCase(), tl: t.toLowerCase() }); };
+  modesOf().slice().sort((x, y) => (y === MODE) - (x === MODE)).forEach(m => {
+    const mp = m === 'resident' ? '' : 'โหมด' + MODE_TH[m];
+    tabsOf(m).forEach(([k, ic, t]) => {
+      add(m, k, ic, t, mp);
+      (SUB[k] || []).filter(tabOk).forEach(sk => {
+        if (TABS[m].some(x => x[0] === sk)) return;
+        const rm = RES_MENU.find(x => x[0] === sk), ht = (HELP[sk] || {}).t;
+        add(m, sk, (rm && rm[1]) || SUBIC[sk] || '📄', (rm && rm[2]) || ht || sk, (mp ? mp + ' › ' : '') + t);
+      });
+    });
+    if (m === 'resident') add(m, 'notifs', '🔔', 'การแจ้งเตือน', '');
+  });
+  return out;
+}
+function searchFind(q) {
+  const toks = String(q || '').toLowerCase().split(/\s+/).filter(Boolean); if (!toks.length) return { hits: [], near: false };
+  const idx = searchIndex();
+  const score = (e, all) => { let s = 0, ok = 0; toks.forEach(t => { let x = 0; if (e.tl.startsWith(t)) x = 15; else if (e.tl.includes(t)) x = 10; else if (e.h.includes(t)) x = 4; if (x) ok++; s += x; }); return (all ? ok === toks.length : ok > 0) ? s : 0; };
+  let hits = idx.map(e => [e, score(e, true)]).filter(x => x[1] > 0), near = false;
+  if (!hits.length && toks.length > 1) { hits = idx.map(e => [e, score(e, false)]).filter(x => x[1] > 0); near = true; }
+  hits.sort((a, b) => b[1] - a[1]);
+  return { hits: hits.slice(0, 12).map(x => x[0]), near };
+}
+function searchBar() { return `<button class="sbar" onclick="openSearch()" aria-label="ค้นหาเมนู">🔍 <span>ค้นหาเมนู เช่น <b>แจ้งซ่อม</b> · <b>สัตว์เลี้ยง</b> · <b>อนุมัติ</b></span></button>`; }
+let SRCH = null;
+function openSearch() {
+  SRCH = { q: '', n: 0, picked: '' };
+  modal(`<h3 style="margin:2px 0 4px">🔍 ค้นหาเมนู</h3>
+    <input id="sq" type="search" enterkeyhint="search" inputmode="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="พิมพ์สิ่งที่ต้องการทำ เช่น แจ้งซ่อม" oninput="runSearch(this.value)">
+    <div id="sres" class="sres"></div><button class="btn sec" data-nolock onclick="closeModal()" style="margin-top:8px">ปิด</button>`);
+  $('#mbody').classList.add('top'); runSearch('');
+  const i = document.getElementById('sq'); if (i) i.focus();
+}
+function runSearch(q) {
+  const box = document.getElementById('sres'); if (!box) return; if (SRCH) SRCH.q = String(q || '').trim();
+  const r = searchFind(q);
+  if (SRCH) SRCH.n = r.hits.length;
+  if (!String(q || '').trim()) {
+    const ok = SUGGEST.filter(w => searchFind(w).hits.length);
+    box.innerHTML = `<div class="mut" style="font-size:13px">ลองแตะคำที่คนมักหา</div><div class="schips">${ok.map(w => `<button onclick="document.getElementById('sq').value='${w}';runSearch('${w}')">${w}</button>`).join('')}</div>`; return;
+  }
+  if (!r.hits.length) { box.innerHTML = `<div class="note">ไม่พบเมนูที่ตรงกับ “${esc(q)}” ลองคำสั้นๆ เช่น ซ่อม · จ่ายเงิน · สัตว์เลี้ยง · ประชุม หรือถามนิติฯ</div>`; return; }
+  box.innerHTML = (r.near ? '<div class="mut" style="font-size:13px">ไม่ตรงทุกคำ แสดงเมนูใกล้เคียง</div>' : '') + r.hits.map((e, i) => `<button class="sr" onclick="goSearch(${i})"><span class="ic">${e.ic}</span><span><b>${esc(e.t)}</b>${e.p ? `<small>${esc(e.p)}${e.m !== 'resident' && !ME.pinOK ? ' · ต้องใส่ PIN' : ''}</small>` : ''}</span><span class="go">›</span></button>`).join('');
+  box._hits = r.hits;
+}
+function goSearch(i) {
+  const box = document.getElementById('sres'), e = box && box._hits && box._hits[i]; if (!e) return;
+  if (SRCH) SRCH.picked = e.k;
+  closeModal();   // บันทึกคำค้น แล้วปิดหน้าต่าง
+  if (e.m === MODE) { CUR = e.k; renderNav(); show(e.k); return; }
+  GO = { mode: e.m, tab: e.k }; setMode(e.m);
+}
+function searchDone() {   // ปิดหน้าค้นหา: ส่งคำค้น (ไม่มีชื่อผู้ใช้) ให้นิติฯ ดูว่าคนหาอะไร ไม่เจออะไร
+  const s = SRCH; SRCH = null; if (!s || s.q.length < 2) return;
+  Promise.resolve().then(() => post('searchLog', { q: s.q, n: s.n, picked: s.picked })).catch(() => {});
 }
 async function exitApp() {   // ออกจากระบบ: ล็อกโหมดอนุมัติ ล้างกะ/แคชในเครื่อง · ใน LINE กลับไปหน้าแชต · ในเบราว์เซอร์ปิดแท็บ (ถ้าปิดเองไม่ได้ แสดงหน้าลาก่อน)
   if (!confirm('ออกจากระบบ?')) return;
@@ -463,8 +551,10 @@ window.addEventListener('resize', updNavH); window.addEventListener('orientation
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(updNavH);
 function setMode(m) {
   if (m !== 'resident' && !ME.pinOK) return showPin(m);
-  MODE = m; renderModes(); CUR = firstTab(m); renderNav(); show(CUR);
+  MODE = m; renderModes(); CUR = startTab(m); renderNav(); show(CUR);
 }
+let GO = null;   // ปลายทางจากการค้นหา: ถ้าต้องผ่าน PIN จะไปต่อหลังยืนยัน
+function startTab(m) { const g = GO; GO = null; return g && g.mode === m && TABS[m] ? g.tab : firstTab(m); }
 async function lockStaff() { try { await api('lockPin'); } catch (e) {} vcClear(); ME.pinOK = false; setMode('resident'); }
 function showPin(target) {
   const first = !ME.hasPin;
@@ -487,8 +577,8 @@ async function doPin(target) {
     const p = val('pin1');
     if (!ME.hasPin) { if (p !== val('pin2')) throw new Error('PIN สองครั้งไม่ตรงกัน'); await api('setPin', { pin: p }); ME.hasPin = true; ME.pin4 = true; }
     else await api('verifyPin', { pin: p });
-    ME.pinOK = true; closeModal();   // ไม่ต้องโหลด me ซ้ำ (ประหยัดอีกรอบเครือข่าย)
-    MODE = target; renderModes(); CUR = firstTab(target); renderNav(); show(CUR);
+    ME.pinOK = true; const g0 = GO; closeModal(); GO = g0;   // ไม่ต้องโหลด me ซ้ำ (เก็บปลายทางจากการค้นหาไว้ข้าม closeModal) (ประหยัดอีกรอบเครือข่าย)
+    MODE = target; renderModes(); CUR = startTab(target); renderNav(); show(CUR);
   } catch (e) { alert('ไม่สำเร็จ: ' + e.message); if (inp) { inp.disabled = false; inp.value = ''; inp.focus(); } if (btn) { btn.disabled = false; btn.textContent = 'ยืนยัน'; } }
   finally { PINBUSY = false; }
 }
@@ -1101,7 +1191,7 @@ async function vHome() {
   const bal = d.balance !== null && d.balance !== undefined
     ? `<div class="card"><small>เงินคงเหลือของนิติบุคคล${d.balance_note ? ' • ' + esc(d.balance_note) : ' • ตัวเลขสด'}</small><h2 style="margin:4px 0">${baht(d.balance)} บาท</h2><small class="mut">การเปิด/ปิดการแสดงผลนี้ตัดสินโดยคณะกรรมการ (อนุมัติครบตามเกณฑ์)</small></div>`
     : (d.balance_visible ? `<div class="card mut">${esc(d.balance_note || 'ยังไม่มีสรุปที่กรรมการรับรอง')}</div>` : '<div class="card mut">🔒 ขณะนี้ไม่แสดงยอดเงินคงเหลือ (ตามมติคณะกรรมการ)</div>');
-  return alertV + me + qa + bal + `
+  return alertV + me + searchBar() + qa + bal + `
   <div class="card"><b>ค่าส่วนกลางเดือน ${d.period}</b>
     <div class="row"><span>บ้านที่ชำระครอบคลุมเดือนนี้ ${d.collection.paid}/${d.collection.total} หลัง</span><b>${pct}%</b></div>
     <div class="track"><div class="bar" style="width:${pct}%"></div></div>
@@ -1322,7 +1412,7 @@ function navReset() { try { localStorage.removeItem(navKeyOf()); } catch (e) {} 
 function navDone() { closeModal(); vcClear(); show(CUR); }
 function vMore() {
   const P = navPref();
-  return `<div class="qh"><b>เมนูทั้งหมด</b><button onclick="navEdit()">✏️ เลือก/จัดเรียง</button></div><div>${P.order.filter(tabOk).map(k => { const [, ic, t] = RES_MENU.find(x => x[0] === k); return `<div class="mrow tile" role="button" onclick="show('${k}')"><span class="ic">${ic}</span><span class="t">${t}</span><span class="ch">›</span></div>`; }).join('')}</div>`;
+  return searchBar() + `<div class="qh"><b>เมนูทั้งหมด</b><button onclick="navEdit()">✏️ เลือก/จัดเรียง</button></div><div>${P.order.filter(tabOk).map(k => { const [, ic, t] = RES_MENU.find(x => x[0] === k); return `<div class="mrow tile" role="button" onclick="show('${k}')"><span class="ic">${ic}</span><span class="t">${t}</span><span class="ch">›</span></div>`; }).join('')}</div>`;
 }
 
 /* ================= ลงทะเบียน (บัญชีหลัก / สำรอง) ================= */
@@ -2140,6 +2230,13 @@ function opDelAsset(id) { const r = prompt('เหตุผลที่ตัด
 /* ---------- ผู้ดูแลระบบ ---------- */
 const ROLE_OPTS = [['resident', 'ลูกบ้าน'], ['committee', 'กรรมการ'], ['committee_office', 'กรรมการ + นิติฯ'], ['manager', 'นิติฯ'], ['housekeeper', 'แม่บ้าน'], ['guard', 'รปภ.'], ['technician', 'ช่าง']];
 let UFILTER = 'pending';
+async function searchStatsCard() {   // ผู้ใช้หาอะไรบ่อย / หาไม่เจออะไร (30 วัน · ไม่ระบุตัวผู้ค้น) ใช้ตัดสินใจจัดเมนู/เขียนคู่มือเพิ่ม
+  let d; try { d = await api('searchStats'); } catch (e) { return ''; }
+  const row = x => `<div class="item"><span>${esc(x.q)}</span><small class="mut">${x.cnt} ครั้ง${x.miss ? ' · หาไม่เจอ ' + x.miss : ''}</small></div>`;
+  return `<div class="card"><b>🔍 คำที่ผู้ใช้ค้นหา (${d.days} วันล่าสุด)</b><div class="mut">ไม่เก็บชื่อผู้ค้น ใช้ดูว่าผู้ใช้หาเมนูอะไรบ่อย หรือหาไม่เจอ แล้วปรับชื่อเมนู/คู่มือ</div>
+    ${d.top.length ? d.top.slice(0, 10).map(row).join('') : '<div class="mut">ยังไม่มีข้อมูล</div>'}
+    ${d.nofound.length ? '<h4>คำที่หาไม่เจอ</h4>' + d.nofound.slice(0, 8).map(row).join('') : ''}</div>`;
+}
 async function vSys() {
   const d = await api('sysStatus'), bad = d.checks.filter(c => !c.ok).length;
   return `<div class="card hero"><small>ผู้ดูแลระบบ${d.admin_until ? ' • สิทธิ์ถึง ' + esc(d.admin_until) : ''}</small><h1>${bad ? bad + ' รายการต้องตั้งค่า' : 'พร้อมใช้งาน'}</h1>
@@ -2149,7 +2246,7 @@ async function vSys() {
   ${perfCard()}
   <div class="card"><b>🔒 ล็อกไฟล์ให้เป็นส่วนตัว</b><div class="mut">ไฟล์ในโฟลเดอร์ของระบบ (บิล สลิป รูปพัสดุ รูปแจ้งซ่อม) ต้องเปิดผ่านแอปเท่านั้น ไม่ใช่ลิงก์สาธารณะ · ไฟล์เก่าที่เคยตั้งเป็น "ทุกคนที่มีลิงก์" ให้กดปุ่มนี้หนึ่งครั้งหลังอัปเดตระบบ (โลโก้ยังเปิดสาธารณะตามเดิม)</div>
     <button class="btn sec" onclick="act('lockFiles', {}, r => r.done ? 'ปรับไฟล์เป็นส่วนตัวแล้ว ' + r.locked + ' ไฟล์' : 'ปรับแล้ว ' + r.locked + ' ไฟล์ ยังเหลืออีก กรุณากดซ้ำ')">ล็อกไฟล์ทั้งหมด</button></div>
-  <button class="btn" onclick="show('users')">อนุมัติผู้ใช้ / ตั้งสิทธิ์</button><button class="btn sec" onclick="show('features')">🎛️ เปิด/ปิดฟีเจอร์</button>${toolTiles()}`;
+  <button class="btn" onclick="show('users')">อนุมัติผู้ใช้ / ตั้งสิทธิ์</button><button class="btn sec" onclick="show('features')">🎛️ เปิด/ปิดฟีเจอร์</button>${toolTiles()}${await searchStatsCard()}`;
 }
 // ข้อ 10: วัดจริง ไม่เดา · เวลาเครื่องผู้ใช้รวมเครือข่าย เทียบกับเวลาประมวลผลบนเซิร์ฟเวอร์
 function perfCard() {
@@ -2473,7 +2570,7 @@ window.addEventListener('DOMContentLoaded', () => (async () => {
   try { localStorage.setItem(meKey(), JSON.stringify({ user: { display_name: ME.display_name, house_no: ME.house_no, role: ME.role, office: ME.office, acct_type: ME.acct_type, hasPin: ME.hasPin, admin: ME.admin }, settings: SET })); } catch (e) {}
   applyBrand(); $('#who').textContent = (ME.display_name || '') + (ME.house_no ? ' • บ้าน ' + ME.house_no : '');
   if (ME.role === 'guest') { SHOWSEQ++; return renderRegister(); }
-  if (ME.role !== 'pending') $('#bell').hidden = false;
+  if (ME.role !== 'pending') { $('#bell').hidden = false; $('#sbtn').hidden = false; }
   if (ME.role === 'pending') { SHOWSEQ++; $('#app').innerHTML = '<div class="card"><h3>รอการยืนยัน</h3><p class="mut">บัญชีของคุณรอบัญชีหลักของบ้านหรือนิติฯ ยืนยัน จะได้รับแจ้งทาง LINE</p><button class="btn sec" onclick="location.reload()">ตรวจสอบสถานะ</button></div>'; return; }
   const same = FIRST && prev === JSON.stringify([ME.role, ME.office, ME.acct_type, !!ME.admin]) && modesOf()[0] === MODE && firstTab(MODE) === CUR;
   MODE = modesOf()[0]; CUR = firstTab(MODE); renderModes(); renderNav();
