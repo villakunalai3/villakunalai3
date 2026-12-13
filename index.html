@@ -2617,7 +2617,8 @@ async function vAdminLog() {
 function setUser(id, active) { const sel = document.getElementById('ur_' + id), u = id; act('setUser', { line_user_id: id, role: sel ? sel.value : 'resident', active }, 'บันทึกแล้ว'); }
 
 /* ================= รปภ.: ป้อมยาม ================= */
-let GF = { plate: '', house: '', purpose: 'visit', card: '', note: '', auto: false };
+const GATE_P = [['visit', 'ติดต่อ'], ['courier', 'รับส่ง'], ['other', 'อื่นๆ']];   // ประเภทที่ รปภ. เลือก (รับส่ง = รถบริการ เข้า-ออกได้ทันที)
+let GF = { plate: '', house: '', purpose: 'visit', note: '', auto: false };
 const gateActs = v => {
   if (['approved', 'prereg', 'delivery', 'service', 'override'].includes(v.status)) return `<button class="btn" onclick="act('leaveVisit',{id:'${v.id}'},'บันทึกรถออกแล้ว')">${v.service ? 'รถออกแล้ว' : 'รถออกแล้ว • คืนบัตร'}</button>`;
   if (v.status === 'denied') return `<div class="note warn">ลูกบ้านไม่อนุญาต · ไม่มีนโยบายกักรถ: ถ่ายรูปบัตรประชาชน + ทะเบียน + ระบุเหตุผล แล้วปล่อยได้</div><button class="btn sec" onclick="releaseUI('${v.id}')">ปล่อยรถพร้อมเหตุผลและรูปบัตร</button>`;
@@ -2641,10 +2642,9 @@ async function vGuardGate() {
       <label class="lb" id="g_idlb">ถ่ายรูปบัตรผู้มาติดต่อ</label><input type="file" id="g_idphoto" accept="image/*" capture="environment"></div>
     <div class="cam-ocr" id="cam_ocr"></div>
     <input id="g_plate" placeholder="ทะเบียนรถ" autocomplete="off" autocapitalize="characters" value="${esc(GF.plate)}" oninput="GF.plate=this.value;GF.auto=false">
-    <label class="lb">ประเภท</label><div class="chips2 wrap" id="g_purp">${[...PUR_VISIT, ...PUR_SVC].map(k => `<button data-k="${k}" class="${GF.purpose === k ? 'on' : ''}" onclick="setPurpose('${k}')">${k === PUR_SVC[0] ? '│ ' : ''}${PUR[k]}</button>`).join('')}</div>
+    <label class="lb">ประเภท</label><div class="chips2 wrap" id="g_purp">${GATE_P.map(([k, t]) => `<button data-k="${k}" class="${GF.purpose === k ? 'on' : ''}" onclick="setPurpose('${k}')">${t}</button>`).join('')}</div>
     <input id="g_house" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="${svc ? 'บ้านเลขที่ที่ไปรับ-ส่ง (ไม่บังคับ)' : 'บ้านเลขที่ที่จะเข้าพบ'}" value="${esc(GF.house)}" oninput="GF.house=this.value">
-    <input id="g_note" style="display:${svc ? 'block' : 'none'}" placeholder="ข้อความ เช่น รับลูกบ้านซอย 3 / ส่งพัสดุ" value="${esc(GF.note)}" oninput="GF.note=this.value">
-    <input id="g_card" style="display:${svc ? 'none' : 'block'}" placeholder="เลขบัตรที่แลก" value="${esc(GF.card)}" oninput="GF.card=this.value">
+    <input id="g_note" style="display:${svc || GF.purpose === 'other' ? 'block' : 'none'}" placeholder="${GF.purpose === 'other' ? 'ระบุเรื่องที่มา' : 'ข้อความ เช่น รับลูกบ้านซอย 3 / ส่งพัสดุ'}" value="${esc(GF.note)}" oninput="GF.note=this.value">
     <button class="btn cam-save" onclick="addVisitUI()">✅ บันทึกเข้า</button>
     <div class="mut" id="g_hint">${svc ? '• <b>รถบริการ</b> (แท็กซี่ รถรับจ้าง ขนส่ง ไปรษณีย์): เข้า-ออกได้ทันที ไม่ต้องรออนุมัติ ไม่ส่ง LINE · ระบบบันทึกเวลาเข้า-ออก' : '• เยี่ยม/ช่าง: แจ้งเจ้าของบ้านให้อนุญาตรถออก · ถ้าลูกบ้านไม่อนุมัติหรือไม่ตอบ ปล่อยได้โดยถ่ายรูปบัตรประชาชน + ทะเบียน + ระบุเหตุผล (ไม่มีนโยบายกักรถ) ระบบแจ้งลูกบ้าน กรรมการ นิติฯ'}</div></div>
   <div id="glist">${glistHtml(g)}</div>${privacyNote()}</div>`;
@@ -2748,17 +2748,17 @@ function camAfter(id) { if (id === 'ggate') setTimeout(camInit, 0); else if (CAM
 document.addEventListener('visibilitychange', () => { if (document.hidden) camStop(); else if (MODE === 'guard' && CUR === 'ggate') camInit(); });
 function setPurpose(k) {
   GF.purpose = k; document.querySelectorAll('#g_purp button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-  const svc = PUR_SVC.includes(k), h = document.getElementById('g_house'), n = document.getElementById('g_note'), c = document.getElementById('g_card');
-  camPaint(); if (h) h.placeholder = svc ? 'บ้านเลขที่ที่ไปรับ-ส่ง (ไม่บังคับ)' : 'บ้านเลขที่ที่จะเข้าพบ'; if (n) n.style.display = svc ? 'block' : 'none'; if (c) c.style.display = svc ? 'none' : 'block';
+  const svc = PUR_SVC.includes(k), h = document.getElementById('g_house'), n = document.getElementById('g_note');
+  camPaint(); if (h) h.placeholder = svc ? 'บ้านเลขที่ที่ไปรับ-ส่ง (ไม่บังคับ)' : 'บ้านเลขที่ที่จะเข้าพบ'; if (n) { n.style.display = svc || k === 'other' ? 'block' : 'none'; n.placeholder = k === 'other' ? 'ระบุเรื่องที่มา' : 'ข้อความ เช่น รับลูกบ้านซอย 3 / ส่งพัสดุ'; }
 }
 async function addVisitUI() {
   const svc = PUR_SVC.includes(GF.purpose);
   let photo = CAMS.plate ? { file: CAMS.plate, mime: 'image/jpeg' } : await fileOf('g_photo'), idp = svc ? null : (CAMS.id ? { file: CAMS.id, mime: 'image/jpeg' } : await fileOf('g_idphoto'));
   if (!photo && GF.purpose !== 'delivery') return toast('ต้องถ่ายรูปทะเบียนรถก่อน', true, 2500);
   if (BUSY) return; BUSY = true;
-  try { const r = await callX('addVisit', { plate: GF.plate, house_no: GF.house, purpose: GF.purpose, card_no: GF.card, note: GF.note, ...(photo ? { photo: photo.file, mime: photo.mime } : {}), ...(idp ? { id_photo: idp.file, id_mime: idp.mime } : {}) });
-    GF = { plate: '', house: '', purpose: 'visit', card: '', note: '', auto: false }; setPurpose('visit'); CAMS.plate = CAMS.id = null; CAMS.target = 'plate'; CAMS.ocrSeq++;
-    ['g_plate', 'g_house', 'g_card', 'g_note', 'g_photo', 'g_idphoto'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
+  try { const r = await callX('addVisit', { plate: GF.plate, house_no: GF.house, purpose: GF.purpose, note: GF.note, ...(photo ? { photo: photo.file, mime: photo.mime } : {}), ...(idp ? { id_photo: idp.file, id_mime: idp.mime } : {}) });
+    GF = { plate: '', house: '', purpose: 'visit', note: '', auto: false }; setPurpose('visit'); CAMS.plate = CAMS.id = null; CAMS.target = 'plate'; CAMS.ocrSeq++;
+    ['g_plate', 'g_house', 'g_note', 'g_photo', 'g_idphoto'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
     const o = document.getElementById('cam_ocr'); if (o) o.textContent = ''; camPaint();
     toast(r.status === 'prereg' ? '✅ ลงทะเบียนล่วงหน้า ผ่านได้เลย' : r.status === 'service' ? '✅ รถบริการ อนุญาตทันที' : '✅ บันทึกแล้ว แจ้งเจ้าของบ้านแล้ว', false, 1500);
     refreshGate(); camOff();
