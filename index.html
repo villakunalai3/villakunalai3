@@ -419,7 +419,27 @@ async function cacheApi(action, data) {
     return j.rows;
   } catch (e) { return apiRaw(action, data); } finally { clearTimeout(tm); }
 }
-function api(action, data = {}) { return cacheOn(action) ? cacheApi(action, data) : apiRaw(action, data); }
+// โหลดล่วงหน้า: ดึงข้อมูลของเมนูอื่นในโหมดกรรมการ/นิติฯ รอไว้หลังเปิดหน้าแรกของโหมด · ใช้ครั้งเดียวแล้วทิ้ง · อายุ 20 วินาที · ทิ้งทั้งหมดเมื่อมีการเขียนข้อมูล/เปลี่ยนโหมด (vcClear)
+const PF = {}, PF_TTL = 20000, pfKey = (a, d) => a + '|' + JSON.stringify(d || {});
+function api(action, data = {}) {
+  const k = pfKey(action, data), e = PF[k];
+  if (e) { delete PF[k]; if (Date.now() - e.t < PF_TTL) return e.p.catch(() => apiRaw(action, data)); }
+  return cacheOn(action) ? cacheApi(action, data) : apiRaw(action, data);
+}
+const PF_PLAN = {   // เมนูของแต่ละโหมด → คำขอที่หน้านั้นเรียกตอนเปิด (ต้องตรงกับ action+พารามิเตอร์ของหน้าจริง) · เฉพาะ action อ่านอย่างเดียวที่รวมชุดได้
+  committee: { inbox: [['inbox'], ['proxyQueue'], ['pinResetRequests'], ['listExceptions'], ['listReleases']], reports: [['arrearsList'], ['reports']], meetings: [['listMeetings']], policy: [['settingsView']] },
+  office: { tasks: [['listTasks']], verify: [['pendingPayments'], ['bankStatus']], finance: [['houseBalances']], expenses: [['listExpenses'], ['listRecurring']] }
+};
+let PF_DONE = '';
+function prefetchMode() {
+  const plan = PF_PLAN[MODE]; if (!plan || PF_DONE === MODE || document.hidden) return; PF_DONE = MODE;
+  const m = MODE, calls = [];
+  Object.keys(plan).forEach(id => { if (id !== CUR) plan[id].forEach(c => calls.push(c)); });
+  setTimeout(() => {
+    if (MODE !== m) return;
+    calls.forEach(([a, d]) => { if (!BATCHABLE.has(a)) return; const k = pfKey(a, d); if (PF[k]) return; const p = apiRaw(a, d || {}); p.catch(() => { delete PF[k]; }); PF[k] = { t: Date.now(), p }; });
+  }, 600);
+}
 function apiRaw(action, data = {}) {
   if (!BATCHABLE.has(action)) return post(action, data);
   return new Promise((res, rej) => { AQ.push({ action, data, res, rej }); if (!AQT) AQT = setTimeout(flushApi, 0); });
@@ -461,7 +481,7 @@ function vcPut(id, h) {
   try { if (h.length < 200000) sessionStorage.setItem('vc:' + vcKey(id), h); } catch (e) {}
   if (vcpOn() && h.length < 150000) try { localStorage.setItem(vcpKey(id), JSON.stringify({ t: Date.now(), h })); } catch (e) { try { Object.keys(localStorage).filter(k => k.indexOf('vcp:') === 0).forEach(k => localStorage.removeItem(k)); } catch (x) {} }
 }
-function vcClear() { Object.keys(VC).forEach(k => delete VC[k]); try { Object.keys(sessionStorage).filter(k => k.indexOf('vc:') === 0).forEach(k => sessionStorage.removeItem(k)); } catch (e) {} }
+function vcClear() { Object.keys(VC).forEach(k => delete VC[k]); Object.keys(PF).forEach(k => delete PF[k]); PF_DONE = ''; try { Object.keys(sessionStorage).filter(k => k.indexOf('vc:') === 0).forEach(k => sessionStorage.removeItem(k)); } catch (e) {} }
 function vcpClear() { try { Object.keys(localStorage).filter(k => k.indexOf('vcp:') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
 // เรียก API พร้อมจัดการคำถามจากเซิร์ฟเวอร์: CONFIRM:<flag>|<ข้อความ> (ให้ยืนยัน) และ NEEDTEXT:<field>|<ข้อความ> (ให้พิมพ์เหตุผล)
 async function callX(action, data) {
@@ -663,7 +683,8 @@ async function loadBadges(force) {
   BADGE_AT = Date.now();
   api('notifCount').then(c => set('notifs', c.unread)).catch(() => {});   // กระดิ่ง: ทุกโหมด (รวมกับคำขออื่นในรอบเดียว)
   try {
-    if (MODE === 'committee') { const [d, e] = await apiBatch([['inbox'], ['listExceptions']]); if (d.ok) set('inbox', d.data.items.filter(i => i.can_vote).length + (e && e.ok ? e.data.filter(x => x.can_decide).length : 0)); }
+    if (MODE === 'committee') { const [d, e] = await apiBatch([['inbox'], ['listExceptions']]); const t0 = Date.now(); if (d.ok) PF[pfKey('inbox')] = { t: t0, p: Promise.resolve(d.data) }; if (e && e.ok) PF[pfKey('listExceptions')] = { t: t0, p: Promise.resolve(e.data) };   // ข้อมูลเดียวกัน ให้หน้ารออนุมัติใช้ต่อ ไม่ถามซ้ำ
+      if (d.ok) set('inbox', d.data.items.filter(i => i.can_vote).length + (e && e.ok ? e.data.filter(x => x.can_decide).length : 0)); }
     if (MODE === 'office') { const [t, p] = await apiBatch([['listTasks'], ['pendingPayments']]); if (t.ok) set('tasks', t.data.tasks.length); if (p.ok) set('verify', p.data.payments.length); }
   } catch (e) {}
 }
@@ -2163,8 +2184,8 @@ async function showEv(kind, id) {
 
 /* ================= กรรมการ: รายงาน ================= */
 async function vReports() {
-  const cut = await arrearsCard('บ้านค้างชำระเกินเกณฑ์ — แจ้งตัดบัตรแล้ว');
-  const r = await api('reports'), d = r.dashboard, mx = Math.max(1, ...d.months.flatMap(m => [m.income, m.expense])), q = r.line, qp = Math.min(100, Math.round(q.used / Math.max(1, q.quota) * 100));
+  const [cut, r] = await Promise.all([arrearsCard('บ้านค้างชำระเกินเกณฑ์ — แจ้งตัดบัตรแล้ว'), api('reports')]);   // ขอพร้อมกัน (เดิมรอทีละคำขอ)
+  const d = r.dashboard, mx = Math.max(1, ...d.months.flatMap(m => [m.income, m.expense])), q = r.line, qp = Math.min(100, Math.round(q.used / Math.max(1, q.quota) * 100));
   const P = r.pending;
   return cut + `<div class="card tile" onclick="show('annual')" style="display:flex;gap:12px;align-items:center;text-align:left"><div style="font-size:30px">📊</div><div><b>รายงานประจำปี (ม.ค.–ธ.ค.)</b><div class="mut">กราฟรายรับ-รายจ่าย งบประมาณ ผลงาน · พิมพ์ PDF / ฉายในที่ประชุม · ขอเผยแพร่ให้ลูกบ้าน</div></div></div><div class="card hero"><small>เงินคงเหลือ (ตัวเลขสด)</small><h1>${baht(d.balance)}</h1><div class="chips"><span>รออนุมัติ ${P.expense + P.adjust + P.credit + P.minutes + P.change}</span><span>งานค้างของนิติฯ ${r.tasks_open}</span><span>รถอยู่ในหมู่บ้าน ${r.visits_inside}</span></div></div>
   <div class="card"><div class="grid3"><div class="paid"><b>${d.collection.paid}</b>จ่ายแล้ว</div><div class="open"><b>${d.collection.total - d.collection.paid}</b>ยังไม่ครบ</div><div class="late"><b>${d.arrears.houses}</b>ค้างจ่าย</div></div><small class="mut">ค่าส่วนกลางเดือน ${esc(d.period)} • ค้างจ่ายรวม ${baht(d.arrears.amount)} บาท</small></div>
@@ -2513,11 +2534,11 @@ async function vSys() {
 }
 // ข้อ 10: วัดจริง ไม่เดา · เวลาเครื่องผู้ใช้รวมเครือข่าย เทียบกับเวลาประมวลผลบนเซิร์ฟเวอร์
 function perfCard() {
-  const by = {}; PERF.list.forEach(x => { const b = by[x.a] = by[x.a] || { n: 0, c: 0, s: 0, sn: 0, max: 0, rd: 0, rms: 0, hit: 0, lock: 0, ion: 0 }; b.n++; b.c += x.c; b.max = Math.max(b.max, x.c); if (x.s != null) { b.s += x.s; b.sn++; } if (x.io) { b.ion++; b.rd += x.io[0]; b.rms += x.io[1]; b.hit += x.io[2]; b.lock += x.io[4]; } });
+  const by = {}; PERF.list.forEach(x => { const b = by[x.a] = by[x.a] || { n: 0, c: 0, s: 0, sn: 0, max: 0, rd: 0, rms: 0, hit: 0, lock: 0, ion: 0, wr: 0, wms: 0 }; b.n++; b.c += x.c; b.max = Math.max(b.max, x.c); if (x.s != null) { b.s += x.s; b.sn++; } if (x.io) { b.ion++; b.rd += x.io[0]; b.rms += x.io[1]; b.hit += x.io[2]; b.lock += x.io[4]; b.wr += x.io[5] || 0; b.wms += x.io[6] || 0; } });
   const rowsP = Object.keys(by).map(a => Object.assign({ a }, by[a])).sort((x, y) => y.c / y.n - x.c / x.n).slice(0, 12);
   return `<div class="card"><b>⏱️ ความเร็วที่วัดได้จริง (เครื่องนี้)</b>
     <div class="mut">เปิดแอปจนหน้าแรกพร้อม: <b>${PERF.boot ? (PERF.boot / 1000).toFixed(1) + ' วินาที' : '-'}</b> · ${PERF.list.length} คำขอล่าสุดในรอบใช้งานนี้ · "รวม" = เวลาที่ผู้ใช้รอทั้งหมด "เซิร์ฟเวอร์" = เวลาประมวลผลใน Apps Script ส่วนต่างคือเครือข่าย/การเริ่มทำงานของ Google</div>
-    ${rowsP.length ? `<table><tr><th>คำขอ</th><th>ครั้ง</th><th>รวม (เฉลี่ย/สูงสุด)</th><th>เซิร์ฟเวอร์</th><th>อ่านชีต / แคช / รอล็อก</th></tr>${rowsP.map(r => `<tr><td><small>${esc(r.a)}</small></td><td>${r.n}</td><td>${(r.c / r.n / 1000).toFixed(2)} / ${(r.max / 1000).toFixed(2)} วิ</td><td>${r.sn ? (r.s / r.sn / 1000).toFixed(2) + ' วิ' : '-'}</td><td><small>${r.ion ? `${(r.rd / r.ion).toFixed(1)} แผ่น (${(r.rms / r.ion / 1000).toFixed(2)} วิ) / แคช ${(r.hit / r.ion).toFixed(1)} / ล็อก ${(r.lock / r.ion / 1000).toFixed(2)} วิ` : '-'}</small></td></tr>`).join('')}</table>` : '<div class="mut">ยังไม่มีข้อมูล ลองเปิดหน้าอื่นๆ ก่อน แล้วกลับมาดู</div>'}
+    ${rowsP.length ? `<table><tr><th>คำขอ</th><th>ครั้ง</th><th>รวม (เฉลี่ย/สูงสุด)</th><th>เซิร์ฟเวอร์</th><th>อ่านชีต / แคช / รอล็อก / เขียนชีต</th></tr>${rowsP.map(r => `<tr><td><small>${esc(r.a)}</small></td><td>${r.n}</td><td>${(r.c / r.n / 1000).toFixed(2)} / ${(r.max / 1000).toFixed(2)} วิ</td><td>${r.sn ? (r.s / r.sn / 1000).toFixed(2) + ' วิ' : '-'}</td><td><small>${r.ion ? `${(r.rd / r.ion).toFixed(1)} แผ่น (${(r.rms / r.ion / 1000).toFixed(2)} วิ) / แคช ${(r.hit / r.ion).toFixed(1)} / ล็อก ${(r.lock / r.ion / 1000).toFixed(2)} วิ · เขียนชีต ${(r.wr / r.ion).toFixed(1)} ครั้ง (${(r.wms / r.ion / 1000).toFixed(2)} วิ)` : '-'}</small></td></tr>`).join('')}</table>` : '<div class="mut">ยังไม่มีข้อมูล ลองเปิดหน้าอื่นๆ ก่อน แล้วกลับมาดู</div>'}
     <div class="mut">ถ้า "รวม" สูงแต่ "เซิร์ฟเวอร์" ต่ำ = ช้าที่เครือข่ายหรือการเริ่มทำงาน (cold start) · ถ้า "เซิร์ฟเวอร์" สูง ดูคอลัมน์ขวา: อ่านชีตเยอะ/ช้า = ใช้แคชแล้วหรือยัง (ครั้งแรกหลังมีการแก้ข้อมูลจะอ่านชีตจริงก่อน) · รอล็อกสูง = มีคนบันทึกพร้อมกัน · ให้ส่งตารางนี้ให้ผู้พัฒนา</div></div>`;
 }
 function lockBanner() {
@@ -2796,6 +2817,7 @@ async function show(id) {
     hydrateImgs(app);
     if (!old) { app.classList.remove('fade'); void app.offsetWidth; app.classList.add('fade'); }   // เลื่อนเข้านุ่ม ๆ เฉพาะครั้งแรก
     vcPut(id, app.innerHTML);
+    prefetchMode();
     if (!PERF.boot) PERF.boot = Math.round(performance.now());   // เวลาตั้งแต่เปิดแอปจนหน้าแรกพร้อม
     loadBadges();
   }
