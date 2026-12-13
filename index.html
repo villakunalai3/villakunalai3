@@ -141,9 +141,9 @@ nav button.on::after{content:"";display:block;width:22px;height:3px;border-radiu
 #modes .lockb{width:34px;height:30px;padding:0;font-size:15px;line-height:1;border-radius:99px;display:inline-flex;align-items:center;justify-content:center}#modes .lockb.open{border-color:var(--pri);background:var(--card);box-shadow:0 0 0 2px #e03f8b33}
 .sbar{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:11px 14px;border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:99px;font:inherit;font-size:14px;text-align:left;min-height:44px}.sbar b{color:var(--tx);font-weight:600}
 #sq{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);margin:6px 0 8px;-webkit-appearance:none;appearance:none}
-.sres{max-height:min(52vh,420px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.sres button.sr{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 6px;background:none;border:0;border-bottom:1px solid var(--bd);color:var(--tx);font:inherit;text-align:left}.sres .sr .ic{font-size:22px;width:30px;text-align:center}.sres .sr small{display:block;color:var(--mut);font-size:12px}.sres .sr .go{margin-left:auto;color:var(--mut)}
+.sinl{margin:10px 0 0}.sinl .sbar{margin:0;cursor:text}.sinl .sbar input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:15px;color:var(--tx);padding:0;margin:0;min-height:0;box-shadow:none}.sinl .sres{margin-top:4px;background:var(--card);border-radius:12px}.sres{max-height:min(52vh,420px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.sres button.sr{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 6px;background:none;border:0;border-bottom:1px solid var(--bd);color:var(--tx);font:inherit;text-align:left}.sres .sr .ic{font-size:22px;width:30px;text-align:center}.sres .sr small{display:block;color:var(--mut);font-size:12px}.sres .sr .go{margin-left:auto;color:var(--mut)}
 .schips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.schips button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;min-height:34px}
-#sbtn{background:none;border:0;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
+
 #modes .pin{font-size:12px;color:var(--pri2)}#modes .lk{margin-left:auto;background:none;border:0;color:var(--mut);text-decoration:underline;font-size:12px;padding:4px}
 .bd{position:absolute;top:-4px;right:-10px;background:var(--red);color:#fff;font-style:normal;font-size:10px;border-radius:99px;padding:0 5px;min-width:16px;text-align:center;line-height:16px;font-weight:700}
 nav button span{position:relative}
@@ -218,8 +218,10 @@ input,select,textarea{font-size:16px;padding:12px 14px;border-radius:14px}
 .badge{font-size:12.5px}
 table{font-size:14px}
 nav{overflow:visible;border-radius:22px 22px 0 0;border-top:0;box-shadow:0 -4px 18px color-mix(in srgb,var(--pri) 16%,transparent);padding-top:4px}
-nav button{font-size:11.5px;min-width:0;padding:6px 2px 6px}
-nav button span{font-size:21px;padding:1px 14px;border-radius:14px;transition:background .15s}
+nav{overflow:hidden}
+nav button{flex:1 1 0;font-size:11.5px;min-width:0;padding:6px 2px 6px;white-space:normal;text-align:center;line-height:1.15;overflow-wrap:anywhere;word-break:keep-all}   /* ทุกปุ่มกว้างเท่ากัน พอดีจอ ไม่ล้น ชื่อยาวขึ้นบรรทัดใหม่ */
+nav:has(button:nth-child(6)){padding-left:2px;padding-right:2px}nav:has(button:nth-child(6)) button{font-size:10.5px}
+nav button span{font-size:21px;padding:1px 10px;border-radius:14px;transition:background .15s}
 nav button.on span{background:var(--soft);transform:none}
 nav button.fab{flex:0 0 70px;color:var(--pri2);font-weight:600}
 nav button.fab span{display:grid;place-items:center;width:54px;height:54px;margin-top:-30px;margin-bottom:1px;padding:0;border-radius:50%;background:var(--pri);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 14px color-mix(in srgb,var(--pri) 45%,transparent)}
@@ -263,7 +265,7 @@ button.cam-save{background:#1b9e5a;color:#fff}
 </style>
 </head>
 <body>
-<header><div class="brand"><img id="logo" alt="" hidden onerror="this.hidden=true"><div><b id="title">หมู่บ้านวิลล่า คุณาลัย 3</b><i id="title_en">VillaKunalai 3</i></div></div><div style="display:flex;align-items:center;gap:6px"><button id="sbtn" hidden onclick="openSearch()" aria-label="ค้นหาเมนู">🔍</button><button id="bell" hidden onclick="show('notifs')" aria-label="การแจ้งเตือน" style="background:none;border:0;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 2px"><span style="position:relative">🔔<i class="bd" id="bd_notifs" style="display:none"></i></span></button><small id="who" role="button" tabindex="0" onclick="profileEdit()" title="แก้ไขโปรไฟล์ของฉัน"></small></div></header><div id="modes"></div><button id="helpfab" class="helpfab" onclick="showHelp(CUR)" aria-label="ช่วยเหลือหน้านี้">ⓘ</button><div id="toast"></div><div id="modal" onclick="if(event.target===this)closeModal()"><div class="in" id="mbody"></div></div>
+<header><div class="brand"><img id="logo" alt="" hidden onerror="this.hidden=true"><div><b id="title">หมู่บ้านวิลล่า คุณาลัย 3</b><i id="title_en">VillaKunalai 3</i></div></div><div style="display:flex;align-items:center;gap:6px"><button id="bell" hidden onclick="show('notifs')" aria-label="การแจ้งเตือน" style="background:none;border:0;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 2px"><span style="position:relative">🔔<i class="bd" id="bd_notifs" style="display:none"></i></span></button><small id="who" role="button" tabindex="0" onclick="profileEdit()" title="แก้ไขโปรไฟล์ของฉัน"></small></div></header><div id="modes"></div><button id="helpfab" class="helpfab" onclick="showHelp(CUR)" aria-label="ช่วยเหลือหน้านี้">ⓘ</button><div id="toast"></div><div id="modal" onclick="if(event.target===this)closeModal()"><div class="in" id="mbody"></div></div>
 <nav id="nav"></nav>
 <main id="app">กำลังโหลด...</main>
 <script type="text/plain" id="lib_qr">
@@ -604,28 +606,19 @@ function searchFind(q) {
   hits.sort((a, b) => b[1] - a[1]);
   return { hits: hits.slice(0, 12).map(x => x[0]), near };
 }
-function searchBar() { return `<button class="sbar" onclick="openSearch()" aria-label="ค้นหาเมนู">🔍 <span>ค้นหาเมนู เช่น <b>แจ้งซ่อม</b> · <b>สัตว์เลี้ยง</b> · <b>อนุมัติ</b></span></button>`; }
-function openSearch() {
-  modal(`<h3 style="margin:2px 0 4px">🔍 ค้นหาเมนู</h3>
-    <input id="sq" type="search" enterkeyhint="search" inputmode="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="พิมพ์สิ่งที่ต้องการทำ เช่น แจ้งซ่อม" oninput="runSearch(this.value)">
-    <div id="sres" class="sres"></div><button class="btn sec" data-nolock onclick="closeModal()" style="margin-top:8px">ปิด</button>`);
-  $('#mbody').classList.add('top'); runSearch('');
-  const i = document.getElementById('sq'); if (i) i.focus();
+function searchBar() {   // ช่องค้นหาในหน้า พิมพ์ได้ทันที ไม่เปิดหน้าต่างซ้อน · ผลค้นแสดงใต้ช่อง · ค้นเฉพาะเมนูที่สิทธิ์ของโหมดนั้นเข้าได้ (searchIndex)
+  return `<div class="sinl"><div class="sbar"><span aria-hidden="true">🔍</span><input id="sq" type="search" enterkeyhint="search" inputmode="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="ค้นหาเมนู" placeholder="ค้นหาเมนู เช่น แจ้งซ่อม · สัตว์เลี้ยง · อนุมัติ" oninput="runSearch(this.value)"></div><div id="sres" class="sres"></div></div>`;
 }
 function runSearch(q) {
   const box = document.getElementById('sres'); if (!box) return;
   const r = searchFind(q);
-  if (!String(q || '').trim()) {
-    const ok = SUGGEST.filter(w => searchFind(w).hits.length);
-    box.innerHTML = `<div class="mut" style="font-size:13px">ลองแตะคำที่คนมักหา</div><div class="schips">${ok.map(w => `<button onclick="document.getElementById('sq').value='${w}';runSearch('${w}')">${w}</button>`).join('')}</div>`; return;
-  }
+  if (!String(q || '').trim()) { box.innerHTML = ''; box._hits = []; return; }
   if (!r.hits.length) { box.innerHTML = `<div class="note">ไม่พบเมนูที่ตรงกับ “${esc(q)}” ลองคำสั้นๆ เช่น ซ่อม · จ่ายเงิน · สัตว์เลี้ยง · ประชุม หรือถามนิติฯ</div>`; return; }
   box.innerHTML = (r.near ? '<div class="mut" style="font-size:13px">ไม่ตรงทุกคำ แสดงเมนูใกล้เคียง</div>' : '') + r.hits.map((e, i) => `<button class="sr" onclick="goSearch(${i})"><span class="ic">${e.ic}</span><span><b>${esc(e.t)}</b>${e.p ? `<small>${esc(e.p)}${e.m !== 'resident' && !ME.pinOK ? ' · ต้องใส่ PIN' : ''}</small>` : ''}</span><span class="go">›</span></button>`).join('');
   box._hits = r.hits;
 }
 function goSearch(i) {
   const box = document.getElementById('sres'), e = box && box._hits && box._hits[i]; if (!e) return;
-  closeModal();
   if (e.m === MODE) { CUR = e.k; renderNav(); show(e.k); return; }
   GO = { mode: e.m, tab: e.k }; setMode(e.m);
 }
@@ -2057,9 +2050,9 @@ async function proxyCard() {   // กรรมการ: สลิปที่�
 function proxyNo(id) { const r = prompt('เหตุผลที่ไม่เห็นด้วย'); if (r === null) return; act('verifyPayment', { pay_id: id, approve: false, reason: r }, 'ตีกลับแล้ว แจ้งบ้านนั้นให้ส่งใหม่'); }
 async function vInbox() {   // ขอพร้อมกันทั้งหมด → api() รวมเป็นคำขอเดียว (เดิมรอทีละคำขอ 5 รอบ ≈10 วินาที)
   const [inb, ...cards] = await Promise.all([api('inbox'), proxyCard(), pinResetCard(), exceptionsCard(false), releasesCard()]);
-  INBOX = inb; RELCARD = cards.join(''); return RELCARD + inboxHtml();
+  INBOX = inb; RELCARD = cards.join(''); return searchBar() + RELCARD + inboxHtml();
 }
-const inboxRender = () => { $('#app').innerHTML = RELCARD + inboxHtml(); };
+const inboxRender = () => { const q = document.getElementById('sq'), v = q ? q.value : ''; $('#app').innerHTML = searchBar() + RELCARD + inboxHtml(); const n = document.getElementById('sq'); if (n && v) { n.value = v; runSearch(v); } };
 /* ---------- ประวัติการอนุมัติ (กรรมการ) ---------- */
 const IH = { year: String(new Date().getFullYear()), month: '', kind: 'all', res: 'all', mine: false, data: null };
 const IH_MTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -2291,7 +2284,7 @@ async function vTasks() {
       t.kind === 'expense' ? `<button class="btn" onclick="show('expenses')">ไปหน้ารายจ่ายเพื่อจ่ายเงิน</button>` :
       `<input type="file" id="rf_${t.id}" accept="image/*"><button class="btn" onclick="doRefund('${t.id}')">บันทึกโอนคืนแล้ว</button>`}
       <button class="btn sec" onclick="showEv('${t.kind === 'refund' ? 'credit' : t.kind}','${t.id}')">📄 หลักฐาน</button></div></div>`;
-  return (await pinResetCard()) + rel + cut + `<div class="card hero"><small>งานที่ได้รับมอบจากมติกรรมการ</small><h1>${d.tasks.length} งาน</h1><div class="mut">ดำเนินการได้เมื่ออนุมัติครบแล้วเท่านั้น</div></div>
+  return searchBar() + (await pinResetCard()) + rel + cut + `<div class="card hero"><small>งานที่ได้รับมอบจากมติกรรมการ</small><h1>${d.tasks.length} งาน</h1><div class="mut">ดำเนินการได้เมื่ออนุมัติครบแล้วเท่านั้น</div></div>
   ${d.tasks.map(card).join('') || '<div class="card mut">ไม่มีงานค้าง</div>'}
   <h4>ดำเนินการแล้ว (ล่าสุด)</h4>${d.done.map(t => `<div class="card"><b>${esc(t.title)}</b><div class="mut">✔ ${esc(t.done_by)} • ${esc(dt(t.done_at))}${t.note ? '<br>' + esc(t.note) : ''}</div></div>`).join('') || '<div class="mut">—</div>'}`;
 }
@@ -2923,7 +2916,7 @@ window.addEventListener('DOMContentLoaded', () => (async () => {
   try { localStorage.setItem(meKey(), JSON.stringify({ user: { display_name: ME.display_name, house_no: ME.house_no, role: ME.role, office: ME.office, acct_type: ME.acct_type, hasPin: ME.hasPin, admin: ME.admin }, settings: SET })); } catch (e) {}
   applyBrand(); $('#who').textContent = (ME.display_name || '') + (ME.house_no ? ' • บ้าน ' + ME.house_no : '');
   if (ME.role === 'guest') { SHOWSEQ++; return renderRegister(); }
-  if (ME.role !== 'pending') { $('#bell').hidden = false; $('#sbtn').hidden = false; }
+  if (ME.role !== 'pending') { $('#bell').hidden = false; }
   if (ME.role === 'pending') { SHOWSEQ++; $('#app').innerHTML = '<div class="card"><h3>รอการยืนยัน</h3><p class="mut">บัญชีของคุณรอบัญชีหลักของบ้านหรือนิติฯ ยืนยัน จะได้รับแจ้งทาง LINE</p><button class="btn sec" onclick="location.reload()">ตรวจสอบสถานะ</button></div>'; return; }
   const same = FIRST && prev === JSON.stringify([ME.role, ME.office, ME.acct_type, !!ME.admin]) && modesOf()[0] === MODE && firstTab(MODE) === CUR;
   MODE = modesOf()[0]; CUR = firstTab(MODE); renderModes(); renderNav();
