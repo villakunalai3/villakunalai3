@@ -241,19 +241,17 @@ input[type=file]::file-selector-button{border:0;border-radius:10px;background:va
 
 /* ===== ป้อมยาม: กล้องในหน้า + ปุ่มใหญ่ (นิ้วโป้งมือเดียว) ===== */
 .gate .card{padding:10px}
-.cam-box{display:flex;justify-content:center;align-items:center;background:#000;border-radius:14px;overflow:hidden;min-height:140px;cursor:pointer;position:relative}
-.cam-box .cam-msg{background:none;font-size:20px;font-weight:700;padding:0;top:50%;bottom:auto;transform:translateY(-50%)}
-.cam-w{min-width:100%;min-height:140px}
-.cam-w{position:relative;display:inline-block;line-height:0}
-.cam-w video{max-width:100%;max-height:30vh;background:#000}
-.cam-fr{position:absolute;left:10%;top:28%;width:80%;height:44%;border:3px dashed #ffeb3b;border-radius:10px;box-shadow:0 0 0 999px #0004;pointer-events:none}
-.cam-fr.id{left:8%;top:12%;width:84%;height:76%}
-.cam-msg{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;background:#000a;color:#fff;font-size:14px;line-height:1.3;text-align:center}
+.cam-box{background:#000;border-radius:14px;overflow:hidden;cursor:pointer;position:relative}
+.cam-w{position:relative;width:100%;aspect-ratio:16/9;line-height:0}
+.cam-w video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.cam-fr{position:absolute;left:10%;top:22%;width:80%;height:56%;border:3px dashed #ffeb3b;border-radius:10px;box-shadow:0 0 0 999px #0004;pointer-events:none}
+.cam-fr.id{left:8%;top:8%;width:84%;height:84%}
+.cam-msg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:6px 10px;color:#fff;font-size:20px;font-weight:700;line-height:1.3;text-align:center;text-shadow:0 1px 4px #000}
 .cam-slots{display:flex;gap:8px;margin:8px 0}
-.cam-slot{flex:1;display:flex;align-items:center;gap:8px;min-height:64px;padding:6px;border:3px solid #ccc;border-radius:14px;background:var(--card,#fff);font-size:16px;font-weight:700;text-align:left}
+.cam-slot{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:64px;padding:6px;border:3px solid #ccc;border-radius:14px;background:var(--card,#fff);font-size:15px;font-weight:700;text-align:left;line-height:1.2}
 .cam-slot.cur{border-color:var(--pri)}
 .cam-slot.ok{border-color:#1b9e5a}
-.cam-slot img{width:64px;height:48px;object-fit:cover;border-radius:8px;background:#eee;flex:none}
+.cam-slot img{width:56px;height:42px;object-fit:cover;border-radius:8px;background:#eee;flex:none}
 .cam-slot small{display:block;font-weight:400;font-size:13px;opacity:.75}
 button.cam-shot,button.cam-save{display:block;width:100%;min-height:72px;font-size:22px;font-weight:800;border-radius:16px;margin:8px 0}
 button.cam-save{background:#1b9e5a;color:#fff}
@@ -2697,7 +2695,7 @@ function camPaint() {
   if (!sp) return;
   if (svc && CAMS.target === 'id') CAMS.target = 'plate';
   si.style.display = svc ? 'none' : '';
-  [['plate', sp], ['id', si]].forEach(([k, el]) => { const im = el.querySelector('img'); if (CAMS[k]) { im.src = 'data:image/jpeg;base64,' + CAMS[k]; im.style.visibility = 'visible'; } else { im.removeAttribute('src'); im.style.visibility = 'hidden'; }
+  [['plate', sp], ['id', si]].forEach(([k, el]) => { const im = el.querySelector('img'); if (CAMS[k]) { im.src = 'data:image/jpeg;base64,' + CAMS[k]; im.style.display = ''; } else { im.removeAttribute('src'); im.style.display = 'none'; }
     el.classList.toggle('ok', !!CAMS[k]); el.classList.toggle('cur', CAMS.target === k && !CAMS[k]); });
   if (sh) sh.textContent = CAMS.target === 'plate' ? '📸 ถ่ายทะเบียน' : '📸 ถ่ายบัตรผู้มาติดต่อ';
   if (fr) fr.className = 'cam-fr' + (CAMS.target === 'id' ? ' id' : '');
@@ -2709,8 +2707,12 @@ function camGrab(v, wantCrop) {
   const k = Math.min(1, 1024 / Math.max(w0, h0)), c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   const out = { b64: c.toDataURL('image/jpeg', 0.8).split(',')[1], crop: null };
-  if (wantCrop) { const cw = Math.round(w0 * 0.8), ch = Math.round(h0 * 0.44), sc = Math.min(1, 1200 / cw), o = document.createElement('canvas'); o.width = Math.round(cw * sc); o.height = Math.round(ch * sc);
-    const g = o.getContext('2d'); g.filter = 'grayscale(1) contrast(1.4)'; g.drawImage(v, Math.round(w0 * 0.1), Math.round(h0 * 0.28), cw, ch, 0, 0, o.width, o.height); out.crop = o; }
+  if (wantCrop) {   // กรอบเหลืองอยู่บนภาพที่ถูกครอบแบบ cover (16:9) → คำนวณกลับเป็นพิกัดภาพจริง
+    const A = 16 / 9, V = w0 / h0; let vx = 0, vy = 0, vw = w0, vh = h0;
+    if (V > A) { vw = h0 * A; vx = (w0 - vw) / 2; } else { vh = w0 / A; vy = (h0 - vh) / 2; }
+    const sx = Math.round(vx + vw * 0.1), sy = Math.round(vy + vh * 0.22), cw = Math.round(vw * 0.8), ch = Math.round(vh * 0.56), sc = Math.min(1, 1200 / cw), o = document.createElement('canvas');
+    o.width = Math.round(cw * sc); o.height = Math.round(ch * sc);
+    const g = o.getContext('2d'); g.filter = 'grayscale(1) contrast(1.4)'; g.drawImage(v, sx, sy, cw, ch, 0, 0, o.width, o.height); out.crop = o; }
   return out;
 }
 function camShot() {
