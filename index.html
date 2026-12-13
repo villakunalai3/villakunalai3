@@ -226,9 +226,9 @@ nav button.on span{background:var(--soft);transform:none}
 nav button.fab{flex:0 0 70px;color:var(--pri2);font-weight:600}
 nav button.fab span{display:grid;place-items:center;width:54px;height:54px;margin-top:-30px;margin-bottom:1px;padding:0;border-radius:50%;background:var(--pri);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 14px color-mix(in srgb,var(--pri) 45%,transparent)}
 nav button.fab.on span{background:var(--pri2)}
-.qk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-.qk button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border:0;border-radius:18px;font:inherit;font-weight:600;font-size:15.5px;color:var(--tx);background:var(--soft);min-height:96px;justify-content:center}
-.qk button span{font-size:30px;line-height:1}
+.qk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.qhd{display:flex;align-items:center;justify-content:space-between;gap:8px}.qhd h3{margin:2px 0;font-size:18px}.qed{border:0;background:none;color:var(--pri2);font:inherit;font-size:13px;font-weight:600;padding:6px 4px;white-space:nowrap}.qpick{display:grid;gap:6px;max-height:50vh;overflow-y:auto}.qpick button{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-size:14.5px;text-align:left;min-height:44px}.qpick button.on{border-color:var(--pri);background:var(--soft);font-weight:600}.qpick button span{font-size:20px}.qpick button i{margin-left:auto;font-style:normal;color:var(--pri2);font-weight:800}
+.qk button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:0;border-radius:16px;font:inherit;font-weight:600;font-size:13.5px;line-height:1.25;color:var(--tx);background:var(--soft);min-height:76px;justify-content:center}
+.qk button span{font-size:24px;line-height:1}
 .mgrp{font-weight:700;color:var(--mut);font-size:13.5px;margin:16px 4px 8px;letter-spacing:.02em}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .mgrid .mrow{flex-direction:column;justify-content:center;gap:6px;min-height:104px;margin:0;padding:12px 4px;text-align:center;font-size:13.5px;line-height:1.3;border:0;border-radius:18px}
@@ -635,10 +635,26 @@ async function exitApp() {   // ออกจากระบบ: ล็อกโ�
   SHOWSEQ++; $('#nav').innerHTML = ''; $('#modes').innerHTML = ''; const f = document.getElementById('helpfab'); if (f) f.hidden = true;
   $('#app').innerHTML = '<div class="card"><h3>ออกจากระบบแล้ว</h3><p class="mut">ปิดแท็บนี้ได้เลย หรือกดปุ่มด้านล่างเพื่อเข้าสู่ระบบอีกครั้ง</p><button class="btn" onclick="location.reload()">เข้าสู่ระบบอีกครั้ง</button></div>';
 }
-const QUICK = [['pay', '💳', 'ชำระเงิน / แนบสลิป'], ['tickets', '🔧', 'แจ้งซ่อม'], ['gate', '🚗', 'รถเข้า-ออก / แขก'], ['pets', '🐾', 'สัตว์เลี้ยงหาย']];
-function openQuick() {
-  modal(`<h3 style="margin:2px 0 0">ทำรายการด่วน</h3><div class="qk">${QUICK.filter(q => tabOk(q[0])).map(([k, ic, t]) => `<button onclick="closeModal();show('${k}')"><span>${ic}</span>${t}</button>`).join('')}</div><button class="btn sec" onclick="closeModal()">ปิด</button>`);
+const QDEF = ['annual', 'tickets', 'meetings', 'kb'];   // ค่าเริ่มต้นของปุ่ม ＋ (ผู้ใช้เลือกเองได้ เก็บในเครื่อง quick_pref:<sub>)
+const qpool = () => [['tickets', '🔧', 'แจ้งซ่อม'], ['pay', '💳', 'ชำระเงิน / แนบสลิป'], ['gate', '🚗', 'รถเข้า-ออก / แขก']].concat(RES_MENU);
+const qKey = () => meKey().replace('me_cache:', 'quick_pref:');
+function quickPref() {
+  const all = qpool().map(x => x[0]); let p = null; try { p = JSON.parse(localStorage.getItem(qKey()) || 'null'); } catch (e) {}
+  return Array.isArray(p) ? p.filter(k => all.includes(k)).slice(0, 6) : QDEF.slice();
 }
+function openQuick() {
+  const pool = qpool(), items = quickPref().map(k => pool.find(x => x[0] === k)).filter(q => q && tabOk(q[0]));
+  modal(`<div class="qhd"><h3>ทำรายการด่วน</h3><button class="qed" data-nolock onclick="quickEdit()">✏️ เลือกเอง</button></div><div class="qk">${items.map(([k, ic, t]) => `<button onclick="closeModal();show('${k}')"><span>${ic}</span>${t}</button>`).join('') || '<div class="mut" style="grid-column:1/3">ยังไม่ได้เลือกทางลัด กด ✏️ เลือกเอง</div>'}</div><button class="btn sec" onclick="closeModal()">ปิด</button>`);
+}
+function quickEdit() {   // เลือกทางลัดของปุ่ม ＋ ได้สูงสุด 6 (ลำดับตามที่กดเลือก)
+  const sel = quickPref(), pool = qpool().filter(q => tabOk(q[0]));
+  modal(`<h3>เลือกทางลัดของปุ่ม ＋</h3><p class="mut">แตะเพื่อเลือก/เอาออก ได้สูงสุด 6 · เก็บไว้ในเครื่องนี้</p><div class="qpick">${pool.map(([k, ic, t]) => `<button class="${sel.includes(k) ? 'on' : ''}" onclick="quickToggle('${k}')"><span>${ic}</span>${t}<i>${sel.includes(k) ? '✓' : ''}</i></button>`).join('')}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn sec" onclick="quickReset()">คืนค่าเดิม</button><button class="btn" onclick="closeModal();openQuick()">เสร็จ</button></div>`);
+}
+function quickToggle(k) {
+  let p = quickPref(); if (p.includes(k)) p = p.filter(x => x !== k); else { if (p.length >= 6) return toast('เลือกได้สูงสุด 6 ทางลัด', true, 1800); p = p.concat(k); }
+  try { localStorage.setItem(qKey(), JSON.stringify(p)); } catch (e) {} quickEdit();
+}
+function quickReset() { try { localStorage.removeItem(qKey()); } catch (e) {} quickEdit(); }
 function renderNav() {
   const nk = navKey(CUR);
   const mk = ([k, ic, t]) => `<button id="tab_${k}" class="${k === nk ? 'on' : ''}" onclick="show('${k}')"><span>${ic}<i class="bd" id="bd_${k}"></i></span>${t}</button>`;
