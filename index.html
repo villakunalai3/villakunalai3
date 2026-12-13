@@ -373,7 +373,7 @@ document.addEventListener('click', e => {
 let REQSEQ = 0;   // นับคำขอที่เริ่มส่ง (ใช้ปล่อยปุ่มที่ล็อกไว้ทันทีเมื่อคำขอของปุ่มนั้นเสร็จ)
 const ACTIVE = new Set();   // รหัสคำขอที่ยังค้าง (ปุ่มที่กดแล้วรอเฉพาะคำขอที่เริ่มหลังกด ไม่รอคำขอพื้นหลังอื่น)
 function busyBar(d, id) { if (d > 0) { REQSEQ++; ACTIVE.add(REQSEQ); } else ACTIVE.delete(id); INFLIGHT = Math.max(0, INFLIGHT + d); document.body.classList.toggle('loading', INFLIGHT > 0); }
-const READ_ACTIONS = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'listBank', 'houseBalances', 'houseAccount',
+const READ_ACTIONS = new Set(['me', 'pinResetRequests', 'arrearsList', 'listReleases', 'listExceptions', 'approvalMatrix', 'sysStatus', 'featuresView', 'adminLog', 'annualReport', 'annualPublished', 'getThumbs', 'listContacts', 'openingView', 'listAssets', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
   'evidence', 'reports', 'roster', 'listInside', 'listGuests', 'houseLookup', 'settingsView', 'bankStatus', 'qrPreview', 'userPicker', 'listUsers', 'inboxHistory', 'listDocs', 'myProfile', 'receiptPreview', 'lineTopicsView', 'myNotifs', 'notifCount', 'shiftStatus', 'listArchive', 'viewArchiveInfo', 'getFile', 'payOptions', 'batch']);
 // วัดเวลาจริงของแต่ละคำขอ (เครื่องผู้ใช้ ↔ เซิร์ฟเวอร์) เก็บ 60 รายการล่าสุด ดูได้ที่ ผู้ดูแลระบบ → ความพร้อม
@@ -405,7 +405,7 @@ function meKey() { let sub = ''; try { sub = (liff.getDecodedIDToken() || {}).su
 // เซิร์ฟเวอร์ยืนยันตัวตนครั้งเดียวและอ่านแต่ละชีตครั้งเดียว · รายการต้องตรงกับ BATCH_OK ใน Code.gs
 const BATCHABLE = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'arrearsList', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
-  'reports', 'roster', 'listInside', 'listReleases', 'listExceptions', 'approvalMatrix', 'listGuests', 'houseLookup', 'bankStatus', 'userPicker', 'listUsers', 'listDocs', 'myProfile', 'inboxHistory',
+  'reports', 'roster', 'listInside', 'listReleases', 'listExceptions', 'approvalMatrix', 'listGuests', 'houseLookup', 'bankStatus', 'userPicker', 'listUsers', 'listDocs', 'myProfile', 'inboxHistory', 'pinResetRequests',
   'sysStatus', 'featuresView', 'adminLog', 'notifCount', 'myNotifs', 'shiftStatus', 'annualReport', 'annualPublished', 'getThumbs', 'payOptions', 'listContacts', 'settingsView', 'openingView', 'listAssets', 'viewArchiveInfo']);
 let AQ = [], AQT = null;
 // แคชอ่าน Supabase (ชั้น 1): เฉพาะคลังความรู้/รายชื่อกรรมการ มุมมองลูกบ้าน · ล้ม/ช้าเกิน 1.5 วินาที/ว่าง = ถอยไป GAS เอง · ปิดที่ Settings CACHE_MODE=off
@@ -2012,7 +2012,10 @@ async function proxyCard() {   // กรรมการ: สลิปที่�
     <button class="btn" onclick="act('ackProxy',{ids:${esc(JSON.stringify(l.map(x => x.pay_id)))}},r=>'รับทราบ '+r.acked+' รายการ')">รับทราบทั้งชุด (${l.length})</button></div>`;
 }
 function proxyNo(id) { const r = prompt('เหตุผลที่ไม่เห็นด้วย'); if (r === null) return; act('verifyPayment', { pay_id: id, approve: false, reason: r }, 'ตีกลับแล้ว แจ้งบ้านนั้นให้ส่งใหม่'); }
-async function vInbox() { INBOX = await api('inbox'); RELCARD = (await proxyCard()) + (await pinResetCard()) + (await exceptionsCard(false)) + (await releasesCard()); return RELCARD + inboxHtml(); }
+async function vInbox() {   // ขอพร้อมกันทั้งหมด → api() รวมเป็นคำขอเดียว (เดิมรอทีละคำขอ 5 รอบ ≈10 วินาที)
+  const [inb, ...cards] = await Promise.all([api('inbox'), proxyCard(), pinResetCard(), exceptionsCard(false), releasesCard()]);
+  INBOX = inb; RELCARD = cards.join(''); return RELCARD + inboxHtml();
+}
 const inboxRender = () => { $('#app').innerHTML = RELCARD + inboxHtml(); };
 /* ---------- ประวัติการอนุมัติ (กรรมการ) ---------- */
 const IH = { year: String(new Date().getFullYear()), month: '', kind: 'all', res: 'all', mine: false, data: null };
