@@ -306,7 +306,7 @@ function featBlocked(id) {
   if (FT[id] && !featOn(FT[id])) return 'ฟีเจอร์นี้ปิดใช้งานอยู่';
   return '';
 }
-let ME = null, SET = {}, CUR = 'home', MODE = 'resident', BUSY = false, AGS = [], EXPS = [];
+let ME = null, CACHE = null, SET = {}, CUR = 'home', MODE = 'resident', BUSY = false, AGS = [], EXPS = [];
 const ISCOM = () => MODE === 'committee', ISOFF = () => MODE === 'office', STAFFMODE = () => MODE === 'committee' || MODE === 'office';
 const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const mlabel = k => { const [y, m] = String(k).split('-'); return m ? TH_M[+m - 1] + ' ' + (+y + 543) : String(k); };
@@ -408,7 +408,19 @@ const BATCHABLE = new Set(['me', 'dashboard', 'myAccount', 'myVisits', 'inbox', 
   'reports', 'roster', 'listInside', 'listReleases', 'listExceptions', 'approvalMatrix', 'listGuests', 'houseLookup', 'bankStatus', 'userPicker', 'listUsers', 'listDocs', 'myProfile', 'inboxHistory',
   'sysStatus', 'featuresView', 'adminLog', 'notifCount', 'myNotifs', 'shiftStatus', 'annualReport', 'annualPublished', 'getThumbs', 'payOptions', 'listContacts', 'settingsView', 'openingView', 'listAssets', 'viewArchiveInfo']);
 let AQ = [], AQT = null;
-function api(action, data = {}) {
+// แคชอ่าน Supabase (ชั้น 1): เฉพาะคลังความรู้/รายชื่อกรรมการ มุมมองลูกบ้าน · ล้ม/ช้าเกิน 1.5 วินาที/ว่าง = ถอยไป GAS เอง · ปิดที่ Settings CACHE_MODE=off
+const CACHE_MAP = { listContacts: 'kb', roster: 'roster' };
+const cacheOn = a => !!(ME && CACHE && CACHE.mode === 'read' && CACHE_MAP[a] && !['committee', 'manager'].includes(ME.role) && !ME.admin && MODE === 'resident');
+async function cacheApi(action, data) {
+  const c = CACHE, ac = new AbortController(), tm = setTimeout(() => ac.abort(), 1500);
+  try {
+    const r = await fetch(c.fn + '?t=' + CACHE_MAP[action], { headers: { 'x-cache-ticket': c.ticket }, signal: ac.signal });
+    const j = await r.json(); if (!r.ok || !j.ok || !Array.isArray(j.rows) || !j.rows.length) throw new Error('cache');
+    return j.rows;
+  } catch (e) { return apiRaw(action, data); } finally { clearTimeout(tm); }
+}
+function api(action, data = {}) { return cacheOn(action) ? cacheApi(action, data) : apiRaw(action, data); }
+function apiRaw(action, data = {}) {
   if (!BATCHABLE.has(action)) return post(action, data);
   return new Promise((res, rej) => { AQ.push({ action, data, res, rej }); if (!AQT) AQT = setTimeout(flushApi, 0); });
 }
@@ -2513,7 +2525,7 @@ async function setLock(m) {
   const t = { '': 'เปิดระบบกลับสู่ปกติ', readonly: 'เปลี่ยนเป็นโหมดอ่านอย่างเดียว (ลูกบ้านบันทึกอะไรไม่ได้)', off: 'ปิดระบบทั้งหมด (ลูกบ้าน/กรรมการเข้าไม่ได้ ยกเว้นผู้ดูแลระบบ)' }[m];
   if (!confirm('ยืนยัน: ' + t + '\nระบบจะแจ้งกรรมการ/นิติฯ ทาง LINE')) return;
   if (BUSY) return; BUSY = true;
-  try { await callX('setLockdown', { mode: m }); const r = await api('me'); ME = r.user; SET = r.settings; alert('ทำแล้ว'); show(CUR); }
+  try { await callX('setLockdown', { mode: m }); const r = await api('me'); ME = r.user; SET = r.settings; CACHE = r.cache || null; alert('ทำแล้ว'); show(CUR); }
   catch (e) { if (e.message !== '__cancel') alert('ไม่สำเร็จ: ' + e.message); } finally { BUSY = false; }
 }
 async function vFeatures() {
@@ -2530,7 +2542,7 @@ async function vFeatures() {
 async function saveFeat() {
   const f = {}; ['housekeeper', 'guard', 'parcels', 'committee_list', 'voting', 'vehicles'].forEach(k => { const e = document.getElementById('ft_' + k); if (e) f[k] = e.checked; });
   if (BUSY) return; BUSY = true;
-  try { await callX('saveFeatures', { features: f }); const r = await api('me'); ME = r.user; SET = r.settings; renderModes(); renderNav(); alert('บันทึกแล้ว ระบบแจ้งกรรมการแล้ว'); show('features'); }
+  try { await callX('saveFeatures', { features: f }); const r = await api('me'); ME = r.user; SET = r.settings; CACHE = r.cache || null; renderModes(); renderNav(); alert('บันทึกแล้ว ระบบแจ้งกรรมการแล้ว'); show('features'); }
   catch (e) { if (e.message !== '__cancel') alert('ไม่สำเร็จ: ' + e.message); } finally { BUSY = false; }
 }
 async function vUsers() {
@@ -2828,7 +2840,7 @@ window.addEventListener('DOMContentLoaded', () => (async () => {
     FIRST = show(CUR);   // มีข้อมูลที่จำไว้: โหลดหน้าแรกพร้อมกับ me ไม่ต้องรอทีละขั้น (สิทธิ์จริงเซิร์ฟเวอร์ตรวจทุกคำขอ)
   }
   const r = await api('me'); const prev = cached && cached.user ? JSON.stringify([cached.user.role, cached.user.office, cached.user.acct_type, !!cached.user.admin]) : '';
-  ME = r.user; SET = r.settings;
+  ME = r.user; SET = r.settings; CACHE = r.cache || null;
   try { localStorage.setItem(meKey(), JSON.stringify({ user: { display_name: ME.display_name, house_no: ME.house_no, role: ME.role, office: ME.office, acct_type: ME.acct_type, hasPin: ME.hasPin, admin: ME.admin }, settings: SET })); } catch (e) {}
   applyBrand(); $('#who').textContent = (ME.display_name || '') + (ME.house_no ? ' • บ้าน ' + ME.house_no : '');
   if (ME.role === 'guest') { SHOWSEQ++; return renderRegister(); }
