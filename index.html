@@ -2042,7 +2042,7 @@ async function releasesCard() {
     ${l.slice(0, 10).map(x => `<div class="item" style="display:block"><b>${esc(x.plate)}</b> → บ้าน ${esc(x.house_no)} • ${dt(x.released_at)} • โดย ${esc(x.guard)}
       <div class="mut">เหตุผล: ${esc(x.reason)}</div><div>${privLink(x.id_photo_file, '🪪 รูปบัตรประชาชน')} ${privLink(x.exit_photo_file, '🖼 รูปทะเบียน')}</div>
       ${x.ack_by ? `<small class="mut">✔ รับทราบโดย ${esc(x.ack_by)}</small>` : `<button class="btn sec" onclick="act('ackRelease',{id:'${x.id}'},'รับทราบแล้ว')">รับทราบ</button>`}</div>`).join('')}
-    <small class="mut">รูปบัตรประชาชนเก็บ ${(SET.retention || {}).id || 30} วัน แล้วลบถาวร · ใช้เพื่อตรวจสอบเหตุการณ์เท่านั้น</small></div>`;
+    <small class="mut">รูปบัตรประชาชนเก็บ ${(SET.retention || {}).id || 14} วัน แล้วลบถาวร · ใช้เพื่อตรวจสอบเหตุการณ์เท่านั้น</small></div>`;
 }
 async function proxyCard() {   // กรรมการ: สลิปที่นิติฯ/กรรมการบันทึกแทนบ้าน รอรับทราบ (สรุป 17:00) · รับทราบแล้วนิติฯ จึงยืนยันตัดยอดได้
   let l = []; try { l = (await api('proxyQueue')).list; } catch (e) { return ''; }
@@ -2618,7 +2618,7 @@ function setUser(id, active) { const sel = document.getElementById('ur_' + id), 
 
 /* ================= รปภ.: ป้อมยาม ================= */
 const GATE_P = [['visit', 'ติดต่อ'], ['courier', 'รับส่ง'], ['other', 'อื่นๆ']];   // ประเภทที่ รปภ. เลือก (รับส่ง = รถบริการ เข้า-ออกได้ทันที)
-let GF = { plate: '', house: '', purpose: 'visit', note: '', auto: false };
+let GF = { plate: '', house: '', purpose: 'visit', note: '', auto: false, ctr: false };
 const gateActs = v => {
   if (['approved', 'prereg', 'delivery', 'service', 'override'].includes(v.status)) return `<button class="btn" onclick="act('leaveVisit',{id:'${v.id}'},'บันทึกรถออกแล้ว')">${v.service ? 'รถออกแล้ว' : 'รถออกแล้ว • คืนบัตร'}</button>`;
   if (v.status === 'denied') return `<div class="note warn">ลูกบ้านไม่อนุญาต · ไม่มีนโยบายกักรถ: ถ่ายรูปบัตรประชาชน + ทะเบียน + ระบุเหตุผล แล้วปล่อยได้</div><button class="btn sec" onclick="releaseUI('${v.id}')">ปล่อยรถพร้อมเหตุผลและรูปบัตร</button>`;
@@ -2633,103 +2633,29 @@ async function vGuardGate() {
   const [g, cut] = await Promise.all([api('listInside'), arrearsCard('บ้านที่ระงับบัตรเข้า-ออก')]); GREF = g.refresh_min;
   const svc = PUR_SVC.includes(GF.purpose);
   return cut + `<div class="gate"><div class="card"><b>🚧 บันทึกรถ/บุคคลเข้าหมู่บ้าน</b>
-    <div class="cam-box" id="cam_box" data-nolock onclick="camToggle()"><div class="cam-w"><video id="cam_v" playsinline muted autoplay></video><div class="cam-fr" id="cam_fr"></div><div class="cam-msg" id="cam_msg">👆 แตะตรงนี้เพื่อเปิดกล้อง</div></div></div>
-    <div class="cam-slots"><button type="button" class="cam-slot" id="cs_plate" data-nolock onclick="camTarget('plate')"><img alt=""><span>ทะเบียนรถ<small>แตะเพื่อถ่ายใหม่</small></span></button>
-      <button type="button" class="cam-slot" id="cs_id" data-nolock onclick="camTarget('id')"><img alt=""><span>บัตรผู้มาติดต่อ<small>แตะเพื่อถ่ายใหม่</small></span></button></div>
-    <button type="button" class="btn cam-shot" id="cam_shot" data-nolock onclick="camShot()">📸 ถ่ายทะเบียน</button>
-    <div class="cam-fb" id="cam_fb" hidden><div class="note warn" id="cam_fbm">เปิดกล้องในหน้าไม่ได้ ใช้ปุ่มถ่ายรูปของเครื่องแทน</div>
-      <label class="lb">ถ่ายรูปทะเบียนรถ (บังคับ)</label><input type="file" id="g_photo" accept="image/*" capture="environment">
-      <label class="lb" id="g_idlb">ถ่ายรูปบัตรผู้มาติดต่อ</label><input type="file" id="g_idphoto" accept="image/*" capture="environment"></div>
+    <label class="lb">📷 ถ่ายรูปป้ายทะเบียน (บังคับ ยกเว้นส่งของ)</label><input type="file" id="g_photo" accept="image/*" capture="environment" onchange="plateFile(this)">
     <div class="cam-ocr" id="cam_ocr"></div>
     <input id="g_plate" placeholder="ทะเบียนรถ" autocomplete="off" autocapitalize="characters" value="${esc(GF.plate)}" oninput="GF.plate=this.value;GF.auto=false">
     <label class="lb">ประเภท</label><div class="chips2 wrap" id="g_purp">${GATE_P.map(([k, t]) => `<button data-k="${k}" class="${GF.purpose === k ? 'on' : ''}" onclick="setPurpose('${k}')">${t}</button>`).join('')}</div>
     <input id="g_house" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="${svc ? 'บ้านเลขที่ที่ไปรับ-ส่ง (ไม่บังคับ)' : 'บ้านเลขที่ที่จะเข้าพบ'}" value="${esc(GF.house)}" oninput="GF.house=this.value">
+    <label id="g_ctr_w" class="lb" style="display:${GF.purpose === 'other' ? 'flex' : 'none'};gap:10px;align-items:center;font-size:17px;min-height:56px"><input type="checkbox" id="g_ctr" style="width:28px;height:28px;flex:none" ${GF.ctr ? 'checked' : ''} onchange="GF.ctr=this.checked"> 👷 เป็นช่าง/ผู้รับเหมา (ใช้กฎวันอาทิตย์/นอกเวลา)</label>
     <input id="g_note" style="display:${svc || GF.purpose === 'other' ? 'block' : 'none'}" placeholder="${GF.purpose === 'other' ? 'ระบุเรื่องที่มา' : 'ข้อความ เช่น รับลูกบ้านซอย 3 / ส่งพัสดุ'}" value="${esc(GF.note)}" oninput="GF.note=this.value">
     <button class="btn cam-save" onclick="addVisitUI()">✅ บันทึกเข้า</button>
-    <div class="mut" id="g_hint">${svc ? '• <b>รถบริการ</b> (แท็กซี่ รถรับจ้าง ขนส่ง ไปรษณีย์): เข้า-ออกได้ทันที ไม่ต้องรออนุมัติ ไม่ส่ง LINE · ระบบบันทึกเวลาเข้า-ออก' : '• เยี่ยม/ช่าง: แจ้งเจ้าของบ้านให้อนุญาตรถออก · ถ้าลูกบ้านไม่อนุมัติหรือไม่ตอบ ปล่อยได้โดยถ่ายรูปบัตรประชาชน + ทะเบียน + ระบุเหตุผล (ไม่มีนโยบายกักรถ) ระบบแจ้งลูกบ้าน กรรมการ นิติฯ'}</div></div>
+    <div class="mut" id="g_hint">${svc ? '• <b>รถบริการ</b> (แท็กซี่ รถรับจ้าง ขนส่ง ไปรษณีย์): เข้า-ออกได้ทันที ไม่ต้องรออนุมัติ ไม่ส่ง LINE · ระบบบันทึกเวลาเข้า-ออก' : '• ผู้มาติดต่อ: <b>แลกบัตรไว้ที่ป้อม</b> (ไม่ต้องถ่ายรูปบัตรตอนเข้า) · ตอนรถออกต้องให้เจ้าของบ้านกด "อนุญาต" ในแอป แล้วจึงคืนบัตรและเปิดไม้กั้น · ถ้าลูกบ้านไม่อนุมัติ/ไม่ตอบ: แจ้งเจ้าของบัตรว่าเป็นนโยบายความปลอดภัย รูปบัตรเก็บ 14 วันแล้วลบทันที → ถ่ายรูปบัตร บันทึก คืนบัตร ปล่อยออกได้ (ไม่กักรถ)'}</div></div>
   <div id="glist">${glistHtml(g)}</div>${privacyNote()}</div>`;
 }
-/* ---- กล้องในหน้า (WebRTC): ถ่ายลง canvas ในหน่วยความจำ ไม่บันทึกลงอัลบั้ม ---- */
-const CAMS = { plate: null, id: null, target: 'plate', stream: null, busy: false, ocrSeq: 0 };
-function camHasApi() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
-function camMsg(t) { const m = document.getElementById('cam_msg'); if (m) { m.textContent = t || ''; m.style.display = t ? 'block' : 'none'; } }
-function camFallback(why) {   // ไม่มีกล้องในหน้า (ไม่ให้สิทธิ์/เบราว์เซอร์ไม่รองรับ): ใช้ช่องเลือกไฟล์ของเครื่องแทน
-  const fb = document.getElementById('cam_fb'); if (!fb) return; fb.hidden = false;
-  const m = document.getElementById('cam_fbm'); if (m && why) m.textContent = why;
-  ['cam_shot'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; });
-  const box = document.querySelector('.cam-box'); if (box) box.style.display = 'none';
-  const sl = document.querySelector('.cam-slots'); if (sl) sl.style.display = 'none';
-}
-// กล้องปิดไว้ก่อนเพื่อประหยัดแบต: แตะแถบดำ 1 ครั้ง=เปิด แตะอีก 1 ครั้ง=ปิด (ปิดเองเมื่อบันทึกแล้ว/ว่าง 90 วินาที/ออกจากหน้า)
-async function camInit() {
-  if (CUR !== 'ggate') return;
-  camPaint();
-  const v = document.getElementById('cam_v'); if (!v) return;
-  if (!camHasApi()) return camFallback('เครื่องนี้เปิดกล้องในหน้าเว็บไม่ได้ ใช้ปุ่มถ่ายรูปของเครื่องแทน (รูปอาจถูกเก็บในอัลบั้ม ให้ลบทิ้ง)');
-  if (CAMS.stream && CAMS.stream.active) { v.srcObject = CAMS.stream; v.muted = true; v.play().catch(() => {}); camMsg(''); camIdle(); }   // ยังเปิดอยู่ (วาดหน้าใหม่) ต่อภาพเดิม
-  else camMsg('👆 แตะตรงนี้เพื่อเปิดกล้อง');
-}
-async function camOn() {
-  if (CUR !== 'ggate' || CAMS.opening) return; const v = document.getElementById('cam_v'); if (!v) return;
-  if (CAMS.stream && CAMS.stream.active) return;
-  CAMS.opening = true; camMsg('กำลังเปิดกล้อง…');
-  try {
-    CAMS.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-    if (CUR !== 'ggate') { camStop(); return; }
-    const v2 = document.getElementById('cam_v'); if (!v2) return;
-    v2.srcObject = CAMS.stream; v2.muted = true; await v2.play().catch(() => {});
-    camMsg(''); camIdle(); setTimeout(() => { if (CUR === 'ggate' && CAMS.stream) ocrWorker().catch(() => {}); }, 1500);   // เตรียมตัวอ่านทะเบียนไว้ล่วงหน้า
-  } catch (e) { camFallback('เปิดกล้องไม่ได้ (' + (e && e.name === 'NotAllowedError' ? 'ยังไม่ได้อนุญาตกล้อง' : 'ไม่พบกล้อง') + ') ใช้ปุ่มถ่ายรูปของเครื่องแทน'); }
-  finally { CAMS.opening = false; }
-}
-function camOff() { camStop(); const v = document.getElementById('cam_v'); if (v) v.srcObject = null; if (CUR === 'ggate') camMsg('👆 แตะตรงนี้เพื่อเปิดกล้อง'); }
-function camToggle() { if (CAMS.stream && CAMS.stream.active) camOff(); else camOn(); }
-function camIdle() { clearTimeout(CAMS.idleT); CAMS.idleT = setTimeout(() => { if (CAMS.stream) { camOff(); toast('ปิดกล้องอัตโนมัติ (ไม่ได้ใช้งาน)', false, 1500); } }, 90000); }
-function camStop() { clearTimeout(CAMS.idleT); if (CAMS.stream) { try { CAMS.stream.getTracks().forEach(t => t.stop()); } catch (e) {} } CAMS.stream = null; }
-function camTarget(t, keep) {
-  CAMS.target = t; if (!keep) { CAMS[t] = null; if (t === 'plate') { CAMS.ocrSeq++; } }
-  camPaint();
-}
-function camPaint() {
-  const svc = PUR_SVC.includes(GF.purpose), sp = document.getElementById('cs_plate'), si = document.getElementById('cs_id'), sh = document.getElementById('cam_shot'), fr = document.getElementById('cam_fr');
-  if (!sp) return;
-  if (svc && CAMS.target === 'id') CAMS.target = 'plate';
-  si.style.display = svc ? 'none' : '';
-  [['plate', sp], ['id', si]].forEach(([k, el]) => { const im = el.querySelector('img'); if (CAMS[k]) { im.src = 'data:image/jpeg;base64,' + CAMS[k]; im.style.display = ''; } else { im.removeAttribute('src'); im.style.display = 'none'; }
-    el.classList.toggle('ok', !!CAMS[k]); el.classList.toggle('cur', CAMS.target === k && !CAMS[k]); });
-  if (sh) sh.textContent = CAMS.target === 'plate' ? '📸 ถ่ายทะเบียน' : '📸 ถ่ายบัตรผู้มาติดต่อ';
-  if (fr) fr.className = 'cam-fr' + (CAMS.target === 'id' ? ' id' : '');
-  const lb = document.getElementById('g_idlb'), gi = document.getElementById('g_idphoto'); if (lb) lb.style.display = gi.style.display = svc ? 'none' : '';
-}
-// จับภาพจากวิดีโอลง canvas ในหน่วยความจำ → { b64 (ย่อ ≤1024px JPEG 0.8), crop (กรอบทะเบียนความละเอียดเต็มไว้อ่านตัวอักษร) }
-function camGrab(v, wantCrop) {
-  const w0 = v.videoWidth, h0 = v.videoHeight; if (!w0 || !h0) return null;
-  const k = Math.min(1, 1024 / Math.max(w0, h0)), c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
-  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-  const out = { b64: c.toDataURL('image/jpeg', 0.8).split(',')[1], crop: null };
-  if (wantCrop) {   // กรอบเหลืองอยู่บนภาพที่ถูกครอบแบบ cover (16:9) → คำนวณกลับเป็นพิกัดภาพจริง
-    const A = 16 / 9, V = w0 / h0; let vx = 0, vy = 0, vw = w0, vh = h0;
-    if (V > A) { vw = h0 * A; vx = (w0 - vw) / 2; } else { vh = w0 / A; vy = (h0 - vh) / 2; }
-    const sx = Math.round(vx + vw * 0.1), sy = Math.round(vy + vh * 0.22), cw = Math.round(vw * 0.8), ch = Math.round(vh * 0.56), sc = Math.min(1, 1200 / cw), o = document.createElement('canvas');
-    o.width = Math.round(cw * sc); o.height = Math.round(ch * sc);
-    const g = o.getContext('2d'); g.filter = 'grayscale(1) contrast(1.4)'; g.drawImage(v, sx, sy, cw, ch, 0, 0, o.width, o.height); out.crop = o; }
-  return out;
-}
-function camShot() {
-  const v = document.getElementById('cam_v'), t = CAMS.target; if (!v) return;
-  if (!CAMS.stream || !CAMS.stream.active) return camOn();
-  camIdle(); const r = camGrab(v, t === 'plate'); if (!r) return toast('กล้องยังไม่พร้อม รอสักครู่', true, 1500);
-  CAMS[t] = r.b64;
-  if (t === 'plate') { const svc = PUR_SVC.includes(GF.purpose); CAMS.target = svc ? 'plate' : 'id'; camPaint(); readPlate(r.crop); }
-  else camPaint();
-  try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
-}
-// อ่านป้ายทะเบียนไทยจากข้อความ OCR: [เลขนำ 0-1 ตัว] + พยัญชนะ 1-3 ตัว + เลข 1-4 ตัว (ไม่ใช้จังหวัดบรรทัดล่าง)
+const CAMS = { ocrSeq: 0 };   // ตัวนับกันผลอ่านทะเบียนเก่าทับของใหม่
 function parsePlate(raw) {
   const t = String(raw || '').replace(/[๐-๙]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x0E50 + 48)).replace(/[^ก-ฮ0-9\n ]/g, ' ');
   let best = '', bl = 0, m; const re = /(\d?)\s?([ก-ฮ]{1,3})\s?(\d{1,4})(?!\d)/g;
   while ((m = re.exec(t))) { const sc = m[3].length * 2 + m[2].length + (m[1] ? 1 : 0); if (sc > bl) { bl = sc; best = `${m[1]}${m[2]} ${m[3]}`; } }
   return best;
+}
+function plateFile(inp) {   // เลือก/ถ่ายรูปทะเบียน → อ่านเลขอัตโนมัติ (ตัวอ่านในเครื่อง) ใส่ช่องทะเบียนถ้ายังว่าง
+  const f = inp.files && inp.files[0]; CAMS.ocrSeq++; const o = document.getElementById('cam_ocr'); if (o) o.textContent = ''; if (!f) return;
+  const im = new Image(), u = URL.createObjectURL(f);
+  im.onload = () => { try { const sc = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); readPlate(c); } catch (e) {} URL.revokeObjectURL(u); };
+  im.onerror = () => URL.revokeObjectURL(u); im.src = u;
 }
 async function readPlate(canvas) {
   const seq = ++CAMS.ocrSeq, el = document.getElementById('cam_ocr'), say = h => { const e = document.getElementById('cam_ocr'); if (e && seq === CAMS.ocrSeq) e.innerHTML = h; };
@@ -2741,27 +2667,24 @@ async function readPlate(canvas) {
     const p = parsePlate(res && res.data && res.data.text), inp = document.getElementById('g_plate');
     if (p && inp && (!inp.value.trim() || GF.auto)) { inp.value = p; GF.plate = p; GF.auto = true; say('✔ อ่านได้ <b>' + esc(p) + '</b> · ตรวจ/แก้ให้ตรงป้ายก่อนบันทึก'); }
     else if (p) say('อ่านได้ ' + esc(p) + ' แต่ในช่องมีที่พิมพ์ไว้แล้ว ไม่แทนที่');
-    else say('อ่านทะเบียนไม่ชัด พิมพ์เอง หรือถ่ายใหม่ให้ป้ายอยู่ในกรอบเหลือง');
+    else say('อ่านทะเบียนไม่ชัด พิมพ์เอง หรือถ่ายใหม่ให้เห็นป้ายชัด');
   } catch (e) { say('ใช้ตัวอ่านทะเบียนไม่ได้ในตอนนี้ พิมพ์เอง'); }
 }
-function camAfter(id) { if (id === 'ggate') setTimeout(camInit, 0); else if (CAMS.stream) camStop(); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) camStop(); else if (MODE === 'guard' && CUR === 'ggate') camInit(); });
 function setPurpose(k) {
   GF.purpose = k; document.querySelectorAll('#g_purp button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   const svc = PUR_SVC.includes(k), h = document.getElementById('g_house'), n = document.getElementById('g_note');
-  camPaint(); if (h) h.placeholder = svc ? 'บ้านเลขที่ที่ไปรับ-ส่ง (ไม่บังคับ)' : 'บ้านเลขที่ที่จะเข้าพบ'; if (n) { n.style.display = svc || k === 'other' ? 'block' : 'none'; n.placeholder = k === 'other' ? 'ระบุเรื่องที่มา' : 'ข้อความ เช่น รับลูกบ้านซอย 3 / ส่งพัสดุ'; }
+  if (h) h.placeholder = svc ? 'บ้านเลขที่ที่ไปรับ-ส่ง (ไม่บังคับ)' : 'บ้านเลขที่ที่จะเข้าพบ'; const cw = document.getElementById('g_ctr_w'); if (cw) cw.style.display = k === 'other' ? 'flex' : 'none'; if (n) { n.style.display = svc || k === 'other' ? 'block' : 'none'; n.placeholder = k === 'other' ? 'ระบุเรื่องที่มา' : 'ข้อความ เช่น รับลูกบ้านซอย 3 / ส่งพัสดุ'; }
 }
 async function addVisitUI() {
-  const svc = PUR_SVC.includes(GF.purpose);
-  let photo = CAMS.plate ? { file: CAMS.plate, mime: 'image/jpeg' } : await fileOf('g_photo'), idp = svc ? null : (CAMS.id ? { file: CAMS.id, mime: 'image/jpeg' } : await fileOf('g_idphoto'));
-  if (!photo && GF.purpose !== 'delivery') return toast('ต้องถ่ายรูปทะเบียนรถก่อน', true, 2500);
+  const photo = await fileOf('g_photo');
+  if (!photo && GF.purpose !== 'delivery') return toast('ต้องถ่ายรูปป้ายทะเบียนก่อน', true, 2500);
   if (BUSY) return; BUSY = true;
-  try { const r = await callX('addVisit', { plate: GF.plate, house_no: GF.house, purpose: GF.purpose, note: GF.note, ...(photo ? { photo: photo.file, mime: photo.mime } : {}), ...(idp ? { id_photo: idp.file, id_mime: idp.mime } : {}) });
-    GF = { plate: '', house: '', purpose: 'visit', note: '', auto: false }; setPurpose('visit'); CAMS.plate = CAMS.id = null; CAMS.target = 'plate'; CAMS.ocrSeq++;
-    ['g_plate', 'g_house', 'g_note', 'g_photo', 'g_idphoto'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
-    const o = document.getElementById('cam_ocr'); if (o) o.textContent = ''; camPaint();
+  try { const r = await callX('addVisit', { plate: GF.plate, house_no: GF.house, purpose: GF.purpose === 'other' && GF.ctr ? 'contractor' : GF.purpose, note: GF.note, ...(photo ? { photo: photo.file, mime: photo.mime } : {}) });
+    GF = { plate: '', house: '', purpose: 'visit', note: '', auto: false, ctr: false }; CAMS.ocrSeq++; const gc = document.getElementById('g_ctr'); if (gc) gc.checked = false; setPurpose('visit');
+    ['g_plate', 'g_house', 'g_note', 'g_photo'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
+    const o = document.getElementById('cam_ocr'); if (o) o.textContent = '';
     toast(r.status === 'prereg' ? '✅ ลงทะเบียนล่วงหน้า ผ่านได้เลย' : r.status === 'service' ? '✅ รถบริการ อนุญาตทันที' : '✅ บันทึกแล้ว แจ้งเจ้าของบ้านแล้ว', false, 1500);
-    refreshGate(); camOff();
+    refreshGate();
   } catch (e) { if (e.message !== '__cancel') toast('ไม่สำเร็จ: ' + e.message, true, 4000); } finally { BUSY = false; }
 }
 // ปล่อยรถเมื่อลูกบ้านไม่อนุมัติ/ไม่ตอบ: เหตุผลสำเร็จรูป + รูปบัตรประชาชน + รูปทะเบียน
@@ -2769,20 +2692,19 @@ let RL = { id: '', reason: '' };
 function releaseUI(id) {
   RL = { id, reason: '' }; const rs = (SET.exit_reasons && SET.exit_reasons.length) ? SET.exit_reasons : ['อื่นๆ'];
   modal(`<h3>ปล่อยรถโดยลูกบ้านไม่อนุมัติ/ไม่ตอบ</h3>
-    <div class="note warn">ไม่มีนโยบายกักรถ แต่ต้องมีหลักฐาน: เหตุผล + รูปบัตรประชาชนผู้ขับขี่ + รูปทะเบียน ระบบแจ้งลูกบ้าน กรรมการ และนิติฯ ทันที · รูปบัตรประชาชนเก็บ ${(SET.retention || {}).id || 30} วัน แล้วลบถาวร เห็นได้เฉพาะกรรมการ/นิติฯ</div>
+    <div class="note warn">ไม่มีนโยบายกักรถ แต่ต้องมีหลักฐาน: เหตุผล + รูปบัตรที่แลกไว้ (ถ่ายตอนนี้) ระบบแจ้งลูกบ้าน กรรมการ และนิติฯ ทันที · รูปบัตรประชาชนเก็บ ${(SET.retention || {}).id || 14} วัน แล้วลบถาวร เห็นได้เฉพาะกรรมการ/นิติฯ</div>
     <label class="lb">เหตุผล (เลือก 1 ข้อ)</label><div class="chips2 wrap" id="rl_r">${rs.map((r, i) => `<button data-i="${i}" onclick="pickReason(${i})">${esc(r)}</button>`).join('')}</div>
     <input id="rl_d" placeholder="รายละเอียด (อย่างน้อย 5 ตัวอักษร ถ้าเลือก อื่นๆ)" style="font-size:14px">
-    <label class="lb">📷 รูปบัตรประชาชนผู้ขับขี่ (บังคับ)</label><input type="file" id="rl_id" accept="image/*" capture="environment">
-    <label class="lb">📷 รูปทะเบียนรถ (บังคับ)</label><input type="file" id="rl_pl" accept="image/*" capture="environment">
+    <div class="note">ก่อนถ่าย แจ้งเจ้าของบัตรว่า: <b>เป็นนโยบายความปลอดภัย รูปบัตรของท่านเก็บไว้ในระบบ 14 วันเท่านั้นและลบทันที</b> จากนั้นถ่ายรูป บันทึก และคืนบัตร</div><label class="lb">📷 รูปบัตรที่แลกไว้ (บังคับ)</label><input type="file" id="rl_id" accept="image/*" capture="environment">
     <button class="btn" onclick="doRelease()">บันทึกและปล่อยรถ</button><button class="btn sec" onclick="closeModal()">ยกเลิก</button>`);
 }
 function pickReason(i) { const rs = SET.exit_reasons || []; RL.reason = rs[i] || ''; document.querySelectorAll('#rl_r button').forEach(b => b.classList.toggle('on', +b.dataset.i === i)); }
 async function doRelease() {
   if (!RL.reason) return alert('กรุณาเลือกเหตุผล');
-  const a = await fileOf('rl_id'), b = await fileOf('rl_pl');
-  if (!a) return alert('ต้องถ่ายรูปบัตรประชาชนของผู้ขับขี่'); if (!b) return alert('ต้องถ่ายรูปทะเบียนรถตอนปล่อยออก');
+  const a = await fileOf('rl_id');
+  if (!a) return alert('ต้องถ่ายรูปบัตรประชาชนของผู้ขับขี่');
   if (BUSY) return; BUSY = true;
-  try { await callX('overrideVisit', { id: RL.id, reason: RL.reason, detail: val('rl_d'), id_photo: a.file, id_mime: a.mime, photo: b.file, mime: b.mime }); closeModal(); alert('บันทึกแล้ว แจ้งลูกบ้าน กรรมการ และนิติฯ แล้ว'); show('ggate'); }
+  try { await callX('overrideVisit', { id: RL.id, reason: RL.reason, detail: val('rl_d'), id_photo: a.file, id_mime: a.mime }); closeModal(); alert('บันทึกแล้ว แจ้งลูกบ้าน กรรมการ และนิติฯ แล้ว'); show('ggate'); }
   catch (e) { if (e.message !== '__cancel') alert('ไม่สำเร็จ: ' + e.message); } finally { BUSY = false; }
 }
 async function vGuests() {
@@ -2879,7 +2801,7 @@ const HELP_FAQ = [
   ['รถผู้มาติดต่อต้องรออนุญาตทุกครั้งไหม', 'ลงทะเบียนผู้มาติดต่อล่วงหน้าไว้ ผ่านได้ทันที · รถบริการ (แท็กซี่ แกร็บ ขนส่ง ไปรษณีย์) ผ่านทันที'],
   ['ผู้รับเหมาทำงานวันอาทิตย์ได้ไหม', 'ปกติไม่ได้ ลงทะเบียนล่วงหน้าพร้อมเหตุผล กรรมการ 1 ท่านอนุมัติ ผลแจ้งใน LINE และในแอป'],
   ['ไม่อนุญาตรถแล้ว รปภ.ยังปล่อยได้หรือ', 'ได้ เพราะไม่มีนโยบายกักรถ แต่ รปภ.ต้องเลือกเหตุผล ถ่ายรูปบัตรประชาชนและทะเบียน แล้วระบบแจ้งคุณ กรรมการ นิติฯ'],
-  ['รูปป้ายทะเบียนเก็บนานแค่ไหน', 'รถผู้มาติดต่อ/ผู้รับเหมา 90 วัน รถบริการ 30 วัน รูปบัตรประชาชน 30 วัน แล้วลบอัตโนมัติ (PDPA)'],
+  ['รูปป้ายทะเบียนเก็บนานแค่ไหน', 'รถผู้มาติดต่อ/ผู้รับเหมา 90 วัน รถบริการ 30 วัน รูปบัตรที่ถ่ายตอนปล่อยรถ 14 วัน แล้วลบอัตโนมัติ (PDPA)'],
   ['ลืม PIN', 'กด ลืม PIN? ในหน้ายืนยัน PIN เพื่อส่งคำขอให้กรรมการ/นิติฯ/ผู้ดูแลระบบรีเซ็ต แล้วเปิดแอปใหม่เพื่อตั้ง PIN ใหม่ (เปลี่ยน PIN เองได้ที่ปุ่ม เปลี่ยน PIN หลังเข้าโหมด)'],
   ['เมนูบางอย่างหายไป', 'ผู้ดูแลระบบอาจปิดฟีเจอร์นั้นไว้ ข้อมูลเดิมยังอยู่ ติดต่อนิติฯ']
 ];
@@ -2941,13 +2863,12 @@ async function show(id) {
   // มีของเดิม: แสดงทันที (กดไม่ได้จนกว่าข้อมูลใหม่มา) · ไม่มี: โครงร่างกำลังโหลด
   app.innerHTML = old ? '<div class="stale">' + old + '</div>' : '<div class="sk hero-sk"></div><div class="sk"></div><div class="sk"></div>';
   if (old) hydrateImgs(app);
-  camAfter(id);
   window.scrollTo(0, 0);
   try {
     const h = await VIEWS[id]();
     if (seq !== SHOWSEQ) return;          // ผู้ใช้เปลี่ยนหน้าไปแล้ว
     app.innerHTML = lockBanner() + h;
-    hydrateImgs(app); camAfter(id);
+    hydrateImgs(app);
     if (!old) { app.classList.remove('fade'); void app.offsetWidth; app.classList.add('fade'); }   // เลื่อนเข้านุ่ม ๆ เฉพาะครั้งแรก
     vcPut(id, app.innerHTML);
     prefetchMode();
