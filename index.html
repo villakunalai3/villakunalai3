@@ -262,6 +262,20 @@ button.cam-save{background:#1b9e5a;color:#fff}
 .gate .chips2 button{min-height:52px;font-size:17px;padding:0 16px}
 .cam-ocr{font-size:15px;min-height:20px;margin:2px 0 6px}
 .cam-fb{margin:8px 0}
+/* ===== จอคอมพิวเตอร์ (กว้าง ≥ 900px): body.desk — แถบเมนูย้ายไปซ้าย · เนื้อหากว้างขึ้น · ตารางเมนูหลายคอลัมน์ ===== */
+body.desk{--navh:0px;padding-bottom:24px;padding-left:96px}
+body.desk main{max-width:1120px;padding:20px 28px}
+body.desk #modes{max-width:1120px;padding-left:28px;padding-right:28px}
+body.desk header{border-radius:0 0 18px 18px;padding-left:28px;padding-right:28px;margin-left:-96px;padding-left:124px}
+body.desk nav{left:0;right:auto;top:0;bottom:0;width:96px;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 4px;border-radius:0;overflow-y:auto;box-shadow:4px 0 18px #0000000f}
+body.desk nav button{flex:0 0 auto;width:100%;padding:10px 2px;font-size:12px}
+body.desk nav button.fab{flex:0 0 auto}body.desk nav button.fab span{margin-top:0}
+body.desk .helpfab{bottom:18px}
+body.desk .mgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+body.desk #modal .in{max-width:760px}
+body.desk #toast{max-width:720px}
+body.desk input:not([type=checkbox]):not([type=radio]):not([type=file]),body.desk select,body.desk textarea{max-width:560px}
+body.desk .card{max-width:100%}
 </style>
 </head>
 <body>
@@ -570,7 +584,7 @@ const SKW = {
   meetings: 'ประชุม วาระ รายงานประชุม มติ', votes: 'โหวต สำรวจ ความเห็น ลงมติ', requests: 'บัตร สติกเกอร์ ขอบัตร', parcels: 'พัสดุ ของ ไปรษณีย์ ป้อม', annual: 'รายงานประจำปี งบประมาณ รายรับ รายจ่าย',
   roster: 'กรรมการ รายชื่อ เบอร์โทรกรรมการ', kb: 'เบอร์โทร ติดต่อ ฉุกเฉิน คลังความรู้ แม่บ้าน ที่ดิน', matrix: 'เงื่อนไข อนุมัติ ใครอนุมัติ กี่ท่าน', help: 'ช่วยเหลือ คู่มือ วิธีใช้ ลืม pin', notifs: 'แจ้งเตือน กระดิ่ง ข้อความ',
   inbox: 'อนุมัติ รออนุมัติ เบิกจ่าย ปรับยอด รับทราบ สลิปแทนบ้าน ลงมติ', reports: 'รายงาน สรุป ค้างชำระ', policy: 'ตั้งค่า นโยบาย ส่วนลด อัตรา',
-  tasks: 'งาน มอบหมาย ติดตาม', verify: 'ตรวจสลิป สลิป สเตตเมนต์ ยืนยันสลิป บันทึกสลิปแทนบ้าน รับสลิป ออกใบเสร็จ', finance: 'บัญชีบ้าน ยอดรายบ้าน ปรับยอด ค้างชำระ เครดิต ใบเสร็จ', expenses: 'รายจ่าย เบิกจ่าย เงินสดย่อย บิล',
+  tasks: 'งาน มอบหมาย ติดตาม', verify: 'ตรวจสลิป สลิป สเตตเมนต์ ยืนยันสลิป บันทึกสลิปแทนบ้าน รับสลิป ออกใบเสร็จ ซื้อบัตร ออกบัตร บัตรหาย ตัดบัตร ระงับบัตร คำขอบัตร บัตรเข้า-ออก', finance: 'บัญชีบ้าน ยอดรายบ้าน ปรับยอด ค้างชำระ เครดิต ใบเสร็จ', expenses: 'รายจ่าย เบิกจ่าย เงินสดย่อย บิล',
   admin: 'ประกาศ ผู้ใช้ อนุมัติผู้สมัครใหม่ ผู้สมัครใหม่ ยืนยันบัญชี ลูกบ้านใหม่ อนุมัติลูกบ้าน สิทธิ์ ตั้งค่าทั่วไป รปภ. กะ ลืม pin รีเซ็ต pin', bank: 'สเตตเมนต์ ธนาคาร นำเข้า csv ยอดเข้า',
   opening: 'ยกมา ข้อมูลยกมา รับมอบงาน นำเข้า', archive: 'เก็บถาวร ย้อนหลัง บันทึกเก่า ประวัติรถ', linetopics: 'แจ้งเตือน line ในแอป หัวข้อ', omore: 'อื่นๆ เมนูนิติฯ',
   ggate: 'ป้อม รถเข้า รถบริการ แท็กซี่ ปล่อยรถ ทะเบียน บัตร', gguests: 'ผู้มาติดต่อ ผู้รับเหมา ล่วงหน้า', cctv: 'กล้อง ขอดูกล้อง', sys: 'ระบบ ความพร้อม ตรวจ ติดตั้ง',
@@ -674,6 +688,13 @@ function renderNav() {
 function updNavH() { const n = document.getElementById('nav'); if (n) document.documentElement.style.setProperty('--navh', n.offsetHeight + 'px'); }
 window.addEventListener('resize', updNavH); window.addEventListener('orientationchange', () => setTimeout(updNavH, 200));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(updNavH);
+// ตรวจชนิดอุปกรณ์: จอกว้าง ≥ 900px (คอมพิวเตอร์/แท็บเล็ตแนวนอน) ใช้เลย์เอาต์กว้าง · นอกนั้นเป็นมือถือ · data-dev = win/mac/linux/ios/android (ไว้ปรับแต่ง/ตรวจ)
+function applyDevice() {
+  const ua = navigator.userAgent || '', dev = /iPhone|iPad|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'win' : /Mac/.test(ua) ? 'mac' : 'other';
+  const desk = window.innerWidth >= 900; document.body.classList.toggle('desk', desk); document.body.dataset.dev = dev; updNavH();
+}
+window.addEventListener('resize', applyDevice); applyDevice();
+
 function setMode(m) {
   if (m !== 'resident' && !ME.pinOK) return showPin(m);
   MODE = m; renderModes(); CUR = startTab(m); renderNav(); show(CUR);
@@ -2544,6 +2565,13 @@ const STAFF_MENU = {
   office: [['tasks', '📋', 'งานนิติฯ'], ['verify', '🧾', 'ตรวจสลิป'], ['finance', '📒', 'บัญชีบ้าน'], ['expenses', '💸', 'รายจ่าย'], ['books', '📚', 'สมุดบัญชี'], ['annual', '📊', 'รายงานประจำปี'], ['docs', '🗂️', 'ที่เก็บเอกสาร'], ['opening', '📥', 'รับมอบงาน / ข้อมูลยกมา'], ['archive', '🗄️', 'ข้อมูลเก็บถาวร'], ['tickets', '🔧', 'งานซ่อม/ร้องเรียน'], ['meetings', '📅', 'การประชุม'], ['votes', '🗳️', 'โหวต/สำรวจ'], ['admin', '⚙️', 'ประกาศ/ผู้ใช้/ตั้งค่า'], ['linetopics', '📨', 'การแจ้งเตือน (ในแอป/LINE)'], ['bank', '🏦', 'นำเข้าสเตตเมนต์'], ['parcels', '📦', 'พัสดุ'], ['pets', '🐾', 'สัตว์เลี้ยงหาย/พบ'], ['kb', '📖', 'คลังความรู้/ผู้ติดต่อ'], ['matrix', '⚖️', 'เงื่อนไขการอนุมัติ'], ['help', '❓', 'ศูนย์ช่วยเหลือ']],
   committee: [['inbox', '✅', 'รออนุมัติ'], ['reports', '📊', 'รายงาน'], ['policy', '⚙️', 'ตั้งค่า'], ['meetings', '📅', 'ประชุม'], ['roster', '🏛️', 'กรรมการ'], ['inboxhist', '📜', 'ประวัติการอนุมัติ'], ['users', '👥', 'ผู้ใช้/สิทธิ์'], ['books', '📚', 'สมุดบัญชี'], ['annual', '📊', 'รายงานประจำปี'], ['docs', '🗂️', 'ที่เก็บเอกสาร'], ['archive', '🗄️', 'ข้อมูลเก็บถาวร'], ['pets', '🐾', 'สัตว์เลี้ยงหาย/พบ'], ['kb', '📖', 'คลังความรู้/ผู้ติดต่อ'], ['matrix', '⚖️', 'เงื่อนไขการอนุมัติ'], ['help', '❓', 'ศูนย์ช่วยเหลือ']]
 };
+// จัดกลุ่มในหน้าเมนู ☰ (ผู้ใช้สั่ง: เมนูที่เกี่ยวข้องกันรวมหมวดเดียวกัน) · ลำดับในกลุ่มตามที่ผู้ใช้จัดเอง · เมนูใหม่ที่ไม่อยู่ในกลุ่มใดไปอยู่ "อื่นๆ"
+const STAFF_GRP = {
+  office: [['📥 งานประจำวัน', ['tasks', 'verify', 'tickets', 'parcels']], ['💰 การเงิน', ['finance', 'expenses', 'books', 'bank', 'annual']], ['🗂️ เอกสารและข้อมูล', ['docs', 'kb', 'archive', 'opening']],
+    ['📅 ประชุมและชุมชน', ['meetings', 'votes', 'pets']], ['⚙️ ตั้งค่าและช่วยเหลือ', ['admin', 'linetopics', 'matrix', 'help']]],
+  committee: [['✅ อนุมัติ', ['inbox', 'inboxhist']], ['💰 การเงินและรายงาน', ['reports', 'books', 'annual']], ['📅 ประชุมและกรรมการ', ['meetings', 'roster', 'pets']],
+    ['🗂️ เอกสารและข้อมูล', ['docs', 'kb', 'archive']], ['⚙️ ตั้งค่า ผู้ใช้ และช่วยเหลือ', ['policy', 'users', 'matrix', 'help']]]
+};
 const STAFF_BAR = { office: ['tasks', 'verify', 'finance', 'expenses'], committee: ['inbox', 'reports', 'policy', 'meetings'] };
 const STAFF_MENU_ID = { office: 'omore', committee: 'cmore' };
 const isStaffNav = m => m === 'office' || m === 'committee';
@@ -2562,7 +2590,9 @@ function updMenuBadge() { if (!isStaffNav(MODE)) return; const el = document.get
 function vStaffMenu() {
   const m = MODE, P = staffPref(m);
   const tile = k => { const [, ic, t] = staffItem(m, k); return `<div class="mrow tile" role="button" onclick="show('${k}')"><span class="ic">${ic}</span><span class="t">${t}</span>${P.bar.includes(k) ? '<span class="mut" title="อยู่ในแถบล่าง">📌</span>' : ''}<span class="ch">›</span></div>`; };
-  return searchBar() + `<div class="qh"><b>เมนูทั้งหมด</b><button onclick="staffMenuEdit()">✏️ เลือก/จัดเรียง</button></div><div class="mgrid">${P.order.map(tile).join('')}</div>`;
+  const used = new Set(), grp = ([name, keys]) => { const ks = P.order.filter(k => keys.includes(k)); ks.forEach(k => used.add(k)); return ks.length ? `<div class="mgrp">${name}</div><div class="mgrid">${ks.map(tile).join('')}</div>` : ''; };
+  const g = (STAFF_GRP[m] || []).map(grp).join(''), rest = P.order.filter(k => !used.has(k));
+  return searchBar() + `<div class="qh"><b>เมนูทั้งหมด</b><button onclick="staffMenuEdit()">✏️ เลือก/จัดเรียง</button></div>` + g + (rest.length ? `<div class="mgrp">อื่นๆ</div><div class="mgrid">${rest.map(tile).join('')}</div>` : '');
 }
 function staffMenuEdit() {
   const m = MODE, P = staffPref(m), full = P.bar.length >= 4;
