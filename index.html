@@ -276,10 +276,25 @@ body.desk #modal .in{max-width:760px}
 body.desk #toast{max-width:720px}
 body.desk input:not([type=checkbox]):not([type=radio]):not([type=file]),body.desk select,body.desk textarea{max-width:560px}
 body.desk .card{max-width:100%}
+/* ===== แถบประกาศเลื่อน (marquee) ===== */
+#mq{max-width:760px;margin:6px auto 0;padding:0 12px}body.desk #mq{max-width:1120px;padding:0 28px}
+#mq .mqb{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:14px;min-height:40px;overflow:hidden;box-shadow:0 1px 6px #0000000d}
+#mq .mqt{flex:0 0 auto;border:0;background:none;font-size:17px;min-width:40px;min-height:40px;cursor:pointer;position:relative;color:inherit}
+#mq .mqt i{position:absolute;top:4px;right:3px;min-width:14px;height:14px;line-height:14px;border-radius:7px;background:#e53935;color:#fff;font:700 9px/14px system-ui;text-align:center;font-style:normal;padding:0 3px}
+#mq .mqv{flex:1 1 auto;overflow:hidden;white-space:nowrap;min-width:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer;font-size:14px}
+#mq .mqx{display:inline-block;padding-left:100%;animation:mqmove linear 1 forwards}
+#mq.hold .mqx{animation-play-state:paused}
+#mq .mqn{flex:0 0 auto;border:0;background:none;font-size:20px;min-width:36px;min-height:40px;cursor:pointer;color:var(--mut);line-height:1}
+#mq.min .mqb{display:none}#mq .mqm{display:none}
+#mq.min .mqm{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--bd);background:var(--card);border-radius:14px;min-height:30px;padding:0 10px;font-size:12px;color:var(--mut);cursor:pointer}
+@keyframes mqmove{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#mq .mqx{animation:none;padding-left:0;overflow:hidden;text-overflow:ellipsis;display:block}}
+#modes .ex{font-size:18px;padding:2px 10px;line-height:1.3;min-height:34px}
 </style>
 </head>
 <body>
 <header><div class="brand"><img id="logo" alt="" hidden onerror="this.hidden=true"><div><b id="title">หมู่บ้านวิลล่า คุณาลัย 3</b><i id="title_en">VillaKunalai 3</i></div></div><div style="display:flex;align-items:center;gap:6px"><button id="bell" hidden onclick="show('notifs')" aria-label="การแจ้งเตือน" style="background:none;border:0;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 2px"><span style="position:relative">🔔<i class="bd" id="bd_notifs" style="display:none"></i></span></button><small id="who" role="button" tabindex="0" onclick="profileEdit()" title="แก้ไขโปรไฟล์ของฉัน"></small></div></header><div id="modes"></div><button id="helpfab" class="helpfab" onclick="showHelp(CUR)" aria-label="ช่วยเหลือหน้านี้">ⓘ</button><div id="toast"></div><div id="modal" onclick="if(event.target===this)closeModal()"><div class="in" id="mbody"></div></div>
+<div id="mq" hidden></div>
 <nav id="nav"></nav>
 <main id="app">กำลังโหลด...</main>
 <script type="text/plain" id="lib_qr">
@@ -563,8 +578,8 @@ function modeTheme() {   // สีเด่นประจำโหมด (CSS: 
 function renderModes() {
   modeTheme();
   const ms = modesOf();
-  if (ME.role === 'guard' && !ME.admin && shiftOn()) { $('#modes').innerHTML = `<span class="pin">🛡️ ${esc(ME.display_name || '')} · กะถึง ${new Date(GS.exp).toTimeString().slice(0, 5)}</span><button class="lk" onclick="endShift()">จบกะ</button><button class="ex" onclick="exitApp()">ออกจากระบบ</button>`; return; }
-  const EX = '<button class="ex" onclick="exitApp()">ออกจากระบบ</button>';
+  if (ME.role === 'guard' && !ME.admin && shiftOn()) { $('#modes').innerHTML = `<span class="pin">🛡️ ${esc(ME.display_name || '')} · กะถึง ${new Date(GS.exp).toTimeString().slice(0, 5)}</span><button class="lk" onclick="endShift()">จบกะ</button><button class="ex" onclick="exitApp()" aria-label="ออกจากระบบ" title="ออกจากระบบ">🚪</button>`; return; }
+  const EX = '<button class="ex" onclick="exitApp()" aria-label="ออกจากระบบ" title="ออกจากระบบ">🚪</button>';
   $('#modes').innerHTML = (ms.length > 1 ? ms.map(m => `<button class="${m === MODE ? 'on' : ''}" onclick="setMode('${m}')">${MODE_TH[m]}</button>`).join('') +
     `<button class="lockb ${ME.pinOK ? 'open' : ''}" onclick="toggleLock()" aria-label="${ME.pinOK ? 'ล็อกโหมดอนุมัติ' : 'ปลดล็อกโหมดอนุมัติด้วย PIN'}" title="${ME.pinOK ? 'แตะเพื่อล็อก' : 'แตะเพื่อปลดล็อกด้วย PIN'}">${ME.pinOK ? '🔓' : '🔒'}</button>` +
     (ME.pinOK ? `<button class="lk" onclick="showChangePin()">เปลี่ยน PIN</button>` : '') : '') + EX;
@@ -728,9 +743,67 @@ async function doPin(target) {
   } catch (e) { alert('ไม่สำเร็จ: ' + e.message); if (inp) { inp.disabled = false; inp.value = ''; inp.focus(); } if (btn) { btn.disabled = false; btn.textContent = 'ยืนยัน'; } }
   finally { PINBUSY = false; }
 }
+
+/* ---------- แถบประกาศเลื่อน: กดค้าง = หยุดอ่าน · แตะ = เปิดอ่านเต็ม · › = ประกาศถัดไป · 📢 = ย่อ/ขยาย · ย่ออยู่ → แจ้งที่กระดิ่ง ---------- */
+const MQ = { items: [], i: 0, min: false, at: 0 };
+const mqKey = k => meKey().replace('me_cache:', k + ':');
+const mqSeen = () => { try { return localStorage.getItem(mqKey('ann_seen')) || ''; } catch (e) { return ''; } };
+const mqUnread = () => { const s = mqSeen(); return MQ.items.filter(x => x.at > s).length; };
+function mqMarkSeen(all, idx) {   // เก็บเวลาประกาศล่าสุดที่อ่านแล้ว (ต่อเครื่อง) · อ่านรายการใด = ถือว่าอ่านรายการที่เก่ากว่าด้วย
+  const base = mqSeen(), pick = all ? MQ.items : MQ.items.slice(idx, idx + 1), mx = pick.reduce((m, x) => x.at > m ? x.at : m, base);
+  try { localStorage.setItem(mqKey('ann_seen'), mx); } catch (e) {} mqPaint();
+}
+function mqPaint() {   // แถบขยายอยู่ = จุดแดงบน 📢 · ย่ออยู่ = รวมตัวเลขที่กระดิ่ง
+  const n = mqUnread(), dot = document.getElementById('mq_dot'), mn = document.getElementById('mq_min_n');
+  if (dot) { dot.textContent = n; dot.style.display = n > 0 ? '' : 'none'; } if (mn) mn.textContent = n > 0 ? '· ใหม่ ' + n : '';
+  const el = document.getElementById('bd_notifs'); if (el) { const t = MQ.min ? Math.max(BADGE_N.notifs || 0, n) : (BADGE_N.notifs || 0); el.textContent = t > 0 ? t : ''; el.style.display = t > 0 ? '' : 'none'; }   // ประกาศใหม่มักมีแจ้งเตือนคู่กันอยู่แล้ว จึงใช้ค่ามากกว่า ไม่รวมซ้ำ
+}
+function mqRender() {
+  const box = document.getElementById('mq'); if (!box) return;
+  if (!MQ.items.length || !ME || ME.role === 'pending' || ME.role === 'guest') { box.hidden = true; return; }
+  box.hidden = false; box.className = MQ.min ? 'min' : '';
+  const it = MQ.items[MQ.i % MQ.items.length], txt = it.t + (it.b ? ' — ' + String(it.b).replace(/\s+/g, ' ') : ''), dur = Math.max(10, Math.min(60, 6 + txt.length * 0.18));
+  box.innerHTML = `<div class="mqb"><button class="mqt" onclick="mqToggle()" aria-label="ย่อแถบประกาศ" title="ย่อแถบประกาศ">📢<i id="mq_dot" style="display:none"></i></button>
+    <div class="mqv" id="mq_v" role="button" tabindex="0" aria-label="ประกาศ กดค้างเพื่อหยุดอ่าน แตะเพื่อเปิดอ่านเต็ม"><span class="mqx" id="mq_x" style="animation-duration:${dur}s">${esc(txt)}</span></div>
+    ${MQ.items.length > 1 ? `<button class="mqn" onclick="mqNext()" aria-label="ประกาศถัดไป" title="ประกาศถัดไป (${(MQ.i % MQ.items.length) + 1}/${MQ.items.length})">›</button>` : ''}</div>
+    <button class="mqm" onclick="mqToggle()" aria-label="ขยายแถบประกาศ">📢 ประกาศ <span id="mq_min_n"></span> ▾</button>`;
+  const v = document.getElementById('mq_v'), x = document.getElementById('mq_x');
+  x.addEventListener('animationend', () => { if (MQ.items.length > 1) mqNext(); else mqRender(); });   // จบรอบ → ประกาศถัดไป (เรื่องเดียว = วนซ้ำ)
+  let down = 0, moved = false, timer = null, sx = 0;
+  const stop = () => { clearTimeout(timer); box.classList.remove('hold'); };
+  v.addEventListener('pointerdown', e => { down = Date.now(); moved = false; sx = e.clientX; timer = setTimeout(() => box.classList.add('hold'), 220); });
+  v.addEventListener('pointermove', e => { if (Math.abs(e.clientX - sx) > 12) moved = true; });
+  v.addEventListener('pointerup', () => { const held = Date.now() - down; stop(); if (!moved && held < 220) mqOpen(MQ.i % MQ.items.length); else if (!moved && held >= 1200) mqMarkSeen(false, MQ.i % MQ.items.length); });
+  v.addEventListener('pointercancel', stop); v.addEventListener('pointerleave', stop);
+  v.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mqOpen(MQ.i % MQ.items.length); } });
+  mqPaint();
+}
+function mqNext() { if (MQ.items.length < 2) return; MQ.i = (MQ.i + 1) % MQ.items.length; mqRender(); }
+function mqToggle() { MQ.min = !MQ.min; try { localStorage.setItem(mqKey('mq_min'), MQ.min ? '1' : ''); } catch (e) {} mqRender(); }
+function mqOpen(i) {
+  const it = MQ.items[i]; if (!it) return; mqMarkSeen(false, i);
+  modal(`<h3>📢 ${esc(it.t)}</h3><small class="mut">${esc(dt(it.at))}</small><p style="white-space:pre-line;word-break:break-word">${esc(it.b || '')}</p>${it.f ? `<p>${privLink(it.f, '📎 ' + esc(it.fn || 'เอกสารแนบ'))}</p>` : ''}<button class="btn sec" onclick="closeModal()">ปิด</button>`);
+}
+function mqFeed(d) {
+  if (!d || !Array.isArray(d.announcements) || !ME || !modesOf().includes('resident')) return;
+  try { MQ.min = !!localStorage.getItem(mqKey('mq_min')); } catch (e) {}
+  const was = MQ.items.map(x => x.at).join(); MQ.at = Date.now();
+  MQ.items = d.announcements.map(a => ({ t: a.title, b: a.body, at: a.created_at, f: a.file_id, fn: a.file_name }));
+  if (MQ.items.map(x => x.at).join() !== was || !document.getElementById('mq_x')) mqRender(); else mqPaint();
+}
+async function mqLoad(force) {
+  if (!ME || !modesOf().includes('resident')) return;   // รปภ./ช่าง/แม่บ้านไม่มีโหมดลูกบ้าน ไม่ถามเซิร์ฟเวอร์เพิ่ม
+  if (!force && Date.now() - MQ.at < 120000) return; MQ.at = Date.now();
+  try { MQ.min = !!localStorage.getItem(mqKey('mq_min')); } catch (e) {}
+  try { const d = await api('dashboard', { as: 'resident' }), was = MQ.items.map(x => x.at).join();
+    MQ.items = (d.announcements || []).map(a => ({ t: a.title, b: a.body, at: a.created_at, f: a.file_id, fn: a.file_name }));
+    if (MQ.items.map(x => x.at).join() !== was || !document.getElementById('mq_x')) mqRender(); else mqPaint(); } catch (e) {}
+}
+setInterval(() => { if (!document.hidden && ME && ME.role) mqLoad(); }, 300000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ME && ME.role) mqLoad(); });
 let BADGE_AT = 0, BADGE_N = {};
 async function loadBadges(force) {
-  const set = (k, n) => { BADGE_N[k] = n; const el = document.getElementById('bd_' + k); if (el) { el.textContent = n > 0 ? n : ''; el.style.display = n > 0 ? '' : 'none'; } updMenuBadge(); };
+  const set = (k, n) => { BADGE_N[k] = n; if (k === 'notifs') { mqPaint(); updMenuBadge(); return; } const el = document.getElementById('bd_' + k); if (el) { el.textContent = n > 0 ? n : ''; el.style.display = n > 0 ? '' : 'none'; } updMenuBadge(); };
   Object.keys(BADGE_N).forEach(k => set(k, BADGE_N[k]));
   if (!force && Date.now() - BADGE_AT < 45000) return;   // ไม่ถามเซิร์ฟเวอร์ถี่เกินไป
   BADGE_AT = Date.now();
@@ -1120,27 +1193,45 @@ async function vRequests() {
 
 /* ================= สัตว์เลี้ยงหาย / พบสัตว์หลง ================= */
 const PET_SP = { dog: '🐶 สุนัข', cat: '🐱 แมว', other: '🐾 อื่นๆ' };
+const NK = { lost: ['🔎', 'ตามหาสัตว์เลี้ยงหาย', false], found: ['📍', 'พบสัตว์หลง', false], snake: ['🐍', 'พบงู/สัตว์อันตราย', true], stray: ['🐕', 'สัตว์จรจัด/สัตว์จากภายนอก', true], outsider: ['🚷', 'บุคคลภายนอก/น่าสงสัย', true], alert: ['⚠️', 'แจ้งเตือนชุมชน', true] };   // [ไอคอน, ชื่อ, เร่งด่วน]
+const NOTICE_ROLE = { manager: 'นิติฯ', committee: 'กรรมการ', resident: '' };
+function noticesCard(d) {   // หน้าแรก: ประกาศชุมชนที่เปิดอยู่ (ทุกคนเห็น) เรื่องเร่งด่วนขึ้นก่อน
+  const n = d.notices; if (!n || !n.total) return '';
+  return `<div class="card ${n.items.some(x => (NK[x.kind] || [])[2]) ? 'crit' : ''}" role="button" onclick="show('pets')"><div class="row"><b>📣 ประกาศชุมชน (${n.total})</b><small class="mut">ดูทั้งหมด ›</small></div>
+    ${n.items.map(x => { const [ic, lb] = NK[x.kind] || NK.alert, who = NOTICE_ROLE[x.by_role] || ''; return `<div style="margin-top:6px"><b>${ic} ${lb}</b>${who ? ` <small class="badge">${who}</small>` : ''}<div class="mut">${esc(x.text)}${x.text.length >= 90 ? '…' : ''} · 📍 ${esc(x.place)}</div></div>`; }).join('')}</div>`;
+}
+function ptKind() {   // เปลี่ยนช่องตามประเภทประกาศ
+  const k = val('pt_kind'), sp = ['lost', 'found', 'stray'].includes(k);
+  document.getElementById('pt_spbox').hidden = !sp; document.getElementById('pt_filebox').hidden = k === 'outsider'; document.getElementById('pt_warn').hidden = k !== 'outsider';
+  document.getElementById('pt_namelb').textContent = k === 'lost' ? 'ชื่อสัตว์เลี้ยง (ถ้ามี)' : 'หัวข้อสั้นๆ (ไม่บังคับ)';
+  document.getElementById('pt_detaillb').textContent = k === 'outsider' ? 'สิ่งที่เห็น (ลักษณะ เวลา ทะเบียนรถ — ไม่ต้องใส่ชื่อ)' : sp ? 'ลักษณะ (สี ขนาด ปลอกคอ จุดสังเกต)' : 'รายละเอียด';
+}
 async function vPets() {
   const list = await api('listPets'), staff = MODE !== 'resident';
-  const card = p => `<div class="card"><div class="row"><b>${p.kind === 'lost' ? '🔎 ตามหา' : '📍 พบสัตว์หลง'} ${PET_SP[p.species] || ''}${p.name ? ' • ' + esc(p.name) : ''}</b>
-      <span class="badge ${p.status === 'found' ? 'done' : 'pending'}">${p.status === 'found' ? 'เจอแล้ว 🎉' : dt(p.created_at).slice(0, 10)}</span></div>
-    ${thumb(p.photo_file)}<div>${esc(p.detail)}</div><small class="mut">📍 ${esc(p.place)} • ${esc(p.seen_on)} • แจ้งโดย ${p.house_no ? 'บ้าน ' + esc(p.house_no) : esc(p.posted_name)}</small>
-    ${p.phone ? `<div><a href="tel:${esc(p.phone)}">📞 ${esc(p.phone)}</a></div>` : '<div class="mut">ไม่ได้ระบุเบอร์ ติดต่อผ่านนิติฯ</div>'}
-    ${p.status === 'open' && p.can_close ? `<button class="btn sec" style="width:auto" onclick="act('closePet',{pet_id:'${p.pet_id}',found:true},'ปิดประกาศแล้ว ขอบคุณที่แจ้ง')">${p.kind === 'lost' ? '✅ เจอแล้ว' : '✅ เจ้าของมารับแล้ว'}</button> <button class="btn sec" style="width:auto" onclick="act('closePet',{pet_id:'${p.pet_id}'},'ปิดประกาศแล้ว')">ปิดประกาศ</button>` : ''}
-    ${staff && p.status === 'open' ? `<button class="btn sec" style="width:auto" onclick="rmPet('${p.pet_id}')">🗑 ลบประกาศ</button>` : ''}</div>`;
-  return `<div class="card"><b>🐾 ประกาศใหม่</b><div class="mut">เห็นเฉพาะลูกบ้านในแอป ไม่ส่ง LINE ถึงทุกบ้าน · ซ่อนเองหลัง 30 วัน · ไม่ควรใส่ข้อมูลส่วนตัวนอกจากเบอร์ที่ยินดีให้ติดต่อ</div>
-    <label class="lb">ประเภท</label><select id="pt_kind"><option value="lost">🔎 สัตว์เลี้ยงของฉันหาย</option><option value="found">📍 พบสัตว์หลง</option></select>
-    <label class="lb">ชนิด</label><select id="pt_sp"><option value="dog">🐶 สุนัข</option><option value="cat">🐱 แมว</option><option value="other">🐾 อื่นๆ</option></select>
-    <label class="lb">ชื่อสัตว์เลี้ยง (ถ้ามี)</label><input id="pt_name" maxlength="60">
-    <label class="lb">ลักษณะ (สี ขนาด ปลอกคอ จุดสังเกต)</label><textarea id="pt_detail" rows="3" maxlength="500"></textarea>
-    <label class="lb">บริเวณที่หายไป/ที่พบ</label><input id="pt_place" maxlength="120" placeholder="เช่น ซอย 5 ใกล้สวนกลาง">
+  const card = p => { const [ic, lb, urg] = NK[p.kind] || NK.alert, who = NOTICE_ROLE[p.by_role] || '';
+    return `<div class="card ${urg && p.status === 'open' ? 'crit' : ''}"><div class="row"><b>${ic} ${lb}${p.kind === 'lost' || p.kind === 'found' || p.kind === 'stray' ? ' ' + (PET_SP[p.species] || '') : ''}${p.name ? ' • ' + esc(p.name) : ''}</b>
+      <span class="badge ${p.status === 'found' ? 'done' : 'pending'}">${p.status === 'found' ? 'จบเรื่องแล้ว ✅' : dt(p.created_at).slice(0, 10)}</span></div>
+    ${thumb(p.photo_file)}<div>${esc(p.detail)}</div><small class="mut">📍 ${esc(p.place)} • ${esc(p.seen_on)} • แจ้งโดย ${who ? `<b>${who}</b> ${esc(p.posted_name)}` : (p.house_no ? 'บ้าน ' + esc(p.house_no) : esc(p.posted_name))}${p.broadcast ? ' • 📢 ส่ง LINE ถึงทุกบ้านแล้ว' : ''}</small>
+    ${p.phone ? `<div><a href="tel:${esc(p.phone)}">📞 ${esc(p.phone)}</a></div>` : ''}
+    ${p.status === 'open' && p.can_close ? `<button class="btn sec" style="width:auto" onclick="act('closePet',{pet_id:'${p.pet_id}',found:true},'ปิดประกาศแล้ว ขอบคุณที่แจ้ง')">✅ จบเรื่องแล้ว (เจอแล้ว/แก้ไขแล้ว)</button> <button class="btn sec" style="width:auto" onclick="act('closePet',{pet_id:'${p.pet_id}'},'ปิดประกาศแล้ว')">ปิดประกาศ</button>` : ''}
+    ${staff && p.status === 'open' && !p.broadcast ? `<button class="btn sec" style="width:auto" onclick="if(confirm('ส่ง LINE ถึงทุกบ้าน (ใช้โควตา ~57 ข้อความ)?'))act('broadcastPet',{pet_id:'${p.pet_id}'},'ส่ง LINE ถึงทุกบ้านแล้ว')">📢 ส่ง LINE ถึงทุกบ้าน</button>` : ''}
+    ${staff && p.status === 'open' ? `<button class="btn sec" style="width:auto" onclick="rmPet('${p.pet_id}')">🗑 ลบประกาศ</button>` : ''}</div>`; };
+  const open = list.filter(p => p.status === 'open');
+  return `<div class="card"><b>📣 ประกาศชุมชน / แจ้งเหตุ</b><div class="mut">ทุกคนในแอป (ลูกบ้าน นิติฯ กรรมการ) เห็นและโพสต์ได้ · ไม่ส่ง LINE ถึงทุกบ้านอัตโนมัติ · ซ่อนเองหลัง 30 วัน · ไม่ควรใส่ข้อมูลส่วนตัวเกินจำเป็น</div>
+    <label class="lb">เรื่องที่จะแจ้ง</label><select id="pt_kind" onchange="ptKind()">${Object.entries(NK).map(([k, v]) => `<option value="${k}">${v[0]} ${v[1]}</option>`).join('')}</select>
+    <div id="pt_spbox"><label class="lb">ชนิดสัตว์</label><select id="pt_sp"><option value="dog">🐶 สุนัข</option><option value="cat">🐱 แมว</option><option value="other">🐾 อื่นๆ</option></select></div>
+    <label class="lb" id="pt_namelb">ชื่อสัตว์เลี้ยง (ถ้ามี)</label><input id="pt_name" maxlength="60">
+    <label class="lb" id="pt_detaillb">ลักษณะ (สี ขนาด ปลอกคอ จุดสังเกต)</label><textarea id="pt_detail" rows="3" maxlength="500"></textarea>
+    <label class="lb">บริเวณ</label><input id="pt_place" maxlength="120" placeholder="เช่น ซอย 5 ใกล้สวนกลาง">
     <label class="lb">วันที่</label><input id="pt_date" type="date" value="${new Date().toISOString().slice(0, 10)}">
-    <label class="lb">รูป (ไม่บังคับ)</label><input type="file" id="pt_file" accept="image/*">
-    <label class="lb">เบอร์ติดต่อ (ไม่บังคับ — ไม่ใส่ = ติดต่อผ่านนิติฯ)</label><input id="pt_phone" type="tel" maxlength="20">
+    <div id="pt_filebox"><label class="lb">รูป (ไม่บังคับ)</label><input type="file" id="pt_file" accept="image/*"></div>
+    <div id="pt_warn" class="note warn" hidden>เรื่องบุคคลภายนอก: ห้ามแนบรูปหรือระบุชื่อบุคคล บอกเฉพาะสิ่งที่เห็น หากเป็นเหตุฉุกเฉินให้โทรแจ้ง รปภ./ตำรวจก่อน</div>
+    <label class="lb">เบอร์ติดต่อ (ไม่บังคับ)</label><input id="pt_phone" type="tel" maxlength="20">
+    ${staff ? '<label><input type="checkbox" id="pt_line"> ส่ง LINE ถึงทุกบ้านด้วย (ใช้โควตา ~57 ข้อความ)</label>' : ''}
     <button class="btn" onclick="newPet()">ประกาศ</button></div>
-  <h4>ประกาศที่เปิดอยู่ (${list.filter(p => p.status === 'open').length})</h4>${list.map(card).join('') || emptyCard('ยังไม่มีประกาศ')}`;
+  <h4>ประกาศที่เปิดอยู่ (${open.length})</h4>${list.map(card).join('') || emptyCard('ยังไม่มีประกาศ')}`;
 }
-async function newPet() { const f = await fileOf('pt_file'); act('postPet', { kind: val('pt_kind'), species: val('pt_sp'), name: val('pt_name'), detail: val('pt_detail'), place: val('pt_place'), seen_on: val('pt_date'), phone: val('pt_phone'), ...(f || {}) }, 'ประกาศแล้ว'); }
+async function newPet() { const k = val('pt_kind'), f = k === 'outsider' ? null : await fileOf('pt_file'); act('postPet', { kind: k, species: val('pt_sp'), name: val('pt_name'), detail: val('pt_detail'), place: val('pt_place'), seen_on: val('pt_date'), phone: val('pt_phone'), line: !!(document.getElementById('pt_line') || {}).checked, ...(f || {}) }, 'ประกาศแล้ว'); }
 function rmPet(id) { const r = prompt('เหตุผลที่ลบประกาศนี้'); if (r === null) return; act('removePet', { pet_id: id, reason: r }, 'ลบแล้ว'); }
 async function vParcels() {
   const list = await api('listParcels');
@@ -1163,7 +1254,7 @@ async function vExpenses() {
   EXPS = list;
   let h = '';
   if (ISOFF()) h += `<div class="card"><b>บันทึกรายจ่าย / ขอเบิก</b>
-    <label class="lb">ประเภทการจ่าย</label><select id="e_mode" onchange="expMode()"><option value="manual">ขอเบิก (ต้องให้กรรมการอนุมัติก่อนจ่าย)</option><option value="petty">เงินสดย่อย (ไม่เกิน ${baht(SET.petty)} บาท จ่ายทันที ไม่ต้องรออนุมัติ)</option><option value="auto">หักบัญชีอัตโนมัติ (ธนาคารหักแล้ว · ไม่ต้องอนุมัติ แจ้งกรรมการ)</option></select>
+    <label class="lb">ประเภทการจ่าย</label><select id="e_mode" onchange="expMode()"><option value="manual">ขอเบิก (ต้องอนุมัติก่อนจ่าย)</option><option value="petty">เงินสดย่อย (ไม่เกิน ${baht(SET.petty)} บาท)</option><option value="auto">หักบัญชีอัตโนมัติ (ไม่ต้องอนุมัติ)</option></select>
     <select id="e_cat">${CATS.map(c => `<option>${c}</option>`).join('')}</select>
     <input id="e_desc" placeholder="รายละเอียด"><input id="e_vendor" placeholder="ผู้รับเงิน/ร้านค้า">
     <input id="e_amt" type="number" step="0.01" placeholder="จำนวนเงิน (บาท)">
@@ -1334,7 +1425,7 @@ async function vHome() {
   if (ME.house_no) calls.push(['myAccount'], ['myVisits']);
   const R = await apiBatch(calls);
   if (!R[0].ok) throw new Error(R[0].error);
-  const d = R[0].data;
+  const d = R[0].data; mqFeed(d);   // หน้าแรกมีประกาศอยู่แล้ว ไม่ต้องถามเซิร์ฟเวอร์ซ้ำ
   const pct = d.collection.total ? Math.round(d.collection.paid / d.collection.total * 100) : 0;
   const max = Math.max(1, ...d.months.flatMap(m => [m.income, m.expense]));
   let me = '', alertV = '';
@@ -1350,7 +1441,7 @@ async function vHome() {
   const bal = d.balance !== null && d.balance !== undefined
     ? `<div class="card"><small>เงินคงเหลือของนิติบุคคล${d.balance_note ? ' • ' + esc(d.balance_note) : ' • ตัวเลขสด'}</small><h2 style="margin:4px 0">${baht(d.balance)} บาท</h2><small class="mut">การเปิด/ปิดการแสดงผลนี้ตัดสินโดยคณะกรรมการ (อนุมัติครบตามเกณฑ์)</small></div>`
     : (d.balance_visible ? `<div class="card mut">${esc(d.balance_note || 'ยังไม่มีสรุปที่กรรมการรับรอง')}</div>` : '<div class="card mut">🔒 ขณะนี้ไม่แสดงยอดเงินคงเหลือ (ตามมติคณะกรรมการ)</div>');
-  return alertV + me + searchBar() + qa + bal + `
+  return alertV + noticesCard(d) + me + searchBar() + qa + bal + `
   <div class="card"><b>ค่าส่วนกลางเดือน ${d.period}</b>
     <div class="row"><span>บ้านที่ชำระครอบคลุมเดือนนี้ ${d.collection.paid}/${d.collection.total} หลัง</span><b>${pct}%</b></div>
     <div class="track"><div class="bar" style="width:${pct}%"></div></div>
@@ -1696,7 +1787,7 @@ async function pinResetCard() {
 const needShift = () => ME && ME.role === 'guard' && !ME.admin && SET.guard_shift && !shiftOn();
 function renderShift() {
   if (!needShift()) return;
-  SHOWSEQ++; $('#nav').innerHTML = ''; $('#modes').innerHTML = '<button class="ex" onclick="exitApp()">ออกจากระบบ</button>';
+  SHOWSEQ++; $('#nav').innerHTML = ''; $('#modes').innerHTML = '<button class="ex" onclick="exitApp()" aria-label="ออกจากระบบ" title="ออกจากระบบ">🚪</button>';
   const first = !ME.hasPin;
   $('#app').innerHTML = `<div class="card"><h3>🛡️ เริ่มกะ</h3><p class="mut">${esc(ME.display_name || '')} · ใส่ PIN ครั้งเดียว ใช้งานได้ต่อเนื่อง ${esc(SET.guard_hours || 12)} ชั่วโมง ไม่ต้องเข้าระบบใหม่ระหว่างกะ<br>เปลี่ยนคน/จบงาน ให้กด "จบกะ" ทุกครั้ง โดยเฉพาะเครื่องกลางที่ป้อม</p>
     ${first ? `<label class="lb">ตั้ง PIN 4 หลัก (ครั้งแรก ห้ามเดาง่าย)</label><input id="sh_new" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><label class="lb">ใส่ PIN อีกครั้ง</label><input id="sh_new2" type="password" inputmode="numeric" maxlength="4" autocomplete="off">`
@@ -1740,9 +1831,11 @@ async function vNotifs() {
   };
   const items = NTF.items.map(it => `<div class="card"${it.unread ? ' style="border-left:4px solid var(--pri,#e03f8b)"' : ''}><div class="row"><b>${NT_ICON[it.g] || '🔔'} ${esc(it.label || 'แจ้งเตือน')}</b>${it.unread ? '<span class="badge pending">ใหม่</span>' : ''}</div>
     <small class="mut">${esc(dt(it.at))}</small><div style="white-space:pre-line;word-break:break-word">${esc(it.text)}</div>${goBtn(it)}</div>`).join('');
+  await mqLoad(true);   // ประกาศที่ยังไม่ได้อ่านอยู่บนสุดของหน้านี้
+  const un = MQ.items.map((x, i) => [x, i]).filter(([x]) => x.at > mqSeen()), annCard = un.length ? `<div class="card" style="border-left:4px solid var(--pri,#e03f8b)"><div class="row"><b>📢 ประกาศที่ยังไม่ได้อ่าน (${un.length})</b><button class="btn sec" style="width:auto" onclick="mqMarkSeen(true);show('notifs')">อ่านทั้งหมดแล้ว</button></div>${un.map(([x, i]) => `<div style="margin-top:6px"><a href="#" onclick="mqOpen(${i});return false"><b>${esc(x.t)}</b></a><br><small class="mut">${esc(dt(x.at))}</small></div>`).join('')}</div>` : '';
   const to = NTO + NTF.items.length;
   return `<div class="card"><b>🔔 การแจ้งเตือน</b><div class="mut">ทุกเรื่องที่ระบบแจ้งถึงคุณอยู่ที่นี่ แม้เรื่องนั้นไม่ได้ส่ง LINE · เห็นเฉพาะของคุณ · ลบอัตโนมัติเมื่อเก่าเกินกำหนด</div>${NTF.unread ? `<div class="mut">ใหม่ ${NTF.unread} รายการ</div>` : ''}</div>
-  ${items || emptyCard('ยังไม่มีการแจ้งเตือน')}
+  ${annCard}${items || emptyCard('ยังไม่มีการแจ้งเตือน')}
   ${NTF.total > 30 ? `<div class="row" style="gap:8px"><button class="btn sec" ${NTO ? '' : 'disabled'} onclick="NTO=Math.max(0,NTO-30);show('notifs')">ใหม่กว่า</button><button class="btn sec" ${to < NTF.total ? '' : 'disabled'} onclick="NTO+=30;show('notifs')">เก่ากว่า</button></div>` : ''}`;
 }
 function notifGo(v) {
@@ -2562,8 +2655,8 @@ function loadBankFile() { const f = $('#bk_file').files[0]; if (!f) return; cons
 
 /* ================= เมนูหลักนิติฯ / กรรมการ: การ์ดเมนูทั้งหมด · เลือกปุ่มแถบล่าง · จัดลำดับการ์ดเอง ================= */
 const STAFF_MENU = {
-  office: [['tasks', '📋', 'งานนิติฯ'], ['verify', '🧾', 'ตรวจสลิป'], ['finance', '📒', 'บัญชีบ้าน'], ['expenses', '💸', 'รายจ่าย'], ['books', '📚', 'สมุดบัญชี'], ['annual', '📊', 'รายงานประจำปี'], ['docs', '🗂️', 'ที่เก็บเอกสาร'], ['opening', '📥', 'รับมอบงาน / ข้อมูลยกมา'], ['archive', '🗄️', 'ข้อมูลเก็บถาวร'], ['tickets', '🔧', 'งานซ่อม/ร้องเรียน'], ['meetings', '📅', 'การประชุม'], ['votes', '🗳️', 'โหวต/สำรวจ'], ['admin', '⚙️', 'ประกาศ/ผู้ใช้/ตั้งค่า'], ['linetopics', '📨', 'การแจ้งเตือน (ในแอป/LINE)'], ['bank', '🏦', 'นำเข้าสเตตเมนต์'], ['parcels', '📦', 'พัสดุ'], ['pets', '🐾', 'สัตว์เลี้ยงหาย/พบ'], ['kb', '📖', 'คลังความรู้/ผู้ติดต่อ'], ['matrix', '⚖️', 'เงื่อนไขการอนุมัติ'], ['help', '❓', 'ศูนย์ช่วยเหลือ']],
-  committee: [['inbox', '✅', 'รออนุมัติ'], ['reports', '📊', 'รายงาน'], ['policy', '⚙️', 'ตั้งค่า'], ['meetings', '📅', 'ประชุม'], ['roster', '🏛️', 'กรรมการ'], ['inboxhist', '📜', 'ประวัติการอนุมัติ'], ['users', '👥', 'ผู้ใช้/สิทธิ์'], ['books', '📚', 'สมุดบัญชี'], ['annual', '📊', 'รายงานประจำปี'], ['docs', '🗂️', 'ที่เก็บเอกสาร'], ['archive', '🗄️', 'ข้อมูลเก็บถาวร'], ['pets', '🐾', 'สัตว์เลี้ยงหาย/พบ'], ['kb', '📖', 'คลังความรู้/ผู้ติดต่อ'], ['matrix', '⚖️', 'เงื่อนไขการอนุมัติ'], ['help', '❓', 'ศูนย์ช่วยเหลือ']]
+  office: [['tasks', '📋', 'งานนิติฯ'], ['verify', '🧾', 'ตรวจสลิป'], ['finance', '📒', 'บัญชีบ้าน'], ['expenses', '💸', 'รายจ่าย'], ['books', '📚', 'สมุดบัญชี'], ['annual', '📊', 'รายงานประจำปี'], ['docs', '🗂️', 'ที่เก็บเอกสาร'], ['opening', '📥', 'รับมอบงาน / ข้อมูลยกมา'], ['archive', '🗄️', 'ข้อมูลเก็บถาวร'], ['tickets', '🔧', 'งานซ่อม/ร้องเรียน'], ['meetings', '📅', 'การประชุม'], ['votes', '🗳️', 'โหวต/สำรวจ'], ['admin', '⚙️', 'ประกาศ/ผู้ใช้/ตั้งค่า'], ['linetopics', '📨', 'การแจ้งเตือน (ในแอป/LINE)'], ['bank', '🏦', 'นำเข้าสเตตเมนต์'], ['parcels', '📦', 'พัสดุ'], ['pets', '🐾', 'ประกาศชุมชน · สัตว์เลี้ยงหาย/แจ้งเหตุ'], ['kb', '📖', 'คลังความรู้/ผู้ติดต่อ'], ['matrix', '⚖️', 'เงื่อนไขการอนุมัติ'], ['help', '❓', 'ศูนย์ช่วยเหลือ']],
+  committee: [['inbox', '✅', 'รออนุมัติ'], ['reports', '📊', 'รายงาน'], ['policy', '⚙️', 'ตั้งค่า'], ['meetings', '📅', 'ประชุม'], ['roster', '🏛️', 'กรรมการ'], ['inboxhist', '📜', 'ประวัติการอนุมัติ'], ['users', '👥', 'ผู้ใช้/สิทธิ์'], ['books', '📚', 'สมุดบัญชี'], ['annual', '📊', 'รายงานประจำปี'], ['docs', '🗂️', 'ที่เก็บเอกสาร'], ['archive', '🗄️', 'ข้อมูลเก็บถาวร'], ['pets', '🐾', 'ประกาศชุมชน · สัตว์เลี้ยงหาย/แจ้งเหตุ'], ['kb', '📖', 'คลังความรู้/ผู้ติดต่อ'], ['matrix', '⚖️', 'เงื่อนไขการอนุมัติ'], ['help', '❓', 'ศูนย์ช่วยเหลือ']]
 };
 // จัดกลุ่มในหน้าเมนู ☰ (ผู้ใช้สั่ง: เมนูที่เกี่ยวข้องกันรวมหมวดเดียวกัน) · ลำดับในกลุ่มตามที่ผู้ใช้จัดเอง · เมนูใหม่ที่ไม่อยู่ในกลุ่มใดไปอยู่ "อื่นๆ"
 const STAFF_GRP = {
@@ -2976,7 +3069,7 @@ const HELP = {
   meetings: { a: 'res', t: 'การประชุม', w: 'ดูนัดประชุม วาระ รายงานที่รับรองแล้ว และเช็กอิน', s: ['ดูวัน เวลา สถานที่ และวาระ', 'เช็กอินเมื่อมาประชุม (นับองค์ประชุม)', 'อ่านรายงานการประชุมที่กรรมการรับรองแล้ว'], k: [['องค์ประชุม', 'จำนวนหลังคาเรือนขั้นต่ำที่ต้องมา']] },
   votes: { a: 'res', t: 'โหวต / สำรวจความเห็น', w: 'ลงคะแนนเรื่องที่ที่ประชุมเปิดให้โหวต', s: ['เลือกตัวเลือกแล้วกดยืนยัน', '1 บ้าน 1 เสียง (บัญชีใดบัญชีหนึ่งของบ้านลงได้)'], k: [] },
   requests: { a: 'res', t: 'ขอบัตร / สติกเกอร์', w: 'ขอบัตรเข้า-ออกหรือสติกเกอร์รถเพิ่ม/ทดแทน', s: ['เลือกประเภทและจำนวน', 'ชำระตามราคาที่ประกาศ แล้วแนบสลิป', 'รอนิติฯ ดำเนินการ'], k: [] },
-  pets: { a: 'res', t: 'สัตว์เลี้ยงหาย / พบสัตว์หลง', w: 'ประกาศตามหาสัตว์เลี้ยงที่หายไป หรือแจ้งว่าพบสัตว์หลงในหมู่บ้าน เห็นเฉพาะในแอป (ไม่ส่ง LINE ถึงทุกบ้าน) ประกาศซ่อนเองหลัง 30 วัน', s: ['กด "ประกาศใหม่" เลือกว่าหายหรือพบ แนบรูป ระบุบริเวณ', 'ใส่เบอร์โทรเฉพาะเมื่อยินดีให้ลูกบ้านติดต่อโดยตรง (ไม่ใส่ก็ได้ ติดต่อผ่านนิติฯ)', 'เมื่อเจอแล้วกด "เจอแล้ว" เพื่อปิดประกาศ'], k: [] },
+  pets: { a: 'res', t: 'ประกาศชุมชน · สัตว์เลี้ยงหาย/แจ้งเหตุ', w: 'ประกาศตามหาสัตว์เลี้ยงที่หายไป หรือแจ้งว่าพบสัตว์หลงในหมู่บ้าน เห็นเฉพาะในแอป (ไม่ส่ง LINE ถึงทุกบ้าน) ประกาศซ่อนเองหลัง 30 วัน', s: ['กด "ประกาศใหม่" เลือกว่าหายหรือพบ แนบรูป ระบุบริเวณ', 'ใส่เบอร์โทรเฉพาะเมื่อยินดีให้ลูกบ้านติดต่อโดยตรง (ไม่ใส่ก็ได้ ติดต่อผ่านนิติฯ)', 'เมื่อเจอแล้วกด "เจอแล้ว" เพื่อปิดประกาศ'], k: [] },
   parcels: { a: 'res', t: 'พัสดุที่ป้อมยาม', w: 'พัสดุที่ รปภ. รับฝากไว้ให้บ้านคุณ', s: ['มีพัสดุ จะได้ LINE พร้อมรูป', 'ไปรับที่ป้อม รปภ. แล้ว รปภ.กด "ลูกบ้านรับแล้ว"'], k: [] },
   kb: { a: 'all', t: 'คลังความรู้ / ผู้ติดต่อ', w: 'เบอร์โทรและข้อมูลที่ใช้บ่อย เช่น ป้อม รปภ. แม่บ้าน สำนักงานที่ดิน อบต. ธนาคาร ไม้กั้น รถกระเช้า เบอร์ฉุกเฉิน', s: ['พิมพ์ค้นหา หรือแตะหมวด', 'แตะเบอร์เพื่อโทร แตะแผนที่เพื่อนำทาง', 'กรรมการ/นิติฯ กด "เพิ่ม" หรือ "แก้ไข" ได้ทันที ไม่ต้องรออนุมัติ'], k: [['เห็นเฉพาะกรรมการ/นิติฯ', 'ข้อมูลที่ลูกบ้านไม่เห็น เช่น บริษัท รปภ. และรายชื่อ รปภ.'], ['[__]', 'ช่องที่ยังไม่ได้กรอก']] },
   matrix: { a: 'all', t: 'เงื่อนไขการอนุมัติ', w: 'บอกว่าเรื่องใดต้องให้กรรมการกี่ท่านอนุมัติ', s: ['กรรมการ 1 ท่าน: เรื่องทั่วไปที่ไม่เกี่ยวกับเงิน ไม่เปลี่ยนนโยบาย ไม่เซนซิทีฟ เช่น ผู้รับเหมาวันอาทิตย์', 'หลายท่าน: การเงิน นโยบาย และเรื่องเซนซิทีฟ', 'ระบบกำหนดระดับจากประเภทรายการ ผู้ขอเลือกเองไม่ได้'], k: [] },
