@@ -339,6 +339,13 @@ nav button{font-size:12px}
 }
 /* เมาส์/คีย์บอร์ด (จอ ≥900px): ปุ่มโหมดสูง 36–40px แถวเดียวกัน ไม่ใหญ่เกินจำเป็น */
 @media(pointer:fine){body.desk #modes button{min-height:36px;padding:4px 14px}body.desk #modes .lockb{width:38px;height:36px}}
+
+/* ===== แถบล่าง: ป้ายบรรทัดเดียว สั้น · ไอคอนเล็กลง ไม่ล้น (แม้ LINE ขยายตัวอักษร) ===== */
+nav button em{font-style:normal;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:15px}
+nav button{font-size:12px;white-space:nowrap}
+nav button span{font-size:18px;padding:1px 8px;line-height:22px}
+nav button.fab{flex:0 0 62px}
+nav button.fab span{width:48px;height:48px;margin-top:-24px;font-size:28px;padding:0;line-height:1}
 </style>
 </head>
 <body>
@@ -745,11 +752,12 @@ function quickToggle(k) {
 function quickReset() { try { localStorage.removeItem(qKey()); } catch (e) {} quickEdit(); }
 function renderNav() {
   const nk = navKey(CUR);
-  const mk = ([k, ic, t]) => `<button id="tab_${k}" class="${k === nk ? 'on' : ''}" onclick="show('${k}')"><span>${ic}<i class="bd" id="bd_${k}"></i></span>${t}</button>`;
+  const NAVSHORT = { gate: 'รถ', more: 'เมนู' };   // ชื่อสั้นบนแถบล่าง (ชื่อเต็มยังใช้ในการค้นหา/หน้าอื่น)
+  const mk = ([k, ic, t]) => `<button id="tab_${k}" class="${k === nk ? 'on' : ''}" onclick="show('${k}')"><span>${ic}<i class="bd" id="bd_${k}"></i></span><em>${MODE === 'resident' && NAVSHORT[k] ? NAVSHORT[k] : t}</em></button>`;
   let h;
   if (MODE === 'resident') {   // ลูกบ้าน: 4 ปุ่ม + ปุ่ม ＋ กลาง (แจ้งซ่อมอยู่ใน ＋ · หน้า tickets ยังเปิดได้ตามเดิม)
     const vis = tabsOf(MODE).filter(t => t[0] !== 'tickets');
-    h = vis.slice(0, 2).map(mk).join('') + `<button id="tab_fab" class="fab ${nk === 'fab' ? 'on' : ''}" onclick="openQuick()" aria-label="ทางลัดด่วน"><span>＋</span>ทำรายการ</button>` + vis.slice(2).map(mk).join('');
+    h = vis.slice(0, 2).map(mk).join('') + `<button id="tab_fab" class="fab ${nk === 'fab' ? 'on' : ''}" onclick="openQuick()" aria-label="ทางลัดด่วน"><span>＋</span><em>ด่วน</em></button>` + vis.slice(2).map(mk).join('');
   } else if (isStaffNav(MODE)) {   // นิติฯ/กรรมการ: ปุ่มที่ผู้ใช้เลือก (สูงสุด 4) + ปุ่ม เมนู ท้ายแถบ
     h = staffPref(MODE).bar.map(k => staffItem(MODE, k)).map(mk).join('') + mk([STAFF_MENU_ID[MODE], '☰', 'เมนู']);
   } else h = tabsOf(MODE).map(mk).join('');
@@ -758,7 +766,8 @@ function renderNav() {
   updNavH();
 }
 /* วัดความสูงแถบเมนูล่างจริง → --navh (ปุ่มช่วยเหลือลอยและพื้นที่ท้ายหน้าใช้ค่านี้ ไม่ทับเมนูไม่ว่าอีโมจิ/ฟอนต์/ safe-area ของ iOS-Android จะสูงเท่าไร) */
-function updNavH() { const n = document.getElementById('nav'); if (n) document.documentElement.style.setProperty('--navh', n.offsetHeight + 'px'); }
+function updNavH() { const n = document.getElementById('nav'); if (n) document.documentElement.style.setProperty('--navh', Math.round(n.getBoundingClientRect().height) + 'px'); }
+try { const nv = document.getElementById('nav'); if (nv && window.ResizeObserver) new ResizeObserver(updNavH).observe(nv); } catch (e) {}   // แถบล่างเปลี่ยนความสูงเอง (ฟอนต์โหลด/ป้ายเปลี่ยน) ให้ตามทันที
 window.addEventListener('resize', updNavH); window.addEventListener('orientationchange', () => setTimeout(updNavH, 200));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(updNavH);
 // ตรวจชนิดอุปกรณ์: จอกว้าง ≥ 900px (คอมพิวเตอร์/แท็บเล็ตแนวนอน) ใช้เลย์เอาต์กว้าง · นอกนั้นเป็นมือถือ · data-dev = win/mac/linux/ios/android (ไว้ปรับแต่ง/ตรวจ)
