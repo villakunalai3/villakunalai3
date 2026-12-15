@@ -290,6 +290,19 @@ body.desk .card{max-width:100%}
 @keyframes mqmove{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){#mq .mqx{animation:none;padding-left:0;overflow:hidden;text-overflow:ellipsis;display:block}}
 #modes .ex{font-size:18px;padding:2px 10px;line-height:1.3;min-height:34px}
+
+/* ===== Audit ข้อ 3/5: ช่องกรอก ≥16px (กัน iOS ซูมเอง) · พื้นที่แตะ ≥44px บนจอสัมผัส · กันหน้าเด้งยืด ===== */
+html,body{overscroll-behavior-y:contain}
+input,select,textarea,.sinl .sbar input,input[type=file],.gate input:not([type=file]){font-size:16px}
+@media(pointer:coarse){
+  #modes{gap:8px}
+  #modes button,#modes .ex,#modes .lk{min-height:44px;min-width:44px}
+  #modes .lockb{width:44px;height:44px}
+  nav button{min-height:52px;font-size:12px}
+  .ne button,.qh button,.schips button,.swatches button{min-height:44px;min-width:44px}
+  #mq .mqt,#mq .mqn,#mq .mqm{min-height:44px;min-width:44px}
+  #bell{position:relative}#bell::after{content:"";position:absolute;inset:-8px}
+}
 </style>
 </head>
 <body>
@@ -369,6 +382,15 @@ const $ = s => document.querySelector(s);
 const OPENST = ['unpaid','partial'];
 const isLate = i => OPENST.includes(i.status) && i.due_date < new Date().toLocaleDateString('sv-SE');
 const invBadge = i => isLate(i) ? '<span class="badge late">ค้างจ่าย</span>' : badge(i.status);
+
+/* ===== ลิงก์ภายนอกในแอป LINE: เปิดด้วยเบราว์เซอร์ภายนอก (ไม่งั้นบางหน้า/ไฟล์เปิดไม่ได้) ===== */
+function inLineApp() { try { return !!(window.liff && liff.isInClient && liff.isInClient()); } catch (e) { return false; } }
+document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('a[href]'); if (!a || ev.defaultPrevented) return;
+  const h = a.getAttribute('href') || ''; if (!/^https?:\/\//i.test(h) || !inLineApp()) return;
+  try { if (new URL(h).origin === location.origin) return; } catch (e) { return; }
+  ev.preventDefault(); try { liff.openWindow({ url: h, external: true }); } catch (e) { window.open(h, '_blank'); }
+});
 function toast(m, err, ms) { const t = $('#toast'); t.textContent = m; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', ms || 4000); }
 window.alert = m => toast(String(m), /ไม่สำเร็จ|ไม่ถูกต้อง|ไม่มีสิทธิ์|กรุณา/.test(m));
 function closeModal() { GO = null; $('#modal').style.display = 'none'; $('#mbody').innerHTML = ''; $('#mbody').classList.remove('top'); }
@@ -378,7 +400,7 @@ async function viewFile(id) {
     const f = await api('getFile', { id });
     const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], { type: f.mime }));
     $('#mbody').innerHTML = (f.mime.startsWith('image/') ? `<img src="${url}" style="margin:0;width:100%">` : `<p>📄 ${esc(f.name)}</p>`) +
-      `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${url}" download="${esc(f.name)}" target="_blank">ดาวน์โหลด / เปิดไฟล์</a><button class="btn sec" onclick="closeModal()">ปิด</button>`;
+      `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${url}" download="${esc(f.name)}" target="_blank">ดาวน์โหลด / เปิดไฟล์</a>${inLineApp() ? '<p class="mut" style="font-size:13px">ถ้าดาวน์โหลดไม่ได้ในแอป LINE ให้กดปุ่ม ⋮ มุมขวาบน แล้วเลือก "เปิดในเบราว์เซอร์"</p>' : ''}<button class="btn sec" onclick="closeModal()">ปิด</button>`;
     $('#modal').style.display = 'block'; $('#toast').style.display = 'none';
   } catch (e) { toast('ไม่สำเร็จ: ' + e.message, true); }
 }
@@ -1254,7 +1276,7 @@ async function vExpenses() {
   EXPS = list;
   let h = '';
   if (ISOFF()) h += `<div class="card"><b>บันทึกรายจ่าย / ขอเบิก</b>
-    <label class="lb">ประเภทการจ่าย</label><select id="e_mode" onchange="expMode()"><option value="manual">ขอเบิก (ต้องอนุมัติก่อนจ่าย)</option><option value="petty">เงินสดย่อย (ไม่เกิน ${baht(SET.petty)} บาท)</option><option value="auto">หักบัญชีอัตโนมัติ (ไม่ต้องอนุมัติ)</option></select>
+    <label class="lb">ประเภทการจ่าย</label><select id="e_mode" onchange="expMode()"><option value="manual">ขอเบิก (ต้องอนุมัติก่อนจ่าย)</option><option value="petty">เงินสดย่อย${SET.petty ? ' (ไม่เกิน ' + baht(SET.petty) + ' บาท)' : ''}</option><option value="auto">หักบัญชีอัตโนมัติ (ไม่ต้องอนุมัติ)</option></select>
     <select id="e_cat">${CATS.map(c => `<option>${c}</option>`).join('')}</select>
     <input id="e_desc" placeholder="รายละเอียด"><input id="e_vendor" placeholder="ผู้รับเงิน/ร้านค้า">
     <input id="e_amt" type="number" step="0.01" placeholder="จำนวนเงิน (บาท)">
