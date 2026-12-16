@@ -26,7 +26,7 @@
    API_URL : ลิงก์ Apps Script ที่ลงท้ายด้วย /exec
    เก็บเครื่องหมาย ' ไว้ครบ และให้ const CONFIG อยู่บรรทัดเดียว
    ============================================================ */
-const CONFIG = { LIFF_ID: '2012507801-kwzVupeV', API_URL: 'https://script.google.com/macros/s/AKfycbzwkZzyN8_9KtgDTJutXjemDldIpSXaZ6Ie_ETuYHY44iTUTH-rgtM2nftlEZguZK10/exec' };
+const CONFIG = { LIFF_ID: 'ใส่_LIFF_ID', API_URL: 'ใส่_URL_Apps_Script_ที่ลงท้ายด้วย_/exec' };
 </script>
 <script>
 // ตัวเฝ้าเปิดแอป: ถ้าหน้าไม่ขึ้นภายใน 12 วินาที หรือมี error ให้แสดงสาเหตุแทนหน้าขาว
@@ -344,8 +344,8 @@ nav button{font-size:12px}
 nav button em{font-style:normal;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:15px}
 nav button{font-size:12px;white-space:nowrap}
 nav button span{font-size:18px;padding:1px 8px;line-height:22px}
-nav button.fab{flex:0 0 62px}
-nav button.fab span{width:48px;height:48px;margin-top:-24px;font-size:28px;padding:0;line-height:1}
+nav button.fab{flex:0 0 56px}
+nav button.fab span{width:38px;height:38px;margin-top:-14px;font-size:24px;padding:0;line-height:1}
 </style>
 </head>
 <body>
@@ -730,7 +730,7 @@ async function exitApp() {   // ออกจากระบบ: ล็อกโ�
   SHOWSEQ++; $('#nav').innerHTML = ''; $('#modes').innerHTML = ''; const f = document.getElementById('helpfab'); if (f) f.hidden = true;
   $('#app').innerHTML = '<div class="card"><h3>ออกจากระบบแล้ว</h3><p class="mut">ปิดแท็บนี้ได้เลย หรือกดปุ่มด้านล่างเพื่อเข้าสู่ระบบอีกครั้ง</p><button class="btn" onclick="location.reload()">เข้าสู่ระบบอีกครั้ง</button></div>';
 }
-const QDEF = ['annual', 'tickets', 'meetings', 'kb'];   // ค่าเริ่มต้นของปุ่ม ＋ (ผู้ใช้เลือกเองได้ เก็บในเครื่อง quick_pref:<sub>)
+const QDEF = ['annual', 'tickets', 'meetings', 'kb', 'votes', 'requests'];   // ค่าเริ่มต้นของปุ่ม ＋ (ผู้ใช้เลือกเองได้ เก็บในเครื่อง quick_pref:<sub>)
 const qpool = () => [['tickets', '🔧', 'แจ้งซ่อม'], ['pay', '💳', 'ชำระเงิน / แนบสลิป'], ['gate', '🚗', 'รถเข้า-ออก/ผู้มาติดต่อ']].concat(RES_MENU);
 const qKey = () => meKey().replace('me_cache:', 'quick_pref:');
 function quickPref() {
