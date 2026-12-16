@@ -658,7 +658,7 @@ function toggleLock() {
 /* ================= ค้นหาเมนู (ช่วยคนหาเมนูไม่เจอ · ทำงานในเครื่องทั้งหมด ไม่เรียกเซิร์ฟเวอร์ ไม่เก็บอะไรลงชีต) ================= */
 const SKW = {
   omore: 'เมนู เมนูทั้งหมด จัดเรียงเมนู แถบเมนู ปักเมนู อื่นๆ', cmore: 'เมนู เมนูทั้งหมด จัดเรียงเมนู แถบเมนู ปักเมนู',
-  home: 'หน้าแรก ยอดค้าง บิล สรุป', pay: 'จ่ายเงิน ชำระ ค่าส่วนกลาง สลิป โอน ใบเสร็จ qr พร้อมเพย์ แพ็กเกจ ส่วนลด ค้างชำระ', gate: 'รถ ผู้มาติดต่อ แขก ผู้รับเหมา ปล่อยรถ อนุญาตรถออก ช่าง บัตร ลงทะเบียนล่วงหน้า วันอาทิตย์',
+  home: 'หน้าแรก ยอดค้าง บิล สรุป', pay: 'จ่ายเงิน ชำระ ค่าส่วนกลาง สลิป โอน ใบเสร็จ qr พร้อมเพย์ แพ็กเกจ ส่วนลด ค้างชำระ', gate: 'รถ ผู้มาติดต่อ ผู้รับเหมา ปล่อยรถ อนุญาตรถออก ช่าง บัตร ลงทะเบียนล่วงหน้า วันอาทิตย์',
   tickets: 'ซ่อม แจ้งซ่อม ร้องเรียน ไฟดับ ไฟทางเดิน ขอดูกล้อง กล้องวงจรปิด cctv ปัญหา เสีย รั่ว ถนน', more: 'เมนูทั้งหมด เมนูอื่น',
   house: 'อนุมัติบัญชีสำรอง บัญชีสำรอง ยืนยันสมาชิก เพิ่มสมาชิก ถอดสมาชิก ลบบัญชี คนในบ้าน แก้ชื่อ ชื่อผิด นามสกุล แจ้งเตือน line', pets: 'สัตว์เลี้ยง หมา สุนัข แมว หาย พบ สัตว์หลง ตามหา ประกาศ',
   meetings: 'ประชุม วาระ รายงานประชุม มติ', votes: 'โหวต สำรวจ ความเห็น ลงมติ', requests: 'บัตร สติกเกอร์ ขอบัตร', parcels: 'พัสดุ ของ ไปรษณีย์ ป้อม', annual: 'รายงานประจำปี งบประมาณ รายรับ รายจ่าย',
@@ -731,7 +731,7 @@ async function exitApp() {   // ออกจากระบบ: ล็อกโ�
   $('#app').innerHTML = '<div class="card"><h3>ออกจากระบบแล้ว</h3><p class="mut">ปิดแท็บนี้ได้เลย หรือกดปุ่มด้านล่างเพื่อเข้าสู่ระบบอีกครั้ง</p><button class="btn" onclick="location.reload()">เข้าสู่ระบบอีกครั้ง</button></div>';
 }
 const QDEF = ['annual', 'tickets', 'meetings', 'kb'];   // ค่าเริ่มต้นของปุ่ม ＋ (ผู้ใช้เลือกเองได้ เก็บในเครื่อง quick_pref:<sub>)
-const qpool = () => [['tickets', '🔧', 'แจ้งซ่อม'], ['pay', '💳', 'ชำระเงิน / แนบสลิป'], ['gate', '🚗', 'รถเข้า-ออก / แขก']].concat(RES_MENU);
+const qpool = () => [['tickets', '🔧', 'แจ้งซ่อม'], ['pay', '💳', 'ชำระเงิน / แนบสลิป'], ['gate', '🚗', 'รถเข้า-ออก/ผู้มาติดต่อ']].concat(RES_MENU);
 const qKey = () => meKey().replace('me_cache:', 'quick_pref:');
 function quickPref() {
   const all = qpool().map(x => x[0]); let p = null; try { p = JSON.parse(localStorage.getItem(qKey()) || 'null'); } catch (e) {}
@@ -757,7 +757,7 @@ function renderNav() {
   let h;
   if (MODE === 'resident') {   // ลูกบ้าน: 4 ปุ่ม + ปุ่ม ＋ กลาง (แจ้งซ่อมอยู่ใน ＋ · หน้า tickets ยังเปิดได้ตามเดิม)
     const vis = tabsOf(MODE).filter(t => t[0] !== 'tickets');
-    h = vis.slice(0, 2).map(mk).join('') + `<button id="tab_fab" class="fab ${nk === 'fab' ? 'on' : ''}" onclick="openQuick()" aria-label="ทางลัดด่วน"><span>＋</span><em>ด่วน</em></button>` + vis.slice(2).map(mk).join('');
+    h = vis.slice(0, 2).map(mk).join('') + `<button id="tab_fab" class="fab ${nk === 'fab' ? 'on' : ''}" onclick="openQuick()" aria-label="ทางลัดด่วน"><span>＋</span><em>เมนูลัด</em></button>` + vis.slice(2).map(mk).join('');
   } else if (isStaffNav(MODE)) {   // นิติฯ/กรรมการ: ปุ่มที่ผู้ใช้เลือก (สูงสุด 4) + ปุ่ม เมนู ท้ายแถบ
     h = staffPref(MODE).bar.map(k => staffItem(MODE, k)).map(mk).join('') + mk([STAFF_MENU_ID[MODE], '☰', 'เมนู']);
   } else h = tabsOf(MODE).map(mk).join('');
