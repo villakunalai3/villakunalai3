@@ -26,7 +26,7 @@
    API_URL : ลิงก์ Apps Script ที่ลงท้ายด้วย /exec
    เก็บเครื่องหมาย ' ไว้ครบ และให้ const CONFIG อยู่บรรทัดเดียว
    ============================================================ */
-const CONFIG = { LIFF_ID: 'ใส่_LIFF_ID', API_URL: 'ใส่_URL_Apps_Script_ที่ลงท้ายด้วย_/exec' };
+const CONFIG = { LIFF_ID: '2012507801-kwzVupeV', API_URL: 'https://script.google.com/macros/s/AKfycbzwkZzyN8_9KtgDTJutXjemDldIpSXaZ6Ie_ETuYHY44iTUTH-rgtM2nftlEZguZK10/exec' };
 </script>
 <script>
 // ตัวเฝ้าเปิดแอป: ถ้าหน้าไม่ขึ้นภายใน 12 วินาที หรือมี error ให้แสดงสาเหตุแทนหน้าขาว
@@ -345,7 +345,7 @@ nav button em{font-style:normal;display:block;max-width:100%;overflow:hidden;tex
 nav button{font-size:12px;white-space:nowrap}
 nav button span{font-size:18px;padding:1px 8px;line-height:22px}
 nav button.fab{flex:0 0 56px}
-nav button.fab span{width:38px;height:38px;margin-top:-14px;font-size:24px;padding:0;line-height:1}
+nav button.fab span{width:30px;height:30px;margin-top:0;font-size:22px;padding:0;line-height:1;box-shadow:0 2px 6px color-mix(in srgb,var(--pri) 35%,transparent)}
 </style>
 </head>
 <body>
@@ -491,7 +491,7 @@ document.addEventListener('click', e => {
 let REQSEQ = 0;   // นับคำขอที่เริ่มส่ง (ใช้ปล่อยปุ่มที่ล็อกไว้ทันทีเมื่อคำขอของปุ่มนั้นเสร็จ)
 const ACTIVE = new Set();   // รหัสคำขอที่ยังค้าง (ปุ่มที่กดแล้วรอเฉพาะคำขอที่เริ่มหลังกด ไม่รอคำขอพื้นหลังอื่น)
 function busyBar(d, id) { if (d > 0) { REQSEQ++; ACTIVE.add(REQSEQ); } else ACTIVE.delete(id); INFLIGHT = Math.max(0, INFLIGHT + d); document.body.classList.toggle('loading', INFLIGHT > 0); }
-const READ_ACTIONS = new Set(['me', 'ledger', 'reconcileOut', 'pinResetRequests', 'arrearsList', 'listReleases', 'listExceptions', 'approvalMatrix', 'sysStatus', 'featuresView', 'adminLog', 'annualReport', 'annualPublished', 'getThumbs', 'listContacts', 'openingView', 'listAssets', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'listBank', 'houseBalances', 'houseAccount',
+const READ_ACTIONS = new Set(['me', 'garbageInfo', 'ledger', 'reconcileOut', 'pinResetRequests', 'arrearsList', 'listReleases', 'listExceptions', 'approvalMatrix', 'sysStatus', 'featuresView', 'adminLog', 'annualReport', 'annualPublished', 'getThumbs', 'listContacts', 'openingView', 'listAssets', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
   'evidence', 'reports', 'roster', 'listInside', 'listGuests', 'houseLookup', 'settingsView', 'bankStatus', 'qrPreview', 'userPicker', 'listUsers', 'inboxHistory', 'listDocs', 'myProfile', 'receiptPreview', 'lineTopicsView', 'myNotifs', 'notifCount', 'shiftStatus', 'listArchive', 'viewArchiveInfo', 'getFile', 'payOptions', 'batch']);
 // วัดเวลาจริงของแต่ละคำขอ (เครื่องผู้ใช้ ↔ เซิร์ฟเวอร์) เก็บ 60 รายการล่าสุด ดูได้ที่ ผู้ดูแลระบบ → ความพร้อม
@@ -521,7 +521,7 @@ async function post(action, data) {
 function meKey() { let sub = ''; try { sub = (liff.getDecodedIDToken() || {}).sub || ''; } catch (e) {} return 'me_cache:' + sub; }   // แยกตามบัญชี LINE
 // รวมคำขออ่านที่เกิดพร้อมกัน (เช่น Promise.all ในหน้าเดียว หรือ me + หน้าแรกตอนเปิดแอป) เป็นคำขอเดียวอัตโนมัติ
 // เซิร์ฟเวอร์ยืนยันตัวตนครั้งเดียวและอ่านแต่ละชีตครั้งเดียว · รายการต้องตรงกับ BATCH_OK ใน Code.gs
-const BATCHABLE = new Set(['me', 'ledger', 'reconcileOut', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'arrearsList', 'listBank', 'houseBalances', 'houseAccount',
+const BATCHABLE = new Set(['me', 'garbageInfo', 'ledger', 'reconcileOut', 'dashboard', 'myAccount', 'myVisits', 'inbox', 'listTasks', 'pendingPayments', 'proxyQueue', 'listPets', 'arrearsList', 'listBank', 'houseBalances', 'houseAccount',
   'listAdjustments', 'myRequests', 'listTickets', 'listParcels', 'listExpenses', 'listRecurring', 'listAgendas', 'listMeetings', 'listCreditMoves', 'voteItem',
   'reports', 'roster', 'listInside', 'listReleases', 'listExceptions', 'approvalMatrix', 'listGuests', 'houseLookup', 'bankStatus', 'userPicker', 'listUsers', 'listDocs', 'myProfile', 'inboxHistory', 'pinResetRequests',
   'sysStatus', 'featuresView', 'adminLog', 'notifCount', 'myNotifs', 'shiftStatus', 'annualReport', 'annualPublished', 'getThumbs', 'payOptions', 'listContacts', 'settingsView', 'openingView', 'listAssets', 'viewArchiveInfo']);
@@ -851,11 +851,12 @@ function mqOpen(i) {
   const it = MQ.items[i]; if (!it) return; mqMarkSeen(false, i);
   modal(`<h3>📢 ${esc(it.t)}</h3><small class="mut">${esc(dt(it.at))}</small><p style="white-space:pre-line;word-break:break-word">${esc(it.b || '')}</p>${it.f ? `<p>${privLink(it.f, '📎 ' + esc(it.fn || 'เอกสารแนบ'))}</p>` : ''}<button class="btn sec" onclick="closeModal()">ปิด</button>`);
 }
+function mqGarbage(d) { const a = d && d.garbage && d.garbage.alert; return a ? [{ t: '🗑️ ' + a.text, b: a.skip ? 'ขออภัยในความไม่สะดวก' : (d.garbage.note || ''), at: a.at }] : []; }
 function mqFeed(d) {
   if (!d || !Array.isArray(d.announcements) || !ME || !modesOf().includes('resident')) return;
   try { MQ.min = !!localStorage.getItem(mqKey('mq_min')); } catch (e) {}
   const was = MQ.items.map(x => x.at).join(); MQ.at = Date.now();
-  MQ.items = d.announcements.map(a => ({ t: a.title, b: a.body, at: a.created_at, f: a.file_id, fn: a.file_name }));
+  MQ.items = mqGarbage(d).concat(d.announcements.map(a => ({ t: a.title, b: a.body, at: a.created_at, f: a.file_id, fn: a.file_name })));
   if (MQ.items.map(x => x.at).join() !== was || !document.getElementById('mq_x')) mqRender(); else mqPaint();
 }
 async function mqLoad(force) {
@@ -863,7 +864,7 @@ async function mqLoad(force) {
   if (!force && Date.now() - MQ.at < 120000) return; MQ.at = Date.now();
   try { MQ.min = !!localStorage.getItem(mqKey('mq_min')); } catch (e) {}
   try { const d = await api('dashboard', { as: 'resident' }), was = MQ.items.map(x => x.at).join();
-    MQ.items = (d.announcements || []).map(a => ({ t: a.title, b: a.body, at: a.created_at, f: a.file_id, fn: a.file_name }));
+    MQ.items = mqGarbage(d).concat((d.announcements || []).map(a => ({ t: a.title, b: a.body, at: a.created_at, f: a.file_id, fn: a.file_name })));
     if (MQ.items.map(x => x.at).join() !== was || !document.getElementById('mq_x')) mqRender(); else mqPaint(); } catch (e) {}
 }
 setInterval(() => { if (!document.hidden && ME && ME.role) mqLoad(); }, 300000);
@@ -1677,8 +1678,18 @@ function visitCard(v, acts) {
 }
 const privacyNote = () => { const r = SET.retention || { visit: 90, service: 30, id: 30 };
   return `<div class="note">🔒 <b>ข้อมูลรูปถ่าย (PDPA)</b> ระบบถ่ายรูปป้ายทะเบียนเพื่อความปลอดภัยของหมู่บ้าน เก็บรถผู้มาติดต่อ/ผู้รับเหมา ${r.visit} วัน · รถบริการ ${r.service} วัน · รูปบัตรประชาชน (เฉพาะกรณีปล่อยรถโดยลูกบ้านไม่อนุมัติ) ${r.id} วัน แล้วลบอัตโนมัติ · เห็นได้เฉพาะ รปภ. กรรมการ นิติฯ และเจ้าของบ้านที่เกี่ยวข้อง (รูปบัตรประชาชนเห็นได้เฉพาะกรรมการ/นิติฯ)</div>`; };
+function garbageCard(g) {
+  const staff = ME && ['committee', 'manager'].includes(ME.role), fd = x => `${esc(x.dow)}ที่ ${esc(String(x.date).slice(8, 10) * 1)}/${esc(String(x.date).slice(5, 7) * 1)}`;
+  const nt = (g.notes || []).map(x => `<div class="row"><span>${x.kind === 'skip' ? '🚫 <b>งดเก็บ</b>' : '➕ <b>เก็บเพิ่ม</b>'} ${fd(x)}${x.reason ? `<br><small class="mut">${esc(x.reason)}</small>` : ''}</span>${staff ? `<button class="btn sec" style="width:auto" onclick="act('garbageDelete',{id:'${esc(x.id)}'},'ลบแล้ว')">ลบ</button>` : ''}</div>`).join('');
+  const form = staff ? `<details style="margin-top:8px"><summary><b>✏️ ประกาศเปลี่ยนแปลง/งดเก็บ</b></summary><label class="lb">ประเภท</label><select id="gb_kind"><option value="skip">รถไม่เข้าเก็บขยะ (ต้องระบุสาเหตุ)</option><option value="extra">รถเข้าเก็บเพิ่ม/เปลี่ยนวัน</option></select>
+    <label class="lb">วันที่</label><input id="gb_date" type="date" value="${esc(addDaysStr(today(), 1))}" min="${esc(today())}"><input id="gb_reason" placeholder="สาเหตุ เช่น รถเสีย / วันหยุดนักขัตฤกษ์ / น้ำท่วม">
+    <button class="btn" onclick="act('garbageSave',{kind:val('gb_kind'),date:val('gb_date'),reason:val('gb_reason')},'บันทึกแล้ว ลูกบ้านจะเห็นบนแถบประกาศล่วงหน้า 1 วัน')">บันทึก</button></details>` : '';
+  return `<h4>🗑️ รถเก็บขยะ</h4><div class="card">${g.days.length ? `<div>รถเข้าเก็บขยะประจำสัปดาห์: <b>${g.days.map(x => 'วัน' + esc(x)).join(' · ')}</b></div>${g.next ? `<div class="mut">ครั้งถัดไป: <b>${fd(g.next)}</b>${g.next.kind === 'extra' ? ' (เก็บเพิ่ม)' : ''}</div>` : ''}` : '<div class="mut">นิติฯ ยังไม่ได้ประกาศวันที่รถเก็บขยะเข้า</div>'}
+    ${nt ? `<div style="margin-top:6px"><b>ประกาศจากนิติฯ</b>${nt}</div>` : ''}
+    <div class="note" style="margin-top:8px">ระบบจะแจ้งบนแถบประกาศล่วงหน้า 1 วัน ${esc(g.note || '')}</div>${form}</div>`;
+}
 async function vGate() {
-  const [v, g, ex, mx] = await Promise.all([api('myVisits'), api('listGuests'), api('listExceptions'), api('approvalMatrix')]);
+  const [v, g, ex, mx, gb] = await Promise.all([api('myVisits'), api('listGuests'), api('listExceptions'), api('approvalMatrix'), api('garbageInfo')]);
   const dec = id => `<div class="row" style="gap:8px"><button class="btn" onclick="act('decideVisit',{id:'${id}',ok:true},'อนุญาตแล้ว แจ้ง รปภ.แล้ว')">อนุญาตให้ออก</button><button class="btn sec" onclick="act('decideVisit',{id:'${id}',ok:false},'แจ้ง รปภ.ว่าไม่อนุญาต')">ไม่อนุญาต / ไม่รู้จัก</button></div>`;
   return `<h4>รอคุณอนุญาตให้ออก (${v.waiting.length})</h4>${v.waiting.map(x => visitCard(x, dec(x.id))).join('') || '<div class="card mut">ไม่มีรายการรอ</div>'}
   <div class="card"><b>ลงทะเบียนผู้มาติดต่อล่วงหน้า</b><div class="mut">ผู้มาติดต่อที่ลงทะเบียนไว้ เข้า-ออกได้ทันที ไม่ต้องรออนุมัติ และไม่ใช้โควตา LINE</div>
@@ -1688,7 +1699,7 @@ async function vGate() {
     ${g.filter(x => x.kind !== 'contractor').map(x => `<div class="row"><span><b>${esc(x.plate)}</b> • ${esc(x.name)} <small class="mut">(${esc(x.valid_date)})</small></span><button class="btn sec" style="width:auto" onclick="act('deleteGuest',{id:'${x.id}'})">ลบ</button></div>`).join('')}</div>
   ${contractorForm(mx)}${ex.length ? '<h4>ผู้รับเหมาของบ้านคุณ</h4><div class="note">ประกาศเฉพาะในแอป: เห็นได้เฉพาะกรรมการ นิติฯ และบ้านคุณ</div>' + ex.map(x => excCard(x, false)).join('') : ''}
   <h4>ประวัติรถเข้า-ออกของบ้านคุณ</h4>${v.history.map(x => visitCard(x, '')).join('') || emptyCard()}
-  <div class="note">ถ้าคุณไม่อนุญาต รปภ.จะไม่กักรถ แต่ต้องบันทึกเหตุผล ถ่ายรูปบัตรประชาชนและทะเบียน แล้วระบบแจ้งคุณ กรรมการ และนิติฯ ทันที</div>${privacyNote()}`;
+  <div class="note">ถ้าคุณไม่อนุญาต รปภ.จะไม่กักรถ แต่ต้องบันทึกเหตุผล ถ่ายรูปบัตรประชาชนและทะเบียน แล้วระบบแจ้งคุณ กรรมการ และนิติฯ ทันที</div>${privacyNote()}${garbageCard(gb)}`;
 }
 
 /* ================= ลูกบ้าน: บัญชีบ้าน (หลัก + สำรอง 2) ================= */
