@@ -659,7 +659,7 @@ function toggleLock() {
 const SKW = {
   omore: 'เมนู เมนูทั้งหมด จัดเรียงเมนู แถบเมนู ปักเมนู อื่นๆ', cmore: 'เมนู เมนูทั้งหมด จัดเรียงเมนู แถบเมนู ปักเมนู',
   home: 'หน้าแรก ยอดค้าง บิล สรุป', pay: 'จ่ายเงิน ชำระ ค่าส่วนกลาง สลิป โอน ใบเสร็จ qr พร้อมเพย์ แพ็กเกจ ส่วนลด ค้างชำระ', gate: 'รถ ผู้มาติดต่อ ผู้รับเหมา ปล่อยรถ อนุญาตรถออก ช่าง บัตร ลงทะเบียนล่วงหน้า วันอาทิตย์',
-  tickets: 'ซ่อม แจ้งซ่อม ร้องเรียน ไฟดับ ไฟทางเดิน ขอดูกล้อง กล้องวงจรปิด cctv ปัญหา เสีย รั่ว ถนน', more: 'เมนูทั้งหมด เมนูอื่น',
+  garbage: 'ขยะ รถเก็บขยะ เก็บขยะ งดเก็บขยะ วันเก็บขยะ', tickets: 'ซ่อม แจ้งซ่อม ร้องเรียน ไฟดับ ไฟทางเดิน ขอดูกล้อง กล้องวงจรปิด cctv ปัญหา เสีย รั่ว ถนน', more: 'เมนูทั้งหมด เมนูอื่น',
   house: 'อนุมัติบัญชีสำรอง บัญชีสำรอง ยืนยันสมาชิก เพิ่มสมาชิก ถอดสมาชิก ลบบัญชี คนในบ้าน แก้ชื่อ ชื่อผิด นามสกุล แจ้งเตือน line', pets: 'สัตว์เลี้ยง หมา สุนัข แมว หาย พบ สัตว์หลง ตามหา ประกาศ',
   meetings: 'ประชุม วาระ รายงานประชุม มติ', votes: 'โหวต สำรวจ ความเห็น ลงมติ', requests: 'บัตร สติกเกอร์ ขอบัตร', parcels: 'พัสดุ ของ ไปรษณีย์ ป้อม', annual: 'รายงานประจำปี งบประมาณ รายรับ รายจ่าย',
   roster: 'กรรมการ รายชื่อ เบอร์โทรกรรมการ', kb: 'เบอร์โทร ติดต่อ ฉุกเฉิน คลังความรู้ แม่บ้าน ที่ดิน', matrix: 'เงื่อนไข อนุมัติ ใครอนุมัติ กี่ท่าน', help: 'ช่วยเหลือ คู่มือ วิธีใช้ ลืม pin', notifs: 'แจ้งเตือน กระดิ่ง ข้อความ',
@@ -673,7 +673,7 @@ const SKW = {
   inboxhist: 'ประวัติ อนุมัติ ย้อนหลัง รายเดือน รายปี ไม่อนุมัติ ลงมติ เบิกจ่าย ที่ผ่านมา',
   users: 'ผู้ใช้ สิทธิ์ อนุมัติผู้สมัครใหม่ ผู้สมัครใหม่ ยืนยันบัญชี ลูกบ้านใหม่ บัญชีหลัก บทบาท ระงับ ลืม pin รีเซ็ต pin', features: 'เปิดปิดฟีเจอร์ ฟีเจอร์', adminlog: 'ประวัติ บันทึก admin'
 };
-const SUBIC = { books: '📚', docs: '🗂️', inboxhist: '📜', users: '👥', admin: '⚙️', linetopics: '📨', bank: '🏦', opening: '📥', archive: '🗄️', tickets: '🔧', features: '🧩', kb: '📖', matrix: '⚖️', help: '❓', pets: '🐾', house: '👥', roster: '🏛️', meetings: '📅', votes: '🗳️', parcels: '📦', annual: '📊', requests: '🪪' };
+const SUBIC = { garbage: '🗑️', books: '📚', docs: '🗂️', inboxhist: '📜', users: '👥', admin: '⚙️', linetopics: '📨', bank: '🏦', opening: '📥', archive: '🗄️', tickets: '🔧', features: '🧩', kb: '📖', matrix: '⚖️', help: '❓', pets: '🐾', house: '👥', roster: '🏛️', meetings: '📅', votes: '🗳️', parcels: '📦', annual: '📊', requests: '🪪' };
 const SUGGEST = ['แจ้งซ่อม', 'สัตว์เลี้ยง', 'อนุมัติบัญชีสำรอง', 'อนุมัติผู้สมัครใหม่', 'ชำระเงิน', 'ใบเสร็จ', 'แก้ชื่อ', 'ขอดูกล้อง'];
 function searchIndex() {   // หน้าเดียวกันที่อยู่หลายโหมด แสดงครั้งเดียว (โหมดที่เปิดอยู่มาก่อน)
   const out = [], seen = new Set();
@@ -1678,16 +1678,26 @@ function visitCard(v, acts) {
 }
 const privacyNote = () => { const r = SET.retention || { visit: 90, service: 30, id: 30 };
   return `<div class="note">🔒 <b>ข้อมูลรูปถ่าย (PDPA)</b> ระบบถ่ายรูปป้ายทะเบียนเพื่อความปลอดภัยของหมู่บ้าน เก็บรถผู้มาติดต่อ/ผู้รับเหมา ${r.visit} วัน · รถบริการ ${r.service} วัน · รูปบัตรประชาชน (เฉพาะกรณีปล่อยรถโดยลูกบ้านไม่อนุมัติ) ${r.id} วัน แล้วลบอัตโนมัติ · เห็นได้เฉพาะ รปภ. กรรมการ นิติฯ และเจ้าของบ้านที่เกี่ยวข้อง (รูปบัตรประชาชนเห็นได้เฉพาะกรรมการ/นิติฯ)</div>`; };
-function garbageCard(g) {
-  const staff = ME && ['committee', 'manager'].includes(ME.role), fd = x => `${esc(x.dow)}ที่ ${esc(String(x.date).slice(8, 10) * 1)}/${esc(String(x.date).slice(5, 7) * 1)}`;
-  const nt = (g.notes || []).map(x => `<div class="row"><span>${x.kind === 'skip' ? '🚫 <b>งดเก็บ</b>' : '➕ <b>เก็บเพิ่ม</b>'} ${fd(x)}${x.reason ? `<br><small class="mut">${esc(x.reason)}</small>` : ''}</span>${staff ? `<button class="btn sec" style="width:auto" onclick="act('garbageDelete',{id:'${esc(x.id)}'},'ลบแล้ว')">ลบ</button>` : ''}</div>`).join('');
-  const form = staff ? `<details style="margin-top:8px"><summary><b>✏️ ประกาศเปลี่ยนแปลง/งดเก็บ</b></summary><label class="lb">ประเภท</label><select id="gb_kind"><option value="skip">รถไม่เข้าเก็บขยะ (ต้องระบุสาเหตุ)</option><option value="extra">รถเข้าเก็บเพิ่ม/เปลี่ยนวัน</option></select>
-    <label class="lb">วันที่</label><input id="gb_date" type="date" value="${esc(addDaysStr(today(), 1))}" min="${esc(today())}"><input id="gb_reason" placeholder="สาเหตุ เช่น รถเสีย / วันหยุดนักขัตฤกษ์ / น้ำท่วม">
-    <button class="btn" onclick="act('garbageSave',{kind:val('gb_kind'),date:val('gb_date'),reason:val('gb_reason')},'บันทึกแล้ว ลูกบ้านจะเห็นบนแถบประกาศล่วงหน้า 1 วัน')">บันทึก</button></details>` : '';
+function garbageCard(g) {   // ลูกบ้าน: อ่านข้อมูล + กดแจ้งไม่พบการเข้าเก็บเท่านั้น (นิติฯ แก้ที่เมนู รถเก็บขยะ)
+  const fd = x => `${esc(x.dow)}ที่ ${esc(String(x.date).slice(8, 10) * 1)}/${esc(String(x.date).slice(5, 7) * 1)}`;
+  const nt = (g.notes || []).map(x => `<div class="row"><span>${x.kind === 'skip' ? '🚫 <b>งดเก็บ</b>' : '➕ <b>เก็บเพิ่ม</b>'} ${fd(x)}${x.reason ? `<br><small class="mut">${esc(x.reason)}</small>` : ''}</span></div>`).join('');
   return `<h4>🗑️ รถเก็บขยะ</h4><div class="card">${g.days.length ? `<div>รถเข้าเก็บขยะประจำสัปดาห์: <b>${g.days.map(x => 'วัน' + esc(x)).join(' · ')}</b></div>${g.next ? `<div class="mut">ครั้งถัดไป: <b>${fd(g.next)}</b>${g.next.kind === 'extra' ? ' (เก็บเพิ่ม)' : ''}</div>` : ''}` : '<div class="mut">นิติฯ ยังไม่ได้ประกาศวันที่รถเก็บขยะเข้า</div>'}
     ${nt ? `<div style="margin-top:6px"><b>ประกาศจากนิติฯ</b>${nt}</div>` : ''}
     <div class="note" style="margin-top:8px">ระบบจะแจ้งบนแถบประกาศล่วงหน้า 1 วัน ${esc(g.note || '')}</div>
-    <button class="btn sec" style="margin-top:8px" onclick="garbageComplain()">📝 รถขยะไม่เข้าเก็บ? แจ้งร้องเรียน</button>${form}</div>`;
+    <button class="btn sec" style="margin-top:8px" onclick="garbageComplain()">📝 แจ้งไม่พบการเข้าเก็บขยะ</button></div>`;
+}
+const DAYS_TH = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+async function vGarbage() {   // เมนูนิติฯ: กำหนดวันเข้าเก็บประจำสัปดาห์ · ประกาศงดเก็บ/เก็บเพิ่ม (พร้อมสาเหตุ)
+  const g = await api('garbageInfo'), fd = x => `${esc(x.dow)}ที่ ${esc(String(x.date).slice(8, 10) * 1)}/${esc(String(x.date).slice(5, 7) * 1)}`;
+  const nt = (g.notes || []).map(x => `<div class="row"><span>${x.kind === 'skip' ? '🚫 <b>งดเก็บ</b>' : '➕ <b>เก็บเพิ่ม</b>'} ${fd(x)}${x.reason ? `<br><small class="mut">${esc(x.reason)}</small>` : ''}</span><button class="btn sec" style="width:auto" onclick="act('garbageDelete',{id:'${esc(x.id)}'},'ลบแล้ว')">ลบ</button></div>`).join('');
+  return `<div class="card"><b>🗑️ วันที่รถเก็บขยะเข้าประจำสัปดาห์</b><div class="mut">ลูกบ้านเห็นในหน้า รถ และแถบประกาศเตือนล่วงหน้า 1 วัน</div>
+    <div class="row" style="flex-wrap:wrap;gap:10px;margin:8px 0">${DAYS_TH.map(x => `<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="gd_day" value="${x}" ${g.days.includes(x) ? 'checked' : ''}> ${x}</label>`).join('')}</div>
+    <label class="lb">ข้อความเตือนลูกบ้าน</label><input id="gd_note" maxlength="200" value="${esc(g.note || '')}">
+    <button class="btn" onclick="act('garbageDays',{days:[...document.querySelectorAll('.gd_day:checked')].map(e=>e.value),note:val('gd_note')},'บันทึกแล้ว')">บันทึกวันเก็บประจำสัปดาห์</button></div>
+  <div class="card"><b>✏️ ประกาศเปลี่ยนแปลง/งดเก็บ</b><label class="lb">ประเภท</label><select id="gb_kind"><option value="skip">รถไม่เข้าเก็บขยะ (ต้องระบุสาเหตุ)</option><option value="extra">รถเข้าเก็บเพิ่ม/เปลี่ยนวัน</option></select>
+    <label class="lb">วันที่</label><input id="gb_date" type="date" value="${esc(addDaysStr(today(), 1))}" min="${esc(today())}"><input id="gb_reason" placeholder="สาเหตุ เช่น รถเสีย / วันหยุดนักขัตฤกษ์ / น้ำท่วม">
+    <button class="btn" onclick="act('garbageSave',{kind:val('gb_kind'),date:val('gb_date'),reason:val('gb_reason')},'บันทึกแล้ว ลูกบ้านจะเห็นบนแถบประกาศล่วงหน้า 1 วัน')">บันทึก</button></div>
+  <h4>รายการที่ประกาศไว้</h4>${nt ? `<div class="card">${nt}</div>` : '<div class="card mut">ยังไม่มีประกาศเปลี่ยนแปลง</div>'}`;
 }
 async function garbageComplain() {   // เปิดหน้าแจ้งเรื่อง เลือก "ร้องเรียน" และใส่ข้อความตั้งต้นให้ ลูกบ้านแก้/เพิ่มได้
   await show('tickets'); const t = document.getElementById('t_type'), d = document.getElementById('t_detail'); if (!t || !d) return;
@@ -2738,12 +2748,12 @@ function loadBankFile() { const f = $('#bk_file').files[0]; if (!f) return; cons
 
 /* ================= เมนูหลักนิติฯ / กรรมการ: การ์ดเมนูทั้งหมด · เลือกปุ่มแถบล่าง · จัดลำดับการ์ดเอง ================= */
 const STAFF_MENU = {
-  office: [['tasks', '📋', 'งานนิติฯ'], ['verify', '🧾', 'ตรวจสลิป'], ['finance', '📒', 'บัญชีบ้าน'], ['expenses', '💸', 'รายจ่าย'], ['books', '📚', 'สมุดบัญชี'], ['annual', '📊', 'รายงานประจำปี'], ['docs', '🗂️', 'ที่เก็บเอกสาร'], ['opening', '📥', 'รับมอบงาน / ข้อมูลยกมา'], ['archive', '🗄️', 'ข้อมูลเก็บถาวร'], ['tickets', '🔧', 'งานซ่อม/ร้องเรียน'], ['meetings', '📅', 'การประชุม'], ['votes', '🗳️', 'โหวต/สำรวจ'], ['admin', '⚙️', 'ประกาศ/ผู้ใช้/ตั้งค่า'], ['linetopics', '📨', 'การแจ้งเตือน (ในแอป/LINE)'], ['bank', '🏦', 'นำเข้าสเตตเมนต์'], ['parcels', '📦', 'พัสดุ'], ['pets', '🐾', 'ประกาศชุมชน · สัตว์เลี้ยงหาย/แจ้งเหตุ'], ['kb', '📖', 'คลังความรู้/ผู้ติดต่อ'], ['matrix', '⚖️', 'เงื่อนไขการอนุมัติ'], ['help', '❓', 'ศูนย์ช่วยเหลือ']],
+  office: [['tasks', '📋', 'งานนิติฯ'], ['verify', '🧾', 'ตรวจสลิป'], ['finance', '📒', 'บัญชีบ้าน'], ['expenses', '💸', 'รายจ่าย'], ['books', '📚', 'สมุดบัญชี'], ['annual', '📊', 'รายงานประจำปี'], ['docs', '🗂️', 'ที่เก็บเอกสาร'], ['opening', '📥', 'รับมอบงาน / ข้อมูลยกมา'], ['archive', '🗄️', 'ข้อมูลเก็บถาวร'], ['tickets', '🔧', 'งานซ่อม/ร้องเรียน'], ['meetings', '📅', 'การประชุม'], ['votes', '🗳️', 'โหวต/สำรวจ'], ['admin', '⚙️', 'ประกาศ/ผู้ใช้/ตั้งค่า'], ['linetopics', '📨', 'การแจ้งเตือน (ในแอป/LINE)'], ['bank', '🏦', 'นำเข้าสเตตเมนต์'], ['parcels', '📦', 'พัสดุ'], ['garbage', '🗑️', 'รถเก็บขยะ'], ['pets', '🐾', 'ประกาศชุมชน · สัตว์เลี้ยงหาย/แจ้งเหตุ'], ['kb', '📖', 'คลังความรู้/ผู้ติดต่อ'], ['matrix', '⚖️', 'เงื่อนไขการอนุมัติ'], ['help', '❓', 'ศูนย์ช่วยเหลือ']],
   committee: [['inbox', '✅', 'รออนุมัติ'], ['reports', '📊', 'รายงาน'], ['policy', '⚙️', 'ตั้งค่า'], ['meetings', '📅', 'ประชุม'], ['roster', '🏛️', 'กรรมการ'], ['inboxhist', '📜', 'ประวัติการอนุมัติ'], ['users', '👥', 'ผู้ใช้/สิทธิ์'], ['books', '📚', 'สมุดบัญชี'], ['annual', '📊', 'รายงานประจำปี'], ['docs', '🗂️', 'ที่เก็บเอกสาร'], ['archive', '🗄️', 'ข้อมูลเก็บถาวร'], ['pets', '🐾', 'ประกาศชุมชน · สัตว์เลี้ยงหาย/แจ้งเหตุ'], ['kb', '📖', 'คลังความรู้/ผู้ติดต่อ'], ['matrix', '⚖️', 'เงื่อนไขการอนุมัติ'], ['help', '❓', 'ศูนย์ช่วยเหลือ']]
 };
 // จัดกลุ่มในหน้าเมนู ☰ (ผู้ใช้สั่ง: เมนูที่เกี่ยวข้องกันรวมหมวดเดียวกัน) · ลำดับในกลุ่มตามที่ผู้ใช้จัดเอง · เมนูใหม่ที่ไม่อยู่ในกลุ่มใดไปอยู่ "อื่นๆ"
 const STAFF_GRP = {
-  office: [['📥 งานประจำวัน', ['tasks', 'verify', 'tickets', 'parcels']], ['💰 การเงิน', ['finance', 'expenses', 'books', 'bank', 'annual']], ['🗂️ เอกสารและข้อมูล', ['docs', 'kb', 'archive', 'opening']],
+  office: [['📥 งานประจำวัน', ['tasks', 'verify', 'tickets', 'parcels', 'garbage']], ['💰 การเงิน', ['finance', 'expenses', 'books', 'bank', 'annual']], ['🗂️ เอกสารและข้อมูล', ['docs', 'kb', 'archive', 'opening']],
     ['📅 ประชุมและชุมชน', ['meetings', 'votes', 'pets']], ['⚙️ ตั้งค่าและช่วยเหลือ', ['admin', 'linetopics', 'matrix', 'help']]],
   committee: [['✅ อนุมัติ', ['inbox', 'inboxhist']], ['💰 การเงินและรายงาน', ['reports', 'books', 'annual']], ['📅 ประชุมและกรรมการ', ['meetings', 'roster', 'pets']],
     ['🗂️ เอกสารและข้อมูล', ['docs', 'kb', 'archive']], ['⚙️ ตั้งค่า ผู้ใช้ และช่วยเหลือ', ['policy', 'users', 'matrix', 'help']]]
@@ -3153,6 +3163,7 @@ const HELP = {
   votes: { a: 'res', t: 'โหวต / สำรวจความเห็น', w: 'ลงคะแนนเรื่องที่ที่ประชุมเปิดให้โหวต', s: ['เลือกตัวเลือกแล้วกดยืนยัน', '1 บ้าน 1 เสียง (บัญชีใดบัญชีหนึ่งของบ้านลงได้)'], k: [] },
   requests: { a: 'res', t: 'ขอบัตร / สติกเกอร์', w: 'ขอบัตรเข้า-ออกหรือสติกเกอร์รถเพิ่ม/ทดแทน', s: ['เลือกประเภทและจำนวน', 'ชำระตามราคาที่ประกาศ แล้วแนบสลิป', 'รอนิติฯ ดำเนินการ'], k: [] },
   pets: { a: 'res', t: 'ประกาศชุมชน · สัตว์เลี้ยงหาย/แจ้งเหตุ', w: 'ประกาศตามหาสัตว์เลี้ยงที่หายไป หรือแจ้งว่าพบสัตว์หลงในหมู่บ้าน เห็นเฉพาะในแอป (ไม่ส่ง LINE ถึงทุกบ้าน) ประกาศซ่อนเองหลัง 30 วัน', s: ['กด "ประกาศใหม่" เลือกว่าหายหรือพบ แนบรูป ระบุบริเวณ', 'ใส่เบอร์โทรเฉพาะเมื่อยินดีให้ลูกบ้านติดต่อโดยตรง (ไม่ใส่ก็ได้ ติดต่อผ่านนิติฯ)', 'เมื่อเจอแล้วกด "เจอแล้ว" เพื่อปิดประกาศ'], k: [] },
+  garbage: { a: 'off', t: 'รถเก็บขยะ', w: 'กำหนดวันที่รถเก็บขยะเข้าประจำสัปดาห์ และประกาศงดเก็บ/เก็บเพิ่มพร้อมสาเหตุ', s: ['ติ๊กวันที่รถเข้าเก็บประจำสัปดาห์แล้วกดบันทึก', 'รถไม่เข้า/เข้าเพิ่ม: เลือกวัน ใส่สาเหตุ แล้วกดบันทึก', 'ระบบเตือนลูกบ้านบนแถบประกาศล่วงหน้า 1 วัน (ไม่ส่ง LINE)'], k: [] },
   parcels: { a: 'res', t: 'พัสดุที่ป้อมยาม', w: 'พัสดุที่ รปภ. รับฝากไว้ให้บ้านคุณ', s: ['มีพัสดุ จะได้ LINE พร้อมรูป', 'ไปรับที่ป้อม รปภ. แล้ว รปภ.กด "ลูกบ้านรับแล้ว"'], k: [] },
   kb: { a: 'all', t: 'คลังความรู้ / ผู้ติดต่อ', w: 'เบอร์โทรและข้อมูลที่ใช้บ่อย เช่น ป้อม รปภ. แม่บ้าน สำนักงานที่ดิน อบต. ธนาคาร ไม้กั้น รถกระเช้า เบอร์ฉุกเฉิน', s: ['พิมพ์ค้นหา หรือแตะหมวด', 'แตะเบอร์เพื่อโทร แตะแผนที่เพื่อนำทาง', 'กรรมการ/นิติฯ กด "เพิ่ม" หรือ "แก้ไข" ได้ทันที ไม่ต้องรออนุมัติ'], k: [['เห็นเฉพาะกรรมการ/นิติฯ', 'ข้อมูลที่ลูกบ้านไม่เห็น เช่น บริษัท รปภ. และรายชื่อ รปภ.'], ['[__]', 'ช่องที่ยังไม่ได้กรอก']] },
   matrix: { a: 'all', t: 'เงื่อนไขการอนุมัติ', w: 'บอกว่าเรื่องใดต้องให้กรรมการกี่ท่านอนุมัติ', s: ['กรรมการ 1 ท่าน: เรื่องทั่วไปที่ไม่เกี่ยวกับเงิน ไม่เปลี่ยนนโยบาย ไม่เซนซิทีฟ เช่น ผู้รับเหมาวันอาทิตย์', 'หลายท่าน: การเงิน นโยบาย และเรื่องเซนซิทีฟ', 'ระบบกำหนดระดับจากประเภทรายการ ผู้ขอเลือกเองไม่ได้'], k: [] },
@@ -3220,7 +3231,7 @@ async function vHelp() {
 }
 function helpFilter() { const q = val('hl_q').trim().toLowerCase(); document.querySelectorAll('#app details.hl').forEach(d => { d.style.display = !q || d.textContent.toLowerCase().includes(q) ? '' : 'none'; if (q && d.style.display === '') d.open = true; }); }
 
-const VIEWS = { books: vBooks, docs: vDocs, pets: vPets, home: vHome, pay: vPay, gate: vGate, more: vMore, house: vHouse, tickets: vTickets, meetings: vMeetings, votes: vVotes, requests: vRequests, parcels: vParcels,
+const VIEWS = { garbage: vGarbage, books: vBooks, docs: vDocs, pets: vPets, home: vHome, pay: vPay, gate: vGate, more: vMore, house: vHouse, tickets: vTickets, meetings: vMeetings, votes: vVotes, requests: vRequests, parcels: vParcels,
   inbox: vInbox, inboxhist: vInboxHist, reports: vReports, policy: vPolicy, roster: vRoster, tasks: vTasks, verify: vVerify, finance: vFinance, expenses: vExpenses, omore: vStaffMenu, cmore: vStaffMenu, admin: vAdmin, bank: vBank,
   ggate: vGuardGate, gguests: vGuests, sys: vSys, users: vUsers, adminlog: vAdminLog, opening: vOpening, cctv: vCctv, features: vFeatures, kb: vKb, matrix: vMatrix, archive: vArchive, linetopics: vLineTopics, notifs: vNotifs, help: vHelp, annual: vAnnual };
 // ลิงก์จากข้อความ LINE: ?receipt=<pay_id> เปิดใบเสร็จ · ?go=pay ไปหน้าชำระเงิน
